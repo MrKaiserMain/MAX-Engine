@@ -6,6 +6,7 @@ on:
       - 'max-native/**'
       - 'src/models/qwen4exp/serve/tier_rank.hpp'
       - 'src/models/qwen4exp/prefill/ahead*'
+      - 'src/models/qwen4exp/decode/verify/table*'
       - '.github/workflows/max-native.yml'
   workflow_dispatch:
 permissions:
@@ -46,4 +47,14 @@ jobs:
           for compiler in g++ clang++; do
             "$compiler" -std=c++20 -O3 -Wall -Wextra -Werror -I src/models/qwen4exp/prefill max-native/ahead_test.cpp -o "$RUNNER_TEMP/ahead-test"
             "$RUNNER_TEMP/ahead-test"
+          done
+      - name: Residency table parity and host publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          for compiler in g++ clang++; do
+            for source in table_scan_test table_publish_test; do
+              "$compiler" -std=c++20 -O3 -Wall -Wextra -Werror -I include -I src/models/qwen4exp/decode/verify "max-native/$source.cpp" -o "$RUNNER_TEMP/$source"
+              "$RUNNER_TEMP/$source" check
+            done
           done
