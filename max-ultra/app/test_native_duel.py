@@ -20,13 +20,13 @@ class NativeDuelTests(unittest.TestCase):
     def test_actual_header_patch(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'repo';p=root/rp.SOURCE;p.parent.mkdir(parents=True);src=(Path(rp.__file__).parent/'upstream'/'tier_rank.hpp').read_bytes();p.write_bytes(src)
-            q=Path(d)/'rank.patch';q.write_text(rp.generate(root),encoding='utf-8');subprocess.run(['git','apply','--check',str(q)],cwd=root,check=True);subprocess.run(['git','apply',str(q)],cwd=root,check=True);self.assertEqual(p.read_text(),rp.transform(src.decode()))
+            q=Path(d)/'rank.patch';q.write_text(rp.generate(root),encoding='utf-8',newline='\n');subprocess.run(['git','apply','--check',str(q)],cwd=root,check=True);subprocess.run(['git','apply',str(q)],cwd=root,check=True);self.assertEqual(p.read_text(),rp.transform(src.decode()))
             with self.assertRaises(ValueError):rp.generate(root)
     @unittest.skipUnless(shutil.which('git'),'git unavailable')
     def test_isolated_stock_rank(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'repo';p=root/rp.SOURCE;p.parent.mkdir(parents=True);src=(Path(rp.__file__).parent/'upstream'/'tier_rank.hpp').read_bytes();p.write_bytes(src)
-            for cmd in (['git','init','-q'],['git','add','.'],['git','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture'],['git','tag','v0.11.0']):subprocess.run(cmd,cwd=root,check=True)
+            for cmd in (['git','init','-q'],['git','-c','core.autocrlf=false','add','.'],['git','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture'],['git','tag','v0.11.0']):subprocess.run(cmd,cwd=root,check=True)
             stock=bc.prepare(root,Path(d)/'stock','stock');candidate=bc.prepare(root,Path(d)/'rank','rank');self.assertTrue(stock['complete'] and candidate['complete']);self.assertEqual(stock['revision'],candidate['revision']);self.assertEqual(stock['commands'],candidate['commands']);self.assertEqual(p.read_bytes(),src);self.assertEqual((Path(d)/'stock'/'source'/rp.SOURCE).read_bytes(),src);self.assertIn(rp.EXTRA,(Path(d)/'rank'/'source'/rp.SOURCE).read_text())
     def log(self,folder,text=LOG):
         p=Path(folder)/'engine.log';p.write_text(text,encoding='utf-8');return pl.analyze(p)
@@ -40,7 +40,7 @@ class NativeDuelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             a=self.log(d);b=self.log(d,LOG.replace('4.25 GiB free','3.25 GiB free'));self.assertEqual(pl.compare(a,b)['candidate_minus_baseline']['precache_session_free_gib'],-1);self.assertFalse(pl.compare(a,{'available':False})['comparable'])
     def fixture(self,d,mutate=None):
-        root=Path(d);a=root/'a';b=root/'b';p=root/'pack';a.write_bytes(b'AAA');b.write_bytes(b'BBB');p.write_bytes(b'pack');calls=[]
+        root=Path(d).resolve();a=root/'a';b=root/'b';p=root/'pack';a.write_bytes(b'AAA');b.write_bytes(b'BBB');p.write_bytes(b'pack');calls=[]
         def runner(exe,pack,variant,port,out,**kw):
             calls.append((exe,kw));(out/'auto.log').write_text(LOG if not mutate or mutate!='placement' or exe==a else LOG.replace('0.13 GiB of VRAM','0.14 GiB of VRAM'))
             r=row({},.8 if exe==b else 1.)

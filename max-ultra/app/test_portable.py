@@ -35,10 +35,10 @@ def wait_for(fn,seconds=12):
 class PortableTests(unittest.TestCase):
     def test_layout(self):
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d);app=root/'app';app.mkdir();(root/'MAX_LAYOUT.json').write_text('{}');p=app/'max_paths.py';p.write_text((APP/'max_paths.py').read_text());m=runpy.run_path(str(p));self.assertEqual(m['BASALT_MODELS'],root/'models'/'Basalt');self.assertEqual(m['CONFIG'],root/'config');self.assertEqual(m['DATA'],root/'data');self.assertEqual(m['REPORTS'],root/'reports')
+            root=Path(d).resolve();app=root/'app';app.mkdir();(root/'MAX_LAYOUT.json').write_text('{}');p=app/'max_paths.py';p.write_text((APP/'max_paths.py').read_text());m=runpy.run_path(str(p));self.assertEqual(m['BASALT_MODELS'],root/'models'/'Basalt');self.assertEqual(m['CONFIG'],root/'config');self.assertEqual(m['DATA'],root/'data');self.assertEqual(m['REPORTS'],root/'reports')
     def test_legacy_layout(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'max_paths.py';p.write_text((APP/'max_paths.py').read_text());m=runpy.run_path(str(p));self.assertEqual(m['BASALT_MODELS'],Path(d)/'BasaltModels')
+            p=Path(d)/'max_paths.py';p.write_text((APP/'max_paths.py').read_text());m=runpy.run_path(str(p));self.assertEqual(m['BASALT_MODELS'],Path(d).resolve()/'BasaltModels')
     def test_pin_manifest(self):
         for row in json.loads((APP/'bootstrap_manifest.json').read_text()).values():self.assertRegex(row['sha256'],r'^[0-9a-f]{64}$');self.assertTrue(row['url'].startswith('https://'));self.assertTrue(row['source'].startswith('https://'))
     def test_bad_spec(self):

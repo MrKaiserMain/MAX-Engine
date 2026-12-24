@@ -13,12 +13,12 @@ class GlobalRankTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('git'),'git unavailable')
     def test_patch_exact(self):
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d)/'source';f=root/gp.SOURCE;f.parent.mkdir(parents=True);original=(LAB/'upstream'/'tier_rank.hpp').read_bytes();f.write_bytes(original);patchfile=Path(d)/'rank.patch';patchfile.write_text(gp.generate(root));subprocess.run(['git','apply','--check',str(patchfile)],cwd=root,check=True);subprocess.run(['git','apply',str(patchfile)],cwd=root,check=True);self.assertEqual(f.read_text(),gp.transform(original.decode()));self.assertRaises(ValueError,gp.generate,root)
+            root=Path(d)/'source';f=root/gp.SOURCE;f.parent.mkdir(parents=True);original=(LAB/'upstream'/'tier_rank.hpp').read_bytes();f.write_bytes(original);patchfile=Path(d)/'rank.patch';patchfile.write_text(gp.generate(root),encoding='utf-8',newline='\n');subprocess.run(['git','apply','--check',str(patchfile)],cwd=root,check=True);subprocess.run(['git','apply',str(patchfile)],cwd=root,check=True);self.assertEqual(f.read_text(),gp.transform(original.decode()));self.assertRaises(ValueError,gp.generate,root)
     @unittest.skipUnless(shutil.which('git'),'git unavailable')
     def test_isolated_global_candidate(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'source';f=root/gp.SOURCE;f.parent.mkdir(parents=True);original=(LAB/'upstream'/'tier_rank.hpp').read_bytes();f.write_bytes(original)
-            for cmd in (['git','init','-q'],['git','add','.'],['git','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture'],['git','tag','v0.11.0']):subprocess.run(cmd,cwd=root,check=True)
+            for cmd in (['git','init','-q'],['git','-c','core.autocrlf=false','add','.'],['git','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture'],['git','tag','v0.11.0']):subprocess.run(cmd,cwd=root,check=True)
             target=Path(d)/'candidate';r=bc.prepare(root,target,'rank-global');self.assertTrue(r['complete']);self.assertFalse(r['built']);self.assertEqual(f.read_bytes(),original);self.assertEqual((target/'source'/gp.SOURCE).read_text(),gp.transform(original.decode()))
     def test_report_escape(self):
         s=gr.render([{'complete':False,'compiler':'<script>','error':'<img>'}]);self.assertIn('&lt;script&gt;',s);self.assertNotIn('<script>',s);self.assertIn('Синтетические',s)
@@ -35,7 +35,7 @@ class ParityTests(unittest.TestCase):
     def test_coverage(self):
         a=self.probe();b=copy.deepcopy(a);b['rows'][1]=b['rows'][0];self.assertFalse(tp.compare([a,b,b,a])['passed'])
     def duel(self,d,mutate=False):
-        root=Path(d);a=root/'a';b=root/'b';p=root/'pack';a.write_bytes(b'AAA');b.write_bytes(b'BBB');p.write_bytes(b'pack');calls=[]
+        root=Path(d).resolve();a=root/'a';b=root/'b';p=root/'pack';a.write_bytes(b'AAA');b.write_bytes(b'BBB');p.write_bytes(b'pack');calls=[]
         def runner(exe,pack,variant,port,out,**kw):
             calls.append(kw);(out/'auto.log').write_text(LOG);r=row({},.8 if exe==b else 1);r['diagnostics']=kw['after_workload'](port,out,requester=lambda *x:{'answer':'different' if mutate and exe==b else 'same','finish':'stop'});return r
         with patch.object(nd.m.lab,'snapshot',return_value={'gpu':'fixture'}),contextlib.redirect_stdout(io.StringIO()):r=nd.run(a,b,p,100,root/'out',runner=runner,check=lambda:[],delay=0,origin='test fixture',text_parity=True)

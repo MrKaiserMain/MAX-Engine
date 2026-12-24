@@ -112,7 +112,7 @@ def ask(port,prompt,cap=384):
                 if text:parts.append(text)
                 if ch.get('finish_reason'):finish=ch['finish_reason']
         if not done or finish not in ('stop','length') or not parts:raise RuntimeError('Incomplete or empty SSE response')
-        elapsed=time.monotonic()-start;n=usage.get('completion_tokens');return {'seconds':round(elapsed,3),'ttft_seconds':round(first-start,3) if first else None,'completion_tokens':n,'effective_tps':round(n/elapsed,3) if isinstance(n,int) and n>0 else None,'finish':finish,'answer':''.join(parts)[:20000]}
+        elapsed=time.monotonic()-start;n=usage.get('completion_tokens');return {'seconds':round(elapsed,3),'ttft_seconds':round(first-start,3) if first else None,'completion_tokens':n,'effective_tps':round(n/elapsed,3) if isinstance(n,int) and n>0 and elapsed>0 else None,'finish':finish,'answer':''.join(parts)[:20000]}
     finally:c.close()
 
 def tool_probe(port):

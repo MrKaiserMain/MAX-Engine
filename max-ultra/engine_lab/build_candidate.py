@@ -25,7 +25,7 @@ def prepare(source,out,kind='swap',build=False):
     try:
         # Clone from local object store only; no hooks/templates, no submodule init.
         run(['git','-c','core.hooksPath='+str(hooks),'clone','--no-hardlinks','--no-checkout','--no-recurse-submodules','--template=',str(source),str(clone)])
-        run(['git','-c','core.hooksPath='+str(hooks),'checkout','--detach','refs/tags/v0.11.0'],clone)
+        run(['git','-c','core.autocrlf=false','-c','core.hooksPath='+str(hooks),'checkout','--detach','refs/tags/v0.11.0'],clone)
         report['revision']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=clone,text=True,timeout=15).strip()
         for name,gen in [('q15',q15_patch),('swap',swap_patch),('rank',rank_patch),('rank-global',rank_global_patch)]:
             if kind!=name and not (kind=='both' and name in ('q15','swap')):continue
