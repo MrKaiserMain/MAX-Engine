@@ -35,6 +35,12 @@ class Lab(unittest.TestCase):
    r=m.ask(srv.server_port,'test');self.assertEqual(r['answer'],'42');self.assertEqual(r['completion_tokens'],2);self.assertIsNotNone(r['ttft_seconds'])
    with patch.object(m.time,'monotonic',return_value=100.),patch.object(m,'events',side_effect=lambda reader,**kw:__import__('stream_guard').events(reader,total_limit=kw['total_limit'])):
     r=m.ask(srv.server_port,'test');self.assertEqual(r['answer'],'42');self.assertIsNone(r['effective_tps'])
+   # A nonzero interval below display precision must remain eligible.
+   with patch.object(m.time,'monotonic',side_effect=[100.,100.0001,100.0003]),patch.object(m,'events',side_effect=lambda reader,**kw:__import__('stream_guard').events(reader,total_limit=kw['total_limit'])):
+    r=m.ask(srv.server_port,'test');self.assertAlmostEqual(r['seconds'],.0003);self.assertAlmostEqual(r['ttft_seconds'],.0001);self.assertTrue(m.eligible(self.row('ram4',r['seconds'])))
+   import session_bench as sb
+   with patch.object(sb.time,'monotonic',side_effect=[100.,100.00001,100.00002,100.00003]),patch.object(sb,'events',side_effect=lambda reader,**kw:__import__('stream_guard').events(reader,total_limit=kw['total_limit'])):
+    r=sb.request(srv.server_port,'qwen4',[{'role':'user','content':'test'}],'test');self.assertAlmostEqual(r['wall_s'],.00003)
   finally:srv.shutdown();srv.server_close();t.join()
  def test_pack_mtime(self):
   with tempfile.TemporaryDirectory() as d:
