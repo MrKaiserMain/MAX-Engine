@@ -1,0 +1,7 @@
+Environment: Linux, Python 3.13.5, GCC 14.2.0, Clang 17.0.0. No native Windows or target GPU validation.
+Baseline 5.8: 273 tests, 23.595 s, OK.
+Full 5.9: 283 tests, 23.731 s, OK.
+10 additional Python tests, including 500 randomized merge/oracle cases, 100 prefix guard cases, holdout selection independence, duplicate trace rejection, first-row and resident checks, HTML escaping and native report validation.
+Native C++ synthetic benchmark: 36,864 comparisons per compiler, zero mismatches (scan vs merge). Median GCC 1979.371189 ns scan vs 152.628933 ns merge; Clang 2082.439022 ns vs 131.0135727 ns. Not an engine benchmark. No MSVC build tested.
+Synthetic temporal replay: 40 layers, 256 experts, top-k 8; 512 rows per layer, 400 fixed resident slots, 2 hypothetical staging slots per layer. Selected previous policy. Persistent holdouts: demand copies shifted ahead 40.397% / 39.969%, extra transfers 1.613% / 1.730%, precision 96.161% / 95.851%. Forced route change: 0% useful, extra copies 4.968% / 4.971% with guard versus 42.640% / 42.653% without. Domain shift: no copies, rejected. Equal-size assumption, not measured PCIe traffic. Conditional policy superiority not established.
+HTML generated offline and escaping tested. No visual browser audit of new report. No native runtime integration or hardware inference tested. Existing Basalt and PolyStrata configurations unchanged.

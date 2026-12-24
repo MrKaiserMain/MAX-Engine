@@ -1,0 +1,30 @@
+Qwen MAX ULTRA 6.3 — test record
+
+Baseline 6.2: 325 Python tests passed.
+Final 6.3: 341 Python tests passed (25.502 s).
+16 additional tests for global-rank patch, exact output parity, repeatable fixtures, identity and winner preservation.
+Native final: GCC 14.2, Clang 17, Clang ASan+UBSan: 168688 comparisons each, all PASS.
+CPU: Intel Xeon Platinum 8573C. Synthetic finite usage, not model inference.
+Exact upstream Git blob checked; git apply and isolated test repository preparation PASS.
+Chromium offline Workspace fixture and Global Rank HTML report: widths 1360 / 390, PASS.
+No actual RTX 5060, Windows/MSVC, complete CUDA compilation, GPU inference or native OpenCode validation.
+
+Raw native results: engine_lab/evidence/rank_global_63_*.json.
+Final regression log:
+.......................................................................................................................................Cloning into '/tmp/tmpqny2dwy5/out/source'...
+done.
+HEAD is now at 63d39bc fixture
+.............Cloning into '/tmp/tmphv6s06ol/candidate/source'...
+done.
+HEAD is now at 6b4acbc fixture
+.................Cloning into '/tmp/tmp2phy5mvv/stock/source'...
+done.
+HEAD is now at 6b4acbc fixture
+Cloning into '/tmp/tmp2phy5mvv/rank/source'...
+done.
+HEAD is now at 6b4acbc fixture
+................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 341 tests in 25.502s
+
+OK

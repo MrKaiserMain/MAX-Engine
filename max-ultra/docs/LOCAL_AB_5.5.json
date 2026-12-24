@@ -1,0 +1,624 @@
+{
+  "note": "Reproducible CPU/loopback benchmark. No model or GPU is involved.\nCompare explicit deterministic execution to the same operation in a two-round\nmock tool loop. The mock returns instantly: numbers are software overhead only.\n",
+  "n_per_mode": 60,
+  "samples": {
+    "local": [
+      {
+        "ms": 1.080513000033534,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.759679999963737,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9051920000047176,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.212483000017528,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.6022700000348777,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 3.6914739999929225,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.6046920000007958,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9948529999519451,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.6872109999894747,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 2.2600519999969038,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.0986169999114281,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.8866120000448063,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.1728890000313186,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 2.6225259999819173,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.085951000050045,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.111638999987008,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.051823000011609,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.0417409999945448,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.0332250000146814,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9297820000710999,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.7775750000291737,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9944429999677595,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 2.0712010000352166,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 2.09043000006659,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 2.9434529999434744,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.5032190000283663,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.8612369999809744,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.148320999959651,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.4844770000763674,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.0104839999485193,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.8336820000067746,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 2.1889760000703973,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.4973259999351285,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.8913300000585878,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9921849999727783,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.8233680000557797,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.0890519999975368,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.8624749999626147,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9912880000229052,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9034649999648536,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.8345069999222687,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 12.131121999914285,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 2.8070469999192937,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9957649999705609,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 2.032333999977709,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9889390000807907,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.985520999961409,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.4759640000647778,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.0409259999732967,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.0350139999673047,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9731989999863799,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.6943769999452343,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.0363330000018323,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.8246390000294923,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9867219999932786,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.0062759999982518,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 1.1919799999304814,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9792480000214709,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.9046049999597017,
+        "mock_backend_calls": 0,
+        "correct": true
+      },
+      {
+        "ms": 0.6723379999584722,
+        "mock_backend_calls": 0,
+        "correct": true
+      }
+    ],
+    "mock_agent": [
+      {
+        "ms": 2.50467800003662,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.627396999969278,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 5.376770999987457,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.5008190000098693,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 5.015563000029033,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.61946499995247,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.734941999960938,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.664206999952512,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.8292890000329862,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.568306000033772,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.6102880000044024,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.9603179999639906,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 5.8550659999809795,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.8417430000663444,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.9601160000538584,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 4.173718999936682,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 4.985502000067754,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 4.292216999942866,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 5.26190100003987,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 4.59246399998392,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.9240520000257675,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.0132739999544356,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.5001649999912843,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.4249459999955434,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 6.684686999960832,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.9948689999628186,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.4399560000792917,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 8.17183499998464,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.3312960000557723,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.335366000101203,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.7495990000024904,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 6.382124000083422,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 5.5424369999172995,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.7685589999227886,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 4.073432999916804,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.8372379999836994,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.8912939999136142,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 5.291611999950874,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 4.652619000012237,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.0763700000306926,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 4.364489000067806,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.049139000040668,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.08465000000524,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.5609150000036607,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.741510999930142,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 6.0757769999781885,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.105633000018315,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.37907699997686,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.144249000001764,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.9205699999911303,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.9672160000018266,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.4457839999740827,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.352780999989591,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.8415740000582446,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.8446989999556536,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.866799000003084,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.9738470000211237,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 3.946696999946653,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.8807959999994637,
+        "mock_backend_calls": 2,
+        "correct": true
+      },
+      {
+        "ms": 2.823089000003165,
+        "mock_backend_calls": 2,
+        "correct": true
+      }
+    ]
+  },
+  "summary": {
+    "local": {
+      "median_ms": 1.0386294999875645,
+      "p95_ms": 2.8070469999192937,
+      "mock_backend_calls": 0,
+      "correct": 60
+    },
+    "mock_agent": {
+      "median_ms": 3.4324510000374175,
+      "p95_ms": 6.0757769999781885,
+      "mock_backend_calls": 120,
+      "correct": 60
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Machine-local installation and user data. Never commit model weights or logs.
+/runtime/
+/models/
+/config/
+/data/
+/logs/
+/reports/
+/profiles/
+/downloads/
+**/__pycache__/
+**/.pytest_cache/
+**/.venv/
+**/.env
+**/.env.local
+*.pyc
+*.pyo
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.gguf
+*.safetensors

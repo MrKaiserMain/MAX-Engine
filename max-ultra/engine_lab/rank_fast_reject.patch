@@ -1,0 +1,24 @@
+--- a/src/models/qwen4exp/serve/tier_rank.hpp
++++ b/src/models/qwen4exp/serve/tier_rank.hpp
+@@ -139,8 +139,21 @@
+                 if (input.res[i] >= 0) layer_vict_.emplace_back(u, e);
+                 else if (u >= 2.0f) layer_cand_.emplace_back(input.on_peer(i) ? u - margin : u, e);
+             }
+             if (layer_cand_.empty() || layer_vict_.empty()) continue;
++            // MAX: if even the hottest candidate cannot replace the coldest victim,
++            // the first pair of the upstream sorted loop would terminate immediately.
++            // Keep the original sorts (including their tie ordering) for all other layers.
++            // An already-profitable first pair is enough to take the original path.
++            if (layer_cand_.front().first < layer_vict_.front().first + 1.5f) {
++                const auto hottest = std::max_element(layer_cand_.begin(), layer_cand_.end(),
++                                                      [](const auto& a, const auto& b) { return a.first < b.first; });
++                if (hottest->first < layer_vict_.front().first + 1.5f) {
++                    const auto coldest = std::min_element(layer_vict_.begin(), layer_vict_.end(),
++                                                          [](const auto& a, const auto& b) { return a.first < b.first; });
++                    if (hottest->first < coldest->first + 1.5f) continue;
++                }
++            }
+             // Keep the full sort ranges and comparators: ties in the per-layer path use their sort order.
+             std::sort(layer_cand_.begin(), layer_cand_.end(), [](auto& a, auto& b) { return a.first > b.first; });
+             const size_t pairs = std::min(layer_cand_.size(), layer_vict_.size());
+             std::partial_sort(layer_vict_.begin(), layer_vict_.begin() + (std::ptrdiff_t) pairs, layer_vict_.end(),

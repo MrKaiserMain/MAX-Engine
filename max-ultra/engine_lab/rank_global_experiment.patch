@@ -1,0 +1,58 @@
+--- a/src/models/qwen4exp/serve/tier_rank.hpp
++++ b/src/models/qwen4exp/serve/tier_rank.hpp
+@@ -85,8 +85,11 @@
+         }
+ 
+         const size_t pairs = std::min({cand_.size(), vict_.size(), std::max(cap, saturation)});
+         const size_t vict_needed = once_.empty() ? pairs : std::min(vict_.size(), std::max(pairs, base));
++        // A previous quiet ranking is only a hint to try an exact rejection.
++        // Keep the original ranking path untouched for an actively changing cache.
++        if (last_across_quiet_ && cannot_swap(pairs, base)) return saturation == 0;
+         sort_prefix(cand_, pairs, better);
+         sort_prefix(vict_, vict_needed, worse);
+         // Descending candidates and ascending victims already give nonincreasing gains, in pairing order on ties.
+         size_t ranked = 0;
+@@ -108,8 +111,9 @@
+                 if (!(v.usage < 1.5f - once_bar) || c.usage < v.usage + once_bar) break;
+                 swaps.push_back({c.usage - v.usage, c.layer, c.expert, v.expert, v.layer});
+             }
+         }
++        last_across_quiet_ = ranked == 0 && swaps.empty();
+         return ranked >= saturation;
+     }
+ 
+     bool by_layer(const SwapRankInput& input, float promote_load, size_t cap, size_t saturation,
+@@ -160,8 +164,33 @@
+ 
+ private:
+     struct Entry { float usage; int32_t rank, layer, expert; };
+     std::vector<Entry> cand_, vict_, once_;
++    bool last_across_quiet_ = false;
++
++    // Keep the rejection scan out of the hot active-ranking code path.
++#if defined(_MSC_VER)
++    __declspec(noinline)
++#elif defined(__GNUC__) || defined(__clang__)
++    __attribute__((noinline))
++#endif
++    bool cannot_swap(size_t pairs, size_t base) const {
++        constexpr float once_bar = 1.0f;
++        if (vict_.empty() || (pairs == 0 && (base == 0 || once_.empty()))) return true;
++        if (pairs != 0 && (!(cand_.front().usage < vict_.front().usage + 1.5f) ||
++            !(cand_.back().usage < vict_.back().usage + 1.5f))) return false;
++        if (base != 0 && !once_.empty() && vict_.front().usage < 1.5f - once_bar &&
++            !(once_.front().usage < vict_.front().usage + once_bar)) return false;
++        const float cold = std::min_element(vict_.begin(), vict_.end(),
++            [](const Entry& a, const Entry& b) { return a.usage < b.usage; })->usage;
++        if (pairs != 0 && std::any_of(cand_.begin(), cand_.end(),
++            [cold](const Entry& c) { return !(c.usage < cold + 1.5f); })) return false;
++        if (base != 0 && cold < 1.5f - once_bar &&
++            std::any_of(once_.begin(), once_.end(), [cold](const Entry& c) {
++                return !(c.usage < cold + once_bar);
++            })) return false;
++        return true;
++    }
+     std::vector<std::pair<float, int32_t>> layer_cand_, layer_vict_;
+ 
+     static auto key(const Entry& e) { return std::tie(e.rank, e.layer, e.expert); }
+     static bool better(const Entry& a, const Entry& b) {

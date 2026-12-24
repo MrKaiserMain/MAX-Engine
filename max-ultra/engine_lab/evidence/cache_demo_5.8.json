@@ -1,0 +1,6094 @@
+{
+  "protocol": "cache-lab-1",
+  "geometry": [
+    40,
+    256,
+    8
+  ],
+  "slots": 2048,
+  "overlap_assumed": 2,
+  "layer_weights": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "training_trace_sha256": "949683eecf7873e9677093b780006b36fcb78aab14fa782cbabccea239dfaf2a",
+  "training": {
+    "baseline": {
+      "records": 20480,
+      "expert_accesses": 163840,
+      "misses": 23369,
+      "hit_rate": 0.857366943359375,
+      "stall_proxy": 10556,
+      "layers": [
+        {
+          "layer": 0,
+          "slots": 179,
+          "misses": 1250,
+          "stall_proxy": 386
+        },
+        {
+          "layer": 1,
+          "slots": 21,
+          "misses": 265,
+          "stall_proxy": 193
+        },
+        {
+          "layer": 2,
+          "slots": 22,
+          "misses": 170,
+          "stall_proxy": 124
+        },
+        {
+          "layer": 3,
+          "slots": 23,
+          "misses": 662,
+          "stall_proxy": 243
+        },
+        {
+          "layer": 4,
+          "slots": 24,
+          "misses": 207,
+          "stall_proxy": 149
+        },
+        {
+          "layer": 5,
+          "slots": 176,
+          "misses": 1240,
+          "stall_proxy": 361
+        },
+        {
+          "layer": 6,
+          "slots": 26,
+          "misses": 480,
+          "stall_proxy": 105
+        },
+        {
+          "layer": 7,
+          "slots": 27,
+          "misses": 208,
+          "stall_proxy": 150
+        },
+        {
+          "layer": 8,
+          "slots": 28,
+          "misses": 201,
+          "stall_proxy": 145
+        },
+        {
+          "layer": 9,
+          "slots": 29,
+          "misses": 532,
+          "stall_proxy": 189
+        },
+        {
+          "layer": 10,
+          "slots": 133,
+          "misses": 2018,
+          "stall_proxy": 1014
+        },
+        {
+          "layer": 11,
+          "slots": 31,
+          "misses": 176,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 12,
+          "slots": 32,
+          "misses": 482,
+          "stall_proxy": 181
+        },
+        {
+          "layer": 13,
+          "slots": 20,
+          "misses": 205,
+          "stall_proxy": 151
+        },
+        {
+          "layer": 14,
+          "slots": 21,
+          "misses": 172,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 15,
+          "slots": 147,
+          "misses": 1718,
+          "stall_proxy": 752
+        },
+        {
+          "layer": 16,
+          "slots": 23,
+          "misses": 218,
+          "stall_proxy": 160
+        },
+        {
+          "layer": 17,
+          "slots": 24,
+          "misses": 197,
+          "stall_proxy": 143
+        },
+        {
+          "layer": 18,
+          "slots": 25,
+          "misses": 557,
+          "stall_proxy": 195
+        },
+        {
+          "layer": 19,
+          "slots": 26,
+          "misses": 192,
+          "stall_proxy": 138
+        },
+        {
+          "layer": 20,
+          "slots": 143,
+          "misses": 1788,
+          "stall_proxy": 801
+        },
+        {
+          "layer": 21,
+          "slots": 28,
+          "misses": 552,
+          "stall_proxy": 200
+        },
+        {
+          "layer": 22,
+          "slots": 29,
+          "misses": 235,
+          "stall_proxy": 169
+        },
+        {
+          "layer": 23,
+          "slots": 30,
+          "misses": 225,
+          "stall_proxy": 161
+        },
+        {
+          "layer": 24,
+          "slots": 31,
+          "misses": 405,
+          "stall_proxy": 117
+        },
+        {
+          "layer": 25,
+          "slots": 149,
+          "misses": 1688,
+          "stall_proxy": 721
+        },
+        {
+          "layer": 26,
+          "slots": 20,
+          "misses": 215,
+          "stall_proxy": 157
+        },
+        {
+          "layer": 27,
+          "slots": 21,
+          "misses": 591,
+          "stall_proxy": 163
+        },
+        {
+          "layer": 28,
+          "slots": 22,
+          "misses": 217,
+          "stall_proxy": 157
+        },
+        {
+          "layer": 29,
+          "slots": 23,
+          "misses": 219,
+          "stall_proxy": 159
+        },
+        {
+          "layer": 30,
+          "slots": 148,
+          "misses": 1692,
+          "stall_proxy": 722
+        },
+        {
+          "layer": 31,
+          "slots": 25,
+          "misses": 246,
+          "stall_proxy": 178
+        },
+        {
+          "layer": 32,
+          "slots": 26,
+          "misses": 229,
+          "stall_proxy": 167
+        },
+        {
+          "layer": 33,
+          "slots": 27,
+          "misses": 451,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 34,
+          "slots": 28,
+          "misses": 188,
+          "stall_proxy": 136
+        },
+        {
+          "layer": 35,
+          "slots": 148,
+          "misses": 1742,
+          "stall_proxy": 775
+        },
+        {
+          "layer": 36,
+          "slots": 30,
+          "misses": 482,
+          "stall_proxy": 149
+        },
+        {
+          "layer": 37,
+          "slots": 31,
+          "misses": 189,
+          "stall_proxy": 135
+        },
+        {
+          "layer": 38,
+          "slots": 32,
+          "misses": 229,
+          "stall_proxy": 163
+        },
+        {
+          "layer": 39,
+          "slots": 20,
+          "misses": 636,
+          "stall_proxy": 169
+        }
+      ]
+    },
+    "frequency": {
+      "records": 20480,
+      "expert_accesses": 163840,
+      "misses": 17080,
+      "hit_rate": 0.895751953125,
+      "stall_proxy": 8152,
+      "layers": [
+        {
+          "layer": 0,
+          "slots": 155,
+          "misses": 1259,
+          "stall_proxy": 385
+        },
+        {
+          "layer": 1,
+          "slots": 21,
+          "misses": 265,
+          "stall_proxy": 193
+        },
+        {
+          "layer": 2,
+          "slots": 22,
+          "misses": 170,
+          "stall_proxy": 124
+        },
+        {
+          "layer": 3,
+          "slots": 23,
+          "misses": 330,
+          "stall_proxy": 240
+        },
+        {
+          "layer": 4,
+          "slots": 24,
+          "misses": 207,
+          "stall_proxy": 149
+        },
+        {
+          "layer": 5,
+          "slots": 160,
+          "misses": 1158,
+          "stall_proxy": 317
+        },
+        {
+          "layer": 6,
+          "slots": 26,
+          "misses": 145,
+          "stall_proxy": 105
+        },
+        {
+          "layer": 7,
+          "slots": 27,
+          "misses": 208,
+          "stall_proxy": 150
+        },
+        {
+          "layer": 8,
+          "slots": 28,
+          "misses": 201,
+          "stall_proxy": 145
+        },
+        {
+          "layer": 9,
+          "slots": 29,
+          "misses": 265,
+          "stall_proxy": 189
+        },
+        {
+          "layer": 10,
+          "slots": 155,
+          "misses": 1232,
+          "stall_proxy": 371
+        },
+        {
+          "layer": 11,
+          "slots": 31,
+          "misses": 176,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 12,
+          "slots": 32,
+          "misses": 259,
+          "stall_proxy": 183
+        },
+        {
+          "layer": 13,
+          "slots": 20,
+          "misses": 205,
+          "stall_proxy": 151
+        },
+        {
+          "layer": 14,
+          "slots": 21,
+          "misses": 172,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 15,
+          "slots": 151,
+          "misses": 1311,
+          "stall_proxy": 423
+        },
+        {
+          "layer": 16,
+          "slots": 23,
+          "misses": 218,
+          "stall_proxy": 160
+        },
+        {
+          "layer": 17,
+          "slots": 24,
+          "misses": 197,
+          "stall_proxy": 143
+        },
+        {
+          "layer": 18,
+          "slots": 25,
+          "misses": 271,
+          "stall_proxy": 197
+        },
+        {
+          "layer": 19,
+          "slots": 26,
+          "misses": 192,
+          "stall_proxy": 138
+        },
+        {
+          "layer": 20,
+          "slots": 144,
+          "misses": 1371,
+          "stall_proxy": 454
+        },
+        {
+          "layer": 21,
+          "slots": 28,
+          "misses": 279,
+          "stall_proxy": 201
+        },
+        {
+          "layer": 22,
+          "slots": 29,
+          "misses": 235,
+          "stall_proxy": 169
+        },
+        {
+          "layer": 23,
+          "slots": 30,
+          "misses": 225,
+          "stall_proxy": 161
+        },
+        {
+          "layer": 24,
+          "slots": 31,
+          "misses": 165,
+          "stall_proxy": 117
+        },
+        {
+          "layer": 25,
+          "slots": 153,
+          "misses": 1269,
+          "stall_proxy": 391
+        },
+        {
+          "layer": 26,
+          "slots": 20,
+          "misses": 215,
+          "stall_proxy": 157
+        },
+        {
+          "layer": 27,
+          "slots": 21,
+          "misses": 224,
+          "stall_proxy": 162
+        },
+        {
+          "layer": 28,
+          "slots": 22,
+          "misses": 217,
+          "stall_proxy": 157
+        },
+        {
+          "layer": 29,
+          "slots": 23,
+          "misses": 219,
+          "stall_proxy": 159
+        },
+        {
+          "layer": 30,
+          "slots": 154,
+          "misses": 1228,
+          "stall_proxy": 370
+        },
+        {
+          "layer": 31,
+          "slots": 25,
+          "misses": 246,
+          "stall_proxy": 178
+        },
+        {
+          "layer": 32,
+          "slots": 26,
+          "misses": 229,
+          "stall_proxy": 167
+        },
+        {
+          "layer": 33,
+          "slots": 27,
+          "misses": 176,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 34,
+          "slots": 28,
+          "misses": 188,
+          "stall_proxy": 136
+        },
+        {
+          "layer": 35,
+          "slots": 151,
+          "misses": 1296,
+          "stall_proxy": 415
+        },
+        {
+          "layer": 36,
+          "slots": 30,
+          "misses": 209,
+          "stall_proxy": 149
+        },
+        {
+          "layer": 37,
+          "slots": 31,
+          "misses": 189,
+          "stall_proxy": 135
+        },
+        {
+          "layer": 38,
+          "slots": 32,
+          "misses": 229,
+          "stall_proxy": 163
+        },
+        {
+          "layer": 39,
+          "slots": 20,
+          "misses": 230,
+          "stall_proxy": 170
+        }
+      ]
+    },
+    "critical": {
+      "records": 20480,
+      "expert_accesses": 163840,
+      "misses": 26422,
+      "hit_rate": 0.83873291015625,
+      "stall_proxy": 7477,
+      "layers": [
+        {
+          "layer": 0,
+          "slots": 164,
+          "misses": 1127,
+          "stall_proxy": 293
+        },
+        {
+          "layer": 1,
+          "slots": 19,
+          "misses": 586,
+          "stall_proxy": 194
+        },
+        {
+          "layer": 2,
+          "slots": 20,
+          "misses": 494,
+          "stall_proxy": 125
+        },
+        {
+          "layer": 3,
+          "slots": 21,
+          "misses": 620,
+          "stall_proxy": 246
+        },
+        {
+          "layer": 4,
+          "slots": 22,
+          "misses": 493,
+          "stall_proxy": 150
+        },
+        {
+          "layer": 5,
+          "slots": 169,
+          "misses": 1026,
+          "stall_proxy": 227
+        },
+        {
+          "layer": 6,
+          "slots": 24,
+          "misses": 406,
+          "stall_proxy": 106
+        },
+        {
+          "layer": 7,
+          "slots": 25,
+          "misses": 462,
+          "stall_proxy": 151
+        },
+        {
+          "layer": 8,
+          "slots": 25,
+          "misses": 564,
+          "stall_proxy": 147
+        },
+        {
+          "layer": 9,
+          "slots": 26,
+          "misses": 610,
+          "stall_proxy": 200
+        },
+        {
+          "layer": 10,
+          "slots": 161,
+          "misses": 1142,
+          "stall_proxy": 312
+        },
+        {
+          "layer": 11,
+          "slots": 28,
+          "misses": 518,
+          "stall_proxy": 130
+        },
+        {
+          "layer": 12,
+          "slots": 29,
+          "misses": 556,
+          "stall_proxy": 192
+        },
+        {
+          "layer": 13,
+          "slots": 18,
+          "misses": 561,
+          "stall_proxy": 151
+        },
+        {
+          "layer": 14,
+          "slots": 19,
+          "misses": 501,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 15,
+          "slots": 160,
+          "misses": 1176,
+          "stall_proxy": 322
+        },
+        {
+          "layer": 16,
+          "slots": 21,
+          "misses": 519,
+          "stall_proxy": 161
+        },
+        {
+          "layer": 17,
+          "slots": 22,
+          "misses": 466,
+          "stall_proxy": 144
+        },
+        {
+          "layer": 18,
+          "slots": 22,
+          "misses": 683,
+          "stall_proxy": 202
+        },
+        {
+          "layer": 19,
+          "slots": 23,
+          "misses": 577,
+          "stall_proxy": 144
+        },
+        {
+          "layer": 20,
+          "slots": 159,
+          "misses": 1146,
+          "stall_proxy": 303
+        },
+        {
+          "layer": 21,
+          "slots": 26,
+          "misses": 521,
+          "stall_proxy": 204
+        },
+        {
+          "layer": 22,
+          "slots": 26,
+          "misses": 588,
+          "stall_proxy": 177
+        },
+        {
+          "layer": 23,
+          "slots": 26,
+          "misses": 679,
+          "stall_proxy": 179
+        },
+        {
+          "layer": 24,
+          "slots": 28,
+          "misses": 496,
+          "stall_proxy": 121
+        },
+        {
+          "layer": 25,
+          "slots": 166,
+          "misses": 1080,
+          "stall_proxy": 265
+        },
+        {
+          "layer": 26,
+          "slots": 18,
+          "misses": 567,
+          "stall_proxy": 158
+        },
+        {
+          "layer": 27,
+          "slots": 19,
+          "misses": 549,
+          "stall_proxy": 164
+        },
+        {
+          "layer": 28,
+          "slots": 20,
+          "misses": 544,
+          "stall_proxy": 159
+        },
+        {
+          "layer": 29,
+          "slots": 21,
+          "misses": 516,
+          "stall_proxy": 161
+        },
+        {
+          "layer": 30,
+          "slots": 165,
+          "misses": 1064,
+          "stall_proxy": 255
+        },
+        {
+          "layer": 31,
+          "slots": 23,
+          "misses": 523,
+          "stall_proxy": 180
+        },
+        {
+          "layer": 32,
+          "slots": 23,
+          "misses": 631,
+          "stall_proxy": 175
+        },
+        {
+          "layer": 33,
+          "slots": 24,
+          "misses": 533,
+          "stall_proxy": 132
+        },
+        {
+          "layer": 34,
+          "slots": 25,
+          "misses": 555,
+          "stall_proxy": 143
+        },
+        {
+          "layer": 35,
+          "slots": 159,
+          "misses": 1177,
+          "stall_proxy": 336
+        },
+        {
+          "layer": 36,
+          "slots": 27,
+          "misses": 543,
+          "stall_proxy": 159
+        },
+        {
+          "layer": 37,
+          "slots": 28,
+          "misses": 515,
+          "stall_proxy": 141
+        },
+        {
+          "layer": 38,
+          "slots": 29,
+          "misses": 540,
+          "stall_proxy": 172
+        },
+        {
+          "layer": 39,
+          "slots": 18,
+          "misses": 568,
+          "stall_proxy": 170
+        }
+      ]
+    },
+    "balanced": {
+      "records": 20480,
+      "expert_accesses": 163840,
+      "misses": 17080,
+      "hit_rate": 0.895751953125,
+      "stall_proxy": 8114,
+      "layers": [
+        {
+          "layer": 0,
+          "slots": 161,
+          "misses": 1169,
+          "stall_proxy": 320
+        },
+        {
+          "layer": 1,
+          "slots": 21,
+          "misses": 265,
+          "stall_proxy": 193
+        },
+        {
+          "layer": 2,
+          "slots": 22,
+          "misses": 170,
+          "stall_proxy": 124
+        },
+        {
+          "layer": 3,
+          "slots": 23,
+          "misses": 330,
+          "stall_proxy": 240
+        },
+        {
+          "layer": 4,
+          "slots": 24,
+          "misses": 207,
+          "stall_proxy": 149
+        },
+        {
+          "layer": 5,
+          "slots": 144,
+          "misses": 1398,
+          "stall_proxy": 470
+        },
+        {
+          "layer": 6,
+          "slots": 26,
+          "misses": 145,
+          "stall_proxy": 105
+        },
+        {
+          "layer": 7,
+          "slots": 27,
+          "misses": 208,
+          "stall_proxy": 150
+        },
+        {
+          "layer": 8,
+          "slots": 28,
+          "misses": 201,
+          "stall_proxy": 145
+        },
+        {
+          "layer": 9,
+          "slots": 29,
+          "misses": 265,
+          "stall_proxy": 189
+        },
+        {
+          "layer": 10,
+          "slots": 157,
+          "misses": 1202,
+          "stall_proxy": 349
+        },
+        {
+          "layer": 11,
+          "slots": 31,
+          "misses": 176,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 12,
+          "slots": 32,
+          "misses": 259,
+          "stall_proxy": 183
+        },
+        {
+          "layer": 13,
+          "slots": 20,
+          "misses": 205,
+          "stall_proxy": 151
+        },
+        {
+          "layer": 14,
+          "slots": 21,
+          "misses": 172,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 15,
+          "slots": 160,
+          "misses": 1176,
+          "stall_proxy": 322
+        },
+        {
+          "layer": 16,
+          "slots": 23,
+          "misses": 218,
+          "stall_proxy": 160
+        },
+        {
+          "layer": 17,
+          "slots": 24,
+          "misses": 197,
+          "stall_proxy": 143
+        },
+        {
+          "layer": 18,
+          "slots": 25,
+          "misses": 271,
+          "stall_proxy": 197
+        },
+        {
+          "layer": 19,
+          "slots": 26,
+          "misses": 192,
+          "stall_proxy": 138
+        },
+        {
+          "layer": 20,
+          "slots": 150,
+          "misses": 1281,
+          "stall_proxy": 388
+        },
+        {
+          "layer": 21,
+          "slots": 28,
+          "misses": 279,
+          "stall_proxy": 201
+        },
+        {
+          "layer": 22,
+          "slots": 29,
+          "misses": 235,
+          "stall_proxy": 169
+        },
+        {
+          "layer": 23,
+          "slots": 30,
+          "misses": 225,
+          "stall_proxy": 161
+        },
+        {
+          "layer": 24,
+          "slots": 31,
+          "misses": 165,
+          "stall_proxy": 117
+        },
+        {
+          "layer": 25,
+          "slots": 155,
+          "misses": 1239,
+          "stall_proxy": 368
+        },
+        {
+          "layer": 26,
+          "slots": 20,
+          "misses": 215,
+          "stall_proxy": 157
+        },
+        {
+          "layer": 27,
+          "slots": 21,
+          "misses": 224,
+          "stall_proxy": 162
+        },
+        {
+          "layer": 28,
+          "slots": 22,
+          "misses": 217,
+          "stall_proxy": 157
+        },
+        {
+          "layer": 29,
+          "slots": 23,
+          "misses": 219,
+          "stall_proxy": 159
+        },
+        {
+          "layer": 30,
+          "slots": 147,
+          "misses": 1333,
+          "stall_proxy": 440
+        },
+        {
+          "layer": 31,
+          "slots": 25,
+          "misses": 246,
+          "stall_proxy": 178
+        },
+        {
+          "layer": 32,
+          "slots": 26,
+          "misses": 229,
+          "stall_proxy": 167
+        },
+        {
+          "layer": 33,
+          "slots": 27,
+          "misses": 176,
+          "stall_proxy": 126
+        },
+        {
+          "layer": 34,
+          "slots": 28,
+          "misses": 188,
+          "stall_proxy": 136
+        },
+        {
+          "layer": 35,
+          "slots": 149,
+          "misses": 1326,
+          "stall_proxy": 431
+        },
+        {
+          "layer": 36,
+          "slots": 30,
+          "misses": 209,
+          "stall_proxy": 149
+        },
+        {
+          "layer": 37,
+          "slots": 31,
+          "misses": 189,
+          "stall_proxy": 135
+        },
+        {
+          "layer": 38,
+          "slots": 32,
+          "misses": 229,
+          "stall_proxy": 163
+        },
+        {
+          "layer": 39,
+          "slots": 20,
+          "misses": 230,
+          "stall_proxy": 170
+        }
+      ]
+    }
+  },
+  "selected_from_training": "balanced",
+  "holdouts": [
+    {
+      "trace_sha256": "458118666c2ea05bf442e32450bea5b3c82dd4c0225be27d35d0e59126480b08",
+      "policies": {
+        "baseline": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 23498,
+          "hit_rate": 0.85657958984375,
+          "stall_proxy": 10663,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 179,
+              "misses": 1230,
+              "stall_proxy": 356
+            },
+            {
+              "layer": 1,
+              "slots": 21,
+              "misses": 173,
+              "stall_proxy": 125
+            },
+            {
+              "layer": 2,
+              "slots": 22,
+              "misses": 234,
+              "stall_proxy": 168
+            },
+            {
+              "layer": 3,
+              "slots": 23,
+              "misses": 527,
+              "stall_proxy": 117
+            },
+            {
+              "layer": 4,
+              "slots": 24,
+              "misses": 212,
+              "stall_proxy": 152
+            },
+            {
+              "layer": 5,
+              "slots": 176,
+              "misses": 1234,
+              "stall_proxy": 379
+            },
+            {
+              "layer": 6,
+              "slots": 26,
+              "misses": 521,
+              "stall_proxy": 158
+            },
+            {
+              "layer": 7,
+              "slots": 27,
+              "misses": 240,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 8,
+              "slots": 28,
+              "misses": 234,
+              "stall_proxy": 170
+            },
+            {
+              "layer": 9,
+              "slots": 29,
+              "misses": 502,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 10,
+              "slots": 133,
+              "misses": 1949,
+              "stall_proxy": 950
+            },
+            {
+              "layer": 11,
+              "slots": 31,
+              "misses": 222,
+              "stall_proxy": 160
+            },
+            {
+              "layer": 12,
+              "slots": 32,
+              "misses": 518,
+              "stall_proxy": 204
+            },
+            {
+              "layer": 13,
+              "slots": 20,
+              "misses": 147,
+              "stall_proxy": 107
+            },
+            {
+              "layer": 14,
+              "slots": 21,
+              "misses": 254,
+              "stall_proxy": 184
+            },
+            {
+              "layer": 15,
+              "slots": 147,
+              "misses": 1778,
+              "stall_proxy": 799
+            },
+            {
+              "layer": 16,
+              "slots": 23,
+              "misses": 190,
+              "stall_proxy": 136
+            },
+            {
+              "layer": 17,
+              "slots": 24,
+              "misses": 162,
+              "stall_proxy": 118
+            },
+            {
+              "layer": 18,
+              "slots": 25,
+              "misses": 552,
+              "stall_proxy": 197
+            },
+            {
+              "layer": 19,
+              "slots": 26,
+              "misses": 220,
+              "stall_proxy": 160
+            },
+            {
+              "layer": 20,
+              "slots": 143,
+              "misses": 1847,
+              "stall_proxy": 863
+            },
+            {
+              "layer": 21,
+              "slots": 28,
+              "misses": 465,
+              "stall_proxy": 131
+            },
+            {
+              "layer": 22,
+              "slots": 29,
+              "misses": 177,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 23,
+              "slots": 30,
+              "misses": 242,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 24,
+              "slots": 31,
+              "misses": 442,
+              "stall_proxy": 132
+            },
+            {
+              "layer": 25,
+              "slots": 149,
+              "misses": 1711,
+              "stall_proxy": 740
+            },
+            {
+              "layer": 26,
+              "slots": 20,
+              "misses": 187,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 27,
+              "slots": 21,
+              "misses": 594,
+              "stall_proxy": 157
+            },
+            {
+              "layer": 28,
+              "slots": 22,
+              "misses": 266,
+              "stall_proxy": 192
+            },
+            {
+              "layer": 29,
+              "slots": 23,
+              "misses": 274,
+              "stall_proxy": 200
+            },
+            {
+              "layer": 30,
+              "slots": 148,
+              "misses": 1715,
+              "stall_proxy": 741
+            },
+            {
+              "layer": 31,
+              "slots": 25,
+              "misses": 213,
+              "stall_proxy": 153
+            },
+            {
+              "layer": 32,
+              "slots": 26,
+              "misses": 239,
+              "stall_proxy": 175
+            },
+            {
+              "layer": 33,
+              "slots": 27,
+              "misses": 537,
+              "stall_proxy": 198
+            },
+            {
+              "layer": 34,
+              "slots": 28,
+              "misses": 259,
+              "stall_proxy": 185
+            },
+            {
+              "layer": 35,
+              "slots": 148,
+              "misses": 1794,
+              "stall_proxy": 809
+            },
+            {
+              "layer": 36,
+              "slots": 30,
+              "misses": 502,
+              "stall_proxy": 159
+            },
+            {
+              "layer": 37,
+              "slots": 31,
+              "misses": 142,
+              "stall_proxy": 102
+            },
+            {
+              "layer": 38,
+              "slots": 32,
+              "misses": 205,
+              "stall_proxy": 147
+            },
+            {
+              "layer": 39,
+              "slots": 20,
+              "misses": 588,
+              "stall_proxy": 157
+            }
+          ]
+        },
+        "frequency": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 20190,
+          "hit_rate": 0.87677001953125,
+          "stall_proxy": 10525,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 155,
+              "misses": 1604,
+              "stall_proxy": 652
+            },
+            {
+              "layer": 1,
+              "slots": 21,
+              "misses": 173,
+              "stall_proxy": 125
+            },
+            {
+              "layer": 2,
+              "slots": 22,
+              "misses": 234,
+              "stall_proxy": 168
+            },
+            {
+              "layer": 3,
+              "slots": 23,
+              "misses": 164,
+              "stall_proxy": 118
+            },
+            {
+              "layer": 4,
+              "slots": 24,
+              "misses": 212,
+              "stall_proxy": 152
+            },
+            {
+              "layer": 5,
+              "slots": 160,
+              "misses": 1469,
+              "stall_proxy": 540
+            },
+            {
+              "layer": 6,
+              "slots": 26,
+              "misses": 223,
+              "stall_proxy": 161
+            },
+            {
+              "layer": 7,
+              "slots": 27,
+              "misses": 240,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 8,
+              "slots": 28,
+              "misses": 234,
+              "stall_proxy": 170
+            },
+            {
+              "layer": 9,
+              "slots": 29,
+              "misses": 240,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 10,
+              "slots": 155,
+              "misses": 1679,
+              "stall_proxy": 708
+            },
+            {
+              "layer": 11,
+              "slots": 31,
+              "misses": 222,
+              "stall_proxy": 160
+            },
+            {
+              "layer": 12,
+              "slots": 32,
+              "misses": 284,
+              "stall_proxy": 200
+            },
+            {
+              "layer": 13,
+              "slots": 20,
+              "misses": 147,
+              "stall_proxy": 107
+            },
+            {
+              "layer": 14,
+              "slots": 21,
+              "misses": 254,
+              "stall_proxy": 184
+            },
+            {
+              "layer": 15,
+              "slots": 151,
+              "misses": 1698,
+              "stall_proxy": 713
+            },
+            {
+              "layer": 16,
+              "slots": 23,
+              "misses": 190,
+              "stall_proxy": 136
+            },
+            {
+              "layer": 17,
+              "slots": 24,
+              "misses": 162,
+              "stall_proxy": 118
+            },
+            {
+              "layer": 18,
+              "slots": 25,
+              "misses": 277,
+              "stall_proxy": 199
+            },
+            {
+              "layer": 19,
+              "slots": 26,
+              "misses": 220,
+              "stall_proxy": 160
+            },
+            {
+              "layer": 20,
+              "slots": 144,
+              "misses": 1839,
+              "stall_proxy": 848
+            },
+            {
+              "layer": 21,
+              "slots": 28,
+              "misses": 182,
+              "stall_proxy": 132
+            },
+            {
+              "layer": 22,
+              "slots": 29,
+              "misses": 177,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 23,
+              "slots": 30,
+              "misses": 242,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 24,
+              "slots": 31,
+              "misses": 185,
+              "stall_proxy": 133
+            },
+            {
+              "layer": 25,
+              "slots": 153,
+              "misses": 1665,
+              "stall_proxy": 701
+            },
+            {
+              "layer": 26,
+              "slots": 20,
+              "misses": 187,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 27,
+              "slots": 21,
+              "misses": 217,
+              "stall_proxy": 157
+            },
+            {
+              "layer": 28,
+              "slots": 22,
+              "misses": 266,
+              "stall_proxy": 192
+            },
+            {
+              "layer": 29,
+              "slots": 23,
+              "misses": 274,
+              "stall_proxy": 200
+            },
+            {
+              "layer": 30,
+              "slots": 154,
+              "misses": 1631,
+              "stall_proxy": 665
+            },
+            {
+              "layer": 31,
+              "slots": 25,
+              "misses": 213,
+              "stall_proxy": 153
+            },
+            {
+              "layer": 32,
+              "slots": 26,
+              "misses": 239,
+              "stall_proxy": 175
+            },
+            {
+              "layer": 33,
+              "slots": 27,
+              "misses": 275,
+              "stall_proxy": 199
+            },
+            {
+              "layer": 34,
+              "slots": 28,
+              "misses": 259,
+              "stall_proxy": 185
+            },
+            {
+              "layer": 35,
+              "slots": 151,
+              "misses": 1622,
+              "stall_proxy": 665
+            },
+            {
+              "layer": 36,
+              "slots": 30,
+              "misses": 227,
+              "stall_proxy": 161
+            },
+            {
+              "layer": 37,
+              "slots": 31,
+              "misses": 142,
+              "stall_proxy": 102
+            },
+            {
+              "layer": 38,
+              "slots": 32,
+              "misses": 205,
+              "stall_proxy": 147
+            },
+            {
+              "layer": 39,
+              "slots": 20,
+              "misses": 217,
+              "stall_proxy": 157
+            }
+          ]
+        },
+        "critical": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 30858,
+          "hit_rate": 0.81165771484375,
+          "stall_proxy": 9622,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 164,
+              "misses": 1464,
+              "stall_proxy": 543
+            },
+            {
+              "layer": 1,
+              "slots": 19,
+              "misses": 563,
+              "stall_proxy": 126
+            },
+            {
+              "layer": 2,
+              "slots": 20,
+              "misses": 597,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 3,
+              "slots": 21,
+              "misses": 527,
+              "stall_proxy": 121
+            },
+            {
+              "layer": 4,
+              "slots": 22,
+              "misses": 545,
+              "stall_proxy": 155
+            },
+            {
+              "layer": 5,
+              "slots": 169,
+              "misses": 1332,
+              "stall_proxy": 437
+            },
+            {
+              "layer": 6,
+              "slots": 24,
+              "misses": 524,
+              "stall_proxy": 162
+            },
+            {
+              "layer": 7,
+              "slots": 25,
+              "misses": 535,
+              "stall_proxy": 175
+            },
+            {
+              "layer": 8,
+              "slots": 25,
+              "misses": 636,
+              "stall_proxy": 179
+            },
+            {
+              "layer": 9,
+              "slots": 26,
+              "misses": 612,
+              "stall_proxy": 182
+            },
+            {
+              "layer": 10,
+              "slots": 161,
+              "misses": 1587,
+              "stall_proxy": 630
+            },
+            {
+              "layer": 11,
+              "slots": 28,
+              "misses": 605,
+              "stall_proxy": 170
+            },
+            {
+              "layer": 12,
+              "slots": 29,
+              "misses": 660,
+              "stall_proxy": 208
+            },
+            {
+              "layer": 13,
+              "slots": 18,
+              "misses": 539,
+              "stall_proxy": 107
+            },
+            {
+              "layer": 14,
+              "slots": 19,
+              "misses": 598,
+              "stall_proxy": 186
+            },
+            {
+              "layer": 15,
+              "slots": 160,
+              "misses": 1528,
+              "stall_proxy": 568
+            },
+            {
+              "layer": 16,
+              "slots": 21,
+              "misses": 528,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 17,
+              "slots": 22,
+              "misses": 485,
+              "stall_proxy": 118
+            },
+            {
+              "layer": 18,
+              "slots": 22,
+              "misses": 715,
+              "stall_proxy": 211
+            },
+            {
+              "layer": 19,
+              "slots": 23,
+              "misses": 673,
+              "stall_proxy": 175
+            },
+            {
+              "layer": 20,
+              "slots": 159,
+              "misses": 1564,
+              "stall_proxy": 612
+            },
+            {
+              "layer": 21,
+              "slots": 26,
+              "misses": 445,
+              "stall_proxy": 132
+            },
+            {
+              "layer": 22,
+              "slots": 26,
+              "misses": 573,
+              "stall_proxy": 138
+            },
+            {
+              "layer": 23,
+              "slots": 26,
+              "misses": 755,
+              "stall_proxy": 189
+            },
+            {
+              "layer": 24,
+              "slots": 28,
+              "misses": 576,
+              "stall_proxy": 143
+            },
+            {
+              "layer": 25,
+              "slots": 166,
+              "misses": 1457,
+              "stall_proxy": 527
+            },
+            {
+              "layer": 26,
+              "slots": 18,
+              "misses": 614,
+              "stall_proxy": 138
+            },
+            {
+              "layer": 27,
+              "slots": 19,
+              "misses": 567,
+              "stall_proxy": 157
+            },
+            {
+              "layer": 28,
+              "slots": 20,
+              "misses": 605,
+              "stall_proxy": 194
+            },
+            {
+              "layer": 29,
+              "slots": 21,
+              "misses": 617,
+              "stall_proxy": 203
+            },
+            {
+              "layer": 30,
+              "slots": 165,
+              "misses": 1455,
+              "stall_proxy": 525
+            },
+            {
+              "layer": 31,
+              "slots": 23,
+              "misses": 528,
+              "stall_proxy": 157
+            },
+            {
+              "layer": 32,
+              "slots": 23,
+              "misses": 706,
+              "stall_proxy": 185
+            },
+            {
+              "layer": 33,
+              "slots": 24,
+              "misses": 693,
+              "stall_proxy": 208
+            },
+            {
+              "layer": 34,
+              "slots": 25,
+              "misses": 659,
+              "stall_proxy": 196
+            },
+            {
+              "layer": 35,
+              "slots": 159,
+              "misses": 1514,
+              "stall_proxy": 573
+            },
+            {
+              "layer": 36,
+              "slots": 27,
+              "misses": 612,
+              "stall_proxy": 166
+            },
+            {
+              "layer": 37,
+              "slots": 28,
+              "misses": 513,
+              "stall_proxy": 108
+            },
+            {
+              "layer": 38,
+              "slots": 29,
+              "misses": 555,
+              "stall_proxy": 152
+            },
+            {
+              "layer": 39,
+              "slots": 18,
+              "misses": 597,
+              "stall_proxy": 158
+            }
+          ]
+        },
+        "balanced": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 20180,
+          "hit_rate": 0.8768310546875,
+          "stall_proxy": 10512,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 161,
+              "misses": 1518,
+              "stall_proxy": 581
+            },
+            {
+              "layer": 1,
+              "slots": 21,
+              "misses": 173,
+              "stall_proxy": 125
+            },
+            {
+              "layer": 2,
+              "slots": 22,
+              "misses": 234,
+              "stall_proxy": 168
+            },
+            {
+              "layer": 3,
+              "slots": 23,
+              "misses": 164,
+              "stall_proxy": 118
+            },
+            {
+              "layer": 4,
+              "slots": 24,
+              "misses": 212,
+              "stall_proxy": 152
+            },
+            {
+              "layer": 5,
+              "slots": 144,
+              "misses": 1724,
+              "stall_proxy": 751
+            },
+            {
+              "layer": 6,
+              "slots": 26,
+              "misses": 223,
+              "stall_proxy": 161
+            },
+            {
+              "layer": 7,
+              "slots": 27,
+              "misses": 240,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 8,
+              "slots": 28,
+              "misses": 234,
+              "stall_proxy": 170
+            },
+            {
+              "layer": 9,
+              "slots": 29,
+              "misses": 240,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 10,
+              "slots": 157,
+              "misses": 1649,
+              "stall_proxy": 682
+            },
+            {
+              "layer": 11,
+              "slots": 31,
+              "misses": 222,
+              "stall_proxy": 160
+            },
+            {
+              "layer": 12,
+              "slots": 32,
+              "misses": 284,
+              "stall_proxy": 200
+            },
+            {
+              "layer": 13,
+              "slots": 20,
+              "misses": 147,
+              "stall_proxy": 107
+            },
+            {
+              "layer": 14,
+              "slots": 21,
+              "misses": 254,
+              "stall_proxy": 184
+            },
+            {
+              "layer": 15,
+              "slots": 160,
+              "misses": 1528,
+              "stall_proxy": 568
+            },
+            {
+              "layer": 16,
+              "slots": 23,
+              "misses": 190,
+              "stall_proxy": 136
+            },
+            {
+              "layer": 17,
+              "slots": 24,
+              "misses": 162,
+              "stall_proxy": 118
+            },
+            {
+              "layer": 18,
+              "slots": 25,
+              "misses": 277,
+              "stall_proxy": 199
+            },
+            {
+              "layer": 19,
+              "slots": 26,
+              "misses": 220,
+              "stall_proxy": 160
+            },
+            {
+              "layer": 20,
+              "slots": 150,
+              "misses": 1733,
+              "stall_proxy": 759
+            },
+            {
+              "layer": 21,
+              "slots": 28,
+              "misses": 182,
+              "stall_proxy": 132
+            },
+            {
+              "layer": 22,
+              "slots": 29,
+              "misses": 177,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 23,
+              "slots": 30,
+              "misses": 242,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 24,
+              "slots": 31,
+              "misses": 185,
+              "stall_proxy": 133
+            },
+            {
+              "layer": 25,
+              "slots": 155,
+              "misses": 1638,
+              "stall_proxy": 677
+            },
+            {
+              "layer": 26,
+              "slots": 20,
+              "misses": 187,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 27,
+              "slots": 21,
+              "misses": 217,
+              "stall_proxy": 157
+            },
+            {
+              "layer": 28,
+              "slots": 22,
+              "misses": 266,
+              "stall_proxy": 192
+            },
+            {
+              "layer": 29,
+              "slots": 23,
+              "misses": 274,
+              "stall_proxy": 200
+            },
+            {
+              "layer": 30,
+              "slots": 147,
+              "misses": 1749,
+              "stall_proxy": 766
+            },
+            {
+              "layer": 31,
+              "slots": 25,
+              "misses": 213,
+              "stall_proxy": 153
+            },
+            {
+              "layer": 32,
+              "slots": 26,
+              "misses": 239,
+              "stall_proxy": 175
+            },
+            {
+              "layer": 33,
+              "slots": 27,
+              "misses": 275,
+              "stall_proxy": 199
+            },
+            {
+              "layer": 34,
+              "slots": 28,
+              "misses": 259,
+              "stall_proxy": 185
+            },
+            {
+              "layer": 35,
+              "slots": 149,
+              "misses": 1658,
+              "stall_proxy": 695
+            },
+            {
+              "layer": 36,
+              "slots": 30,
+              "misses": 227,
+              "stall_proxy": 161
+            },
+            {
+              "layer": 37,
+              "slots": 31,
+              "misses": 142,
+              "stall_proxy": 102
+            },
+            {
+              "layer": 38,
+              "slots": 32,
+              "misses": 205,
+              "stall_proxy": 147
+            },
+            {
+              "layer": 39,
+              "slots": 20,
+              "misses": 217,
+              "stall_proxy": 157
+            }
+          ]
+        }
+      },
+      "proxy_reduction": 0.014161117884272718,
+      "miss_reduction": 0.1412035066814197,
+      "vs_frequency_proxy_reduction": 0.0012351543942992875,
+      "pass": false
+    },
+    {
+      "trace_sha256": "e9f5bfc209167873080e56527cd8d1b5fd592587a5e4ba95856ead232cb229d7",
+      "policies": {
+        "baseline": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 21952,
+          "hit_rate": 0.866015625,
+          "stall_proxy": 10651,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 179,
+              "misses": 1240,
+              "stall_proxy": 377
+            },
+            {
+              "layer": 1,
+              "slots": 21,
+              "misses": 245,
+              "stall_proxy": 177
+            },
+            {
+              "layer": 2,
+              "slots": 22,
+              "misses": 275,
+              "stall_proxy": 199
+            },
+            {
+              "layer": 3,
+              "slots": 23,
+              "misses": 462,
+              "stall_proxy": 230
+            },
+            {
+              "layer": 4,
+              "slots": 24,
+              "misses": 165,
+              "stall_proxy": 119
+            },
+            {
+              "layer": 5,
+              "slots": 176,
+              "misses": 1282,
+              "stall_proxy": 391
+            },
+            {
+              "layer": 6,
+              "slots": 26,
+              "misses": 365,
+              "stall_proxy": 162
+            },
+            {
+              "layer": 7,
+              "slots": 27,
+              "misses": 169,
+              "stall_proxy": 121
+            },
+            {
+              "layer": 8,
+              "slots": 28,
+              "misses": 216,
+              "stall_proxy": 154
+            },
+            {
+              "layer": 9,
+              "slots": 29,
+              "misses": 417,
+              "stall_proxy": 202
+            },
+            {
+              "layer": 10,
+              "slots": 133,
+              "misses": 1981,
+              "stall_proxy": 983
+            },
+            {
+              "layer": 11,
+              "slots": 31,
+              "misses": 215,
+              "stall_proxy": 153
+            },
+            {
+              "layer": 12,
+              "slots": 32,
+              "misses": 358,
+              "stall_proxy": 161
+            },
+            {
+              "layer": 13,
+              "slots": 20,
+              "misses": 241,
+              "stall_proxy": 175
+            },
+            {
+              "layer": 14,
+              "slots": 21,
+              "misses": 229,
+              "stall_proxy": 165
+            },
+            {
+              "layer": 15,
+              "slots": 147,
+              "misses": 1718,
+              "stall_proxy": 742
+            },
+            {
+              "layer": 16,
+              "slots": 23,
+              "misses": 172,
+              "stall_proxy": 126
+            },
+            {
+              "layer": 17,
+              "slots": 24,
+              "misses": 268,
+              "stall_proxy": 192
+            },
+            {
+              "layer": 18,
+              "slots": 25,
+              "misses": 307,
+              "stall_proxy": 115
+            },
+            {
+              "layer": 19,
+              "slots": 26,
+              "misses": 217,
+              "stall_proxy": 157
+            },
+            {
+              "layer": 20,
+              "slots": 143,
+              "misses": 1770,
+              "stall_proxy": 792
+            },
+            {
+              "layer": 21,
+              "slots": 28,
+              "misses": 356,
+              "stall_proxy": 143
+            },
+            {
+              "layer": 22,
+              "slots": 29,
+              "misses": 223,
+              "stall_proxy": 159
+            },
+            {
+              "layer": 23,
+              "slots": 30,
+              "misses": 191,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 24,
+              "slots": 31,
+              "misses": 334,
+              "stall_proxy": 141
+            },
+            {
+              "layer": 25,
+              "slots": 149,
+              "misses": 1743,
+              "stall_proxy": 758
+            },
+            {
+              "layer": 26,
+              "slots": 20,
+              "misses": 179,
+              "stall_proxy": 131
+            },
+            {
+              "layer": 27,
+              "slots": 21,
+              "misses": 382,
+              "stall_proxy": 133
+            },
+            {
+              "layer": 28,
+              "slots": 22,
+              "misses": 282,
+              "stall_proxy": 202
+            },
+            {
+              "layer": 29,
+              "slots": 23,
+              "misses": 194,
+              "stall_proxy": 140
+            },
+            {
+              "layer": 30,
+              "slots": 148,
+              "misses": 1707,
+              "stall_proxy": 734
+            },
+            {
+              "layer": 31,
+              "slots": 25,
+              "misses": 310,
+              "stall_proxy": 226
+            },
+            {
+              "layer": 32,
+              "slots": 26,
+              "misses": 233,
+              "stall_proxy": 167
+            },
+            {
+              "layer": 33,
+              "slots": 27,
+              "misses": 315,
+              "stall_proxy": 117
+            },
+            {
+              "layer": 34,
+              "slots": 28,
+              "misses": 237,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 35,
+              "slots": 148,
+              "misses": 1647,
+              "stall_proxy": 686
+            },
+            {
+              "layer": 36,
+              "slots": 30,
+              "misses": 402,
+              "stall_proxy": 199
+            },
+            {
+              "layer": 37,
+              "slots": 31,
+              "misses": 293,
+              "stall_proxy": 211
+            },
+            {
+              "layer": 38,
+              "slots": 32,
+              "misses": 203,
+              "stall_proxy": 141
+            },
+            {
+              "layer": 39,
+              "slots": 20,
+              "misses": 409,
+              "stall_proxy": 162
+            }
+          ]
+        },
+        "frequency": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 21986,
+          "hit_rate": 0.86580810546875,
+          "stall_proxy": 10592,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 155,
+              "misses": 1539,
+              "stall_proxy": 595
+            },
+            {
+              "layer": 1,
+              "slots": 21,
+              "misses": 245,
+              "stall_proxy": 177
+            },
+            {
+              "layer": 2,
+              "slots": 22,
+              "misses": 275,
+              "stall_proxy": 199
+            },
+            {
+              "layer": 3,
+              "slots": 23,
+              "misses": 486,
+              "stall_proxy": 226
+            },
+            {
+              "layer": 4,
+              "slots": 24,
+              "misses": 165,
+              "stall_proxy": 119
+            },
+            {
+              "layer": 5,
+              "slots": 160,
+              "misses": 1545,
+              "stall_proxy": 594
+            },
+            {
+              "layer": 6,
+              "slots": 26,
+              "misses": 362,
+              "stall_proxy": 158
+            },
+            {
+              "layer": 7,
+              "slots": 27,
+              "misses": 169,
+              "stall_proxy": 121
+            },
+            {
+              "layer": 8,
+              "slots": 28,
+              "misses": 216,
+              "stall_proxy": 154
+            },
+            {
+              "layer": 9,
+              "slots": 29,
+              "misses": 395,
+              "stall_proxy": 201
+            },
+            {
+              "layer": 10,
+              "slots": 155,
+              "misses": 1591,
+              "stall_proxy": 623
+            },
+            {
+              "layer": 11,
+              "slots": 31,
+              "misses": 215,
+              "stall_proxy": 153
+            },
+            {
+              "layer": 12,
+              "slots": 32,
+              "misses": 360,
+              "stall_proxy": 161
+            },
+            {
+              "layer": 13,
+              "slots": 20,
+              "misses": 241,
+              "stall_proxy": 175
+            },
+            {
+              "layer": 14,
+              "slots": 21,
+              "misses": 229,
+              "stall_proxy": 165
+            },
+            {
+              "layer": 15,
+              "slots": 151,
+              "misses": 1697,
+              "stall_proxy": 724
+            },
+            {
+              "layer": 16,
+              "slots": 23,
+              "misses": 172,
+              "stall_proxy": 126
+            },
+            {
+              "layer": 17,
+              "slots": 24,
+              "misses": 268,
+              "stall_proxy": 192
+            },
+            {
+              "layer": 18,
+              "slots": 25,
+              "misses": 318,
+              "stall_proxy": 116
+            },
+            {
+              "layer": 19,
+              "slots": 26,
+              "misses": 217,
+              "stall_proxy": 157
+            },
+            {
+              "layer": 20,
+              "slots": 144,
+              "misses": 1836,
+              "stall_proxy": 835
+            },
+            {
+              "layer": 21,
+              "slots": 28,
+              "misses": 358,
+              "stall_proxy": 145
+            },
+            {
+              "layer": 22,
+              "slots": 29,
+              "misses": 223,
+              "stall_proxy": 159
+            },
+            {
+              "layer": 23,
+              "slots": 30,
+              "misses": 191,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 24,
+              "slots": 31,
+              "misses": 332,
+              "stall_proxy": 142
+            },
+            {
+              "layer": 25,
+              "slots": 153,
+              "misses": 1605,
+              "stall_proxy": 659
+            },
+            {
+              "layer": 26,
+              "slots": 20,
+              "misses": 179,
+              "stall_proxy": 131
+            },
+            {
+              "layer": 27,
+              "slots": 21,
+              "misses": 357,
+              "stall_proxy": 131
+            },
+            {
+              "layer": 28,
+              "slots": 22,
+              "misses": 282,
+              "stall_proxy": 202
+            },
+            {
+              "layer": 29,
+              "slots": 23,
+              "misses": 194,
+              "stall_proxy": 140
+            },
+            {
+              "layer": 30,
+              "slots": 154,
+              "misses": 1640,
+              "stall_proxy": 673
+            },
+            {
+              "layer": 31,
+              "slots": 25,
+              "misses": 310,
+              "stall_proxy": 226
+            },
+            {
+              "layer": 32,
+              "slots": 26,
+              "misses": 233,
+              "stall_proxy": 167
+            },
+            {
+              "layer": 33,
+              "slots": 27,
+              "misses": 315,
+              "stall_proxy": 115
+            },
+            {
+              "layer": 34,
+              "slots": 28,
+              "misses": 237,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 35,
+              "slots": 151,
+              "misses": 1685,
+              "stall_proxy": 718
+            },
+            {
+              "layer": 36,
+              "slots": 30,
+              "misses": 397,
+              "stall_proxy": 193
+            },
+            {
+              "layer": 37,
+              "slots": 31,
+              "misses": 293,
+              "stall_proxy": 211
+            },
+            {
+              "layer": 38,
+              "slots": 32,
+              "misses": 203,
+              "stall_proxy": 141
+            },
+            {
+              "layer": 39,
+              "slots": 20,
+              "misses": 411,
+              "stall_proxy": 160
+            }
+          ]
+        },
+        "critical": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 32758,
+          "hit_rate": 0.80006103515625,
+          "stall_proxy": 9924,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 164,
+              "misses": 1389,
+              "stall_proxy": 480
+            },
+            {
+              "layer": 1,
+              "slots": 19,
+              "misses": 626,
+              "stall_proxy": 181
+            },
+            {
+              "layer": 2,
+              "slots": 20,
+              "misses": 635,
+              "stall_proxy": 201
+            },
+            {
+              "layer": 3,
+              "slots": 21,
+              "misses": 802,
+              "stall_proxy": 243
+            },
+            {
+              "layer": 4,
+              "slots": 22,
+              "misses": 512,
+              "stall_proxy": 121
+            },
+            {
+              "layer": 5,
+              "slots": 169,
+              "misses": 1397,
+              "stall_proxy": 472
+            },
+            {
+              "layer": 6,
+              "slots": 24,
+              "misses": 671,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 7,
+              "slots": 25,
+              "misses": 464,
+              "stall_proxy": 122
+            },
+            {
+              "layer": 8,
+              "slots": 25,
+              "misses": 621,
+              "stall_proxy": 166
+            },
+            {
+              "layer": 9,
+              "slots": 26,
+              "misses": 799,
+              "stall_proxy": 228
+            },
+            {
+              "layer": 10,
+              "slots": 161,
+              "misses": 1497,
+              "stall_proxy": 545
+            },
+            {
+              "layer": 11,
+              "slots": 28,
+              "misses": 591,
+              "stall_proxy": 162
+            },
+            {
+              "layer": 12,
+              "slots": 29,
+              "misses": 745,
+              "stall_proxy": 189
+            },
+            {
+              "layer": 13,
+              "slots": 18,
+              "misses": 633,
+              "stall_proxy": 176
+            },
+            {
+              "layer": 14,
+              "slots": 19,
+              "misses": 604,
+              "stall_proxy": 169
+            },
+            {
+              "layer": 15,
+              "slots": 160,
+              "misses": 1555,
+              "stall_proxy": 607
+            },
+            {
+              "layer": 16,
+              "slots": 21,
+              "misses": 508,
+              "stall_proxy": 126
+            },
+            {
+              "layer": 17,
+              "slots": 22,
+              "misses": 575,
+              "stall_proxy": 195
+            },
+            {
+              "layer": 18,
+              "slots": 22,
+              "misses": 779,
+              "stall_proxy": 154
+            },
+            {
+              "layer": 19,
+              "slots": 23,
+              "misses": 631,
+              "stall_proxy": 170
+            },
+            {
+              "layer": 20,
+              "slots": 159,
+              "misses": 1583,
+              "stall_proxy": 614
+            },
+            {
+              "layer": 21,
+              "slots": 26,
+              "misses": 627,
+              "stall_proxy": 156
+            },
+            {
+              "layer": 22,
+              "slots": 26,
+              "misses": 633,
+              "stall_proxy": 169
+            },
+            {
+              "layer": 23,
+              "slots": 26,
+              "misses": 685,
+              "stall_proxy": 157
+            },
+            {
+              "layer": 24,
+              "slots": 28,
+              "misses": 696,
+              "stall_proxy": 169
+            },
+            {
+              "layer": 25,
+              "slots": 166,
+              "misses": 1426,
+              "stall_proxy": 509
+            },
+            {
+              "layer": 26,
+              "slots": 18,
+              "misses": 597,
+              "stall_proxy": 131
+            },
+            {
+              "layer": 27,
+              "slots": 19,
+              "misses": 730,
+              "stall_proxy": 147
+            },
+            {
+              "layer": 28,
+              "slots": 20,
+              "misses": 631,
+              "stall_proxy": 206
+            },
+            {
+              "layer": 29,
+              "slots": 21,
+              "misses": 533,
+              "stall_proxy": 142
+            },
+            {
+              "layer": 30,
+              "slots": 165,
+              "misses": 1465,
+              "stall_proxy": 527
+            },
+            {
+              "layer": 31,
+              "slots": 23,
+              "misses": 652,
+              "stall_proxy": 227
+            },
+            {
+              "layer": 32,
+              "slots": 23,
+              "misses": 683,
+              "stall_proxy": 177
+            },
+            {
+              "layer": 33,
+              "slots": 24,
+              "misses": 741,
+              "stall_proxy": 144
+            },
+            {
+              "layer": 34,
+              "slots": 25,
+              "misses": 659,
+              "stall_proxy": 181
+            },
+            {
+              "layer": 35,
+              "slots": 159,
+              "misses": 1555,
+              "stall_proxy": 613
+            },
+            {
+              "layer": 36,
+              "slots": 27,
+              "misses": 784,
+              "stall_proxy": 220
+            },
+            {
+              "layer": 37,
+              "slots": 28,
+              "misses": 661,
+              "stall_proxy": 218
+            },
+            {
+              "layer": 38,
+              "slots": 29,
+              "misses": 587,
+              "stall_proxy": 152
+            },
+            {
+              "layer": 39,
+              "slots": 18,
+              "misses": 796,
+              "stall_proxy": 187
+            }
+          ]
+        },
+        "balanced": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 21995,
+          "hit_rate": 0.865753173828125,
+          "stall_proxy": 10617,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 161,
+              "misses": 1439,
+              "stall_proxy": 517
+            },
+            {
+              "layer": 1,
+              "slots": 21,
+              "misses": 245,
+              "stall_proxy": 177
+            },
+            {
+              "layer": 2,
+              "slots": 22,
+              "misses": 275,
+              "stall_proxy": 199
+            },
+            {
+              "layer": 3,
+              "slots": 23,
+              "misses": 486,
+              "stall_proxy": 226
+            },
+            {
+              "layer": 4,
+              "slots": 24,
+              "misses": 165,
+              "stall_proxy": 119
+            },
+            {
+              "layer": 5,
+              "slots": 144,
+              "misses": 1811,
+              "stall_proxy": 825
+            },
+            {
+              "layer": 6,
+              "slots": 26,
+              "misses": 362,
+              "stall_proxy": 158
+            },
+            {
+              "layer": 7,
+              "slots": 27,
+              "misses": 169,
+              "stall_proxy": 121
+            },
+            {
+              "layer": 8,
+              "slots": 28,
+              "misses": 216,
+              "stall_proxy": 154
+            },
+            {
+              "layer": 9,
+              "slots": 29,
+              "misses": 395,
+              "stall_proxy": 201
+            },
+            {
+              "layer": 10,
+              "slots": 157,
+              "misses": 1563,
+              "stall_proxy": 598
+            },
+            {
+              "layer": 11,
+              "slots": 31,
+              "misses": 215,
+              "stall_proxy": 153
+            },
+            {
+              "layer": 12,
+              "slots": 32,
+              "misses": 360,
+              "stall_proxy": 161
+            },
+            {
+              "layer": 13,
+              "slots": 20,
+              "misses": 241,
+              "stall_proxy": 175
+            },
+            {
+              "layer": 14,
+              "slots": 21,
+              "misses": 229,
+              "stall_proxy": 165
+            },
+            {
+              "layer": 15,
+              "slots": 160,
+              "misses": 1555,
+              "stall_proxy": 607
+            },
+            {
+              "layer": 16,
+              "slots": 23,
+              "misses": 172,
+              "stall_proxy": 126
+            },
+            {
+              "layer": 17,
+              "slots": 24,
+              "misses": 268,
+              "stall_proxy": 192
+            },
+            {
+              "layer": 18,
+              "slots": 25,
+              "misses": 318,
+              "stall_proxy": 116
+            },
+            {
+              "layer": 19,
+              "slots": 26,
+              "misses": 217,
+              "stall_proxy": 157
+            },
+            {
+              "layer": 20,
+              "slots": 150,
+              "misses": 1737,
+              "stall_proxy": 746
+            },
+            {
+              "layer": 21,
+              "slots": 28,
+              "misses": 358,
+              "stall_proxy": 145
+            },
+            {
+              "layer": 22,
+              "slots": 29,
+              "misses": 223,
+              "stall_proxy": 159
+            },
+            {
+              "layer": 23,
+              "slots": 30,
+              "misses": 191,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 24,
+              "slots": 31,
+              "misses": 332,
+              "stall_proxy": 142
+            },
+            {
+              "layer": 25,
+              "slots": 155,
+              "misses": 1578,
+              "stall_proxy": 635
+            },
+            {
+              "layer": 26,
+              "slots": 20,
+              "misses": 179,
+              "stall_proxy": 131
+            },
+            {
+              "layer": 27,
+              "slots": 21,
+              "misses": 357,
+              "stall_proxy": 131
+            },
+            {
+              "layer": 28,
+              "slots": 22,
+              "misses": 282,
+              "stall_proxy": 202
+            },
+            {
+              "layer": 29,
+              "slots": 23,
+              "misses": 194,
+              "stall_proxy": 140
+            },
+            {
+              "layer": 30,
+              "slots": 147,
+              "misses": 1743,
+              "stall_proxy": 768
+            },
+            {
+              "layer": 31,
+              "slots": 25,
+              "misses": 310,
+              "stall_proxy": 226
+            },
+            {
+              "layer": 32,
+              "slots": 26,
+              "misses": 233,
+              "stall_proxy": 167
+            },
+            {
+              "layer": 33,
+              "slots": 27,
+              "misses": 315,
+              "stall_proxy": 115
+            },
+            {
+              "layer": 34,
+              "slots": 28,
+              "misses": 237,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 35,
+              "slots": 149,
+              "misses": 1721,
+              "stall_proxy": 750
+            },
+            {
+              "layer": 36,
+              "slots": 30,
+              "misses": 397,
+              "stall_proxy": 193
+            },
+            {
+              "layer": 37,
+              "slots": 31,
+              "misses": 293,
+              "stall_proxy": 211
+            },
+            {
+              "layer": 38,
+              "slots": 32,
+              "misses": 203,
+              "stall_proxy": 141
+            },
+            {
+              "layer": 39,
+              "slots": 20,
+              "misses": 411,
+              "stall_proxy": 160
+            }
+          ]
+        }
+      },
+      "proxy_reduction": 0.003192188526898883,
+      "miss_reduction": -0.0019588192419825075,
+      "vs_frequency_proxy_reduction": -0.0023602719033232627,
+      "pass": false
+    }
+  ],
+  "proxy_gate_pass": false,
+  "elapsed_seconds": 2.4213,
+  "hardware_validated": false,
+  "note": "Static equal-slot replay, no timing model calibration; NOT GPU speed or quality. No automatic application. Actual occupied bytes/slot count and model quality must be checked in A/B.",
+  "source": "SYNTHETIC (artificial, not Qwen routing)",
+  "candidate_exported": false,
+  "domain_shift_stress": {
+    "proxy_gate_pass": false,
+    "holdout": {
+      "trace_sha256": "409d9b5494201ce682f8f50a5ead0797ff7dd28248c9ce137146a2cbb21450c8",
+      "policies": {
+        "baseline": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 62503,
+          "hit_rate": 0.618511962890625,
+          "stall_proxy": 42331,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 179,
+              "misses": 1241,
+              "stall_proxy": 356
+            },
+            {
+              "layer": 1,
+              "slots": 21,
+              "misses": 264,
+              "stall_proxy": 192
+            },
+            {
+              "layer": 2,
+              "slots": 22,
+              "misses": 168,
+              "stall_proxy": 122
+            },
+            {
+              "layer": 3,
+              "slots": 23,
+              "misses": 4074,
+              "stall_proxy": 3050
+            },
+            {
+              "layer": 4,
+              "slots": 24,
+              "misses": 251,
+              "stall_proxy": 183
+            },
+            {
+              "layer": 5,
+              "slots": 176,
+              "misses": 1299,
+              "stall_proxy": 411
+            },
+            {
+              "layer": 6,
+              "slots": 26,
+              "misses": 4075,
+              "stall_proxy": 3051
+            },
+            {
+              "layer": 7,
+              "slots": 27,
+              "misses": 179,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 8,
+              "slots": 28,
+              "misses": 188,
+              "stall_proxy": 136
+            },
+            {
+              "layer": 9,
+              "slots": 29,
+              "misses": 4074,
+              "stall_proxy": 3050
+            },
+            {
+              "layer": 10,
+              "slots": 133,
+              "misses": 1979,
+              "stall_proxy": 978
+            },
+            {
+              "layer": 11,
+              "slots": 31,
+              "misses": 232,
+              "stall_proxy": 166
+            },
+            {
+              "layer": 12,
+              "slots": 32,
+              "misses": 4060,
+              "stall_proxy": 3036
+            },
+            {
+              "layer": 13,
+              "slots": 20,
+              "misses": 177,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 14,
+              "slots": 21,
+              "misses": 233,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 15,
+              "slots": 147,
+              "misses": 1744,
+              "stall_proxy": 767
+            },
+            {
+              "layer": 16,
+              "slots": 23,
+              "misses": 125,
+              "stall_proxy": 91
+            },
+            {
+              "layer": 17,
+              "slots": 24,
+              "misses": 157,
+              "stall_proxy": 113
+            },
+            {
+              "layer": 18,
+              "slots": 25,
+              "misses": 4075,
+              "stall_proxy": 3051
+            },
+            {
+              "layer": 19,
+              "slots": 26,
+              "misses": 229,
+              "stall_proxy": 167
+            },
+            {
+              "layer": 20,
+              "slots": 143,
+              "misses": 1877,
+              "stall_proxy": 875
+            },
+            {
+              "layer": 21,
+              "slots": 28,
+              "misses": 4067,
+              "stall_proxy": 3043
+            },
+            {
+              "layer": 22,
+              "slots": 29,
+              "misses": 240,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 23,
+              "slots": 30,
+              "misses": 191,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 24,
+              "slots": 31,
+              "misses": 4070,
+              "stall_proxy": 3046
+            },
+            {
+              "layer": 25,
+              "slots": 149,
+              "misses": 1692,
+              "stall_proxy": 720
+            },
+            {
+              "layer": 26,
+              "slots": 20,
+              "misses": 235,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 27,
+              "slots": 21,
+              "misses": 4077,
+              "stall_proxy": 3053
+            },
+            {
+              "layer": 28,
+              "slots": 22,
+              "misses": 199,
+              "stall_proxy": 145
+            },
+            {
+              "layer": 29,
+              "slots": 23,
+              "misses": 219,
+              "stall_proxy": 159
+            },
+            {
+              "layer": 30,
+              "slots": 148,
+              "misses": 1785,
+              "stall_proxy": 793
+            },
+            {
+              "layer": 31,
+              "slots": 25,
+              "misses": 212,
+              "stall_proxy": 154
+            },
+            {
+              "layer": 32,
+              "slots": 26,
+              "misses": 207,
+              "stall_proxy": 149
+            },
+            {
+              "layer": 33,
+              "slots": 27,
+              "misses": 4069,
+              "stall_proxy": 3045
+            },
+            {
+              "layer": 34,
+              "slots": 28,
+              "misses": 250,
+              "stall_proxy": 178
+            },
+            {
+              "layer": 35,
+              "slots": 148,
+              "misses": 1652,
+              "stall_proxy": 693
+            },
+            {
+              "layer": 36,
+              "slots": 30,
+              "misses": 4075,
+              "stall_proxy": 3051
+            },
+            {
+              "layer": 37,
+              "slots": 31,
+              "misses": 209,
+              "stall_proxy": 149
+            },
+            {
+              "layer": 38,
+              "slots": 32,
+              "misses": 283,
+              "stall_proxy": 203
+            },
+            {
+              "layer": 39,
+              "slots": 20,
+              "misses": 4070,
+              "stall_proxy": 3046
+            }
+          ]
+        },
+        "frequency": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 62538,
+          "hit_rate": 0.61829833984375,
+          "stall_proxy": 42302,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 155,
+              "misses": 1639,
+              "stall_proxy": 675
+            },
+            {
+              "layer": 1,
+              "slots": 21,
+              "misses": 264,
+              "stall_proxy": 192
+            },
+            {
+              "layer": 2,
+              "slots": 22,
+              "misses": 168,
+              "stall_proxy": 122
+            },
+            {
+              "layer": 3,
+              "slots": 23,
+              "misses": 4072,
+              "stall_proxy": 3048
+            },
+            {
+              "layer": 4,
+              "slots": 24,
+              "misses": 251,
+              "stall_proxy": 183
+            },
+            {
+              "layer": 5,
+              "slots": 160,
+              "misses": 1521,
+              "stall_proxy": 584
+            },
+            {
+              "layer": 6,
+              "slots": 26,
+              "misses": 4078,
+              "stall_proxy": 3054
+            },
+            {
+              "layer": 7,
+              "slots": 27,
+              "misses": 179,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 8,
+              "slots": 28,
+              "misses": 188,
+              "stall_proxy": 136
+            },
+            {
+              "layer": 9,
+              "slots": 29,
+              "misses": 4070,
+              "stall_proxy": 3046
+            },
+            {
+              "layer": 10,
+              "slots": 155,
+              "misses": 1661,
+              "stall_proxy": 694
+            },
+            {
+              "layer": 11,
+              "slots": 31,
+              "misses": 232,
+              "stall_proxy": 166
+            },
+            {
+              "layer": 12,
+              "slots": 32,
+              "misses": 4063,
+              "stall_proxy": 3039
+            },
+            {
+              "layer": 13,
+              "slots": 20,
+              "misses": 177,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 14,
+              "slots": 21,
+              "misses": 233,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 15,
+              "slots": 151,
+              "misses": 1715,
+              "stall_proxy": 750
+            },
+            {
+              "layer": 16,
+              "slots": 23,
+              "misses": 125,
+              "stall_proxy": 91
+            },
+            {
+              "layer": 17,
+              "slots": 24,
+              "misses": 157,
+              "stall_proxy": 113
+            },
+            {
+              "layer": 18,
+              "slots": 25,
+              "misses": 4073,
+              "stall_proxy": 3049
+            },
+            {
+              "layer": 19,
+              "slots": 26,
+              "misses": 229,
+              "stall_proxy": 167
+            },
+            {
+              "layer": 20,
+              "slots": 144,
+              "misses": 1757,
+              "stall_proxy": 768
+            },
+            {
+              "layer": 21,
+              "slots": 28,
+              "misses": 4066,
+              "stall_proxy": 3042
+            },
+            {
+              "layer": 22,
+              "slots": 29,
+              "misses": 240,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 23,
+              "slots": 30,
+              "misses": 191,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 24,
+              "slots": 31,
+              "misses": 4068,
+              "stall_proxy": 3044
+            },
+            {
+              "layer": 25,
+              "slots": 153,
+              "misses": 1694,
+              "stall_proxy": 712
+            },
+            {
+              "layer": 26,
+              "slots": 20,
+              "misses": 235,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 27,
+              "slots": 21,
+              "misses": 4075,
+              "stall_proxy": 3051
+            },
+            {
+              "layer": 28,
+              "slots": 22,
+              "misses": 199,
+              "stall_proxy": 145
+            },
+            {
+              "layer": 29,
+              "slots": 23,
+              "misses": 219,
+              "stall_proxy": 159
+            },
+            {
+              "layer": 30,
+              "slots": 154,
+              "misses": 1622,
+              "stall_proxy": 662
+            },
+            {
+              "layer": 31,
+              "slots": 25,
+              "misses": 212,
+              "stall_proxy": 154
+            },
+            {
+              "layer": 32,
+              "slots": 26,
+              "misses": 207,
+              "stall_proxy": 149
+            },
+            {
+              "layer": 33,
+              "slots": 27,
+              "misses": 4068,
+              "stall_proxy": 3044
+            },
+            {
+              "layer": 34,
+              "slots": 28,
+              "misses": 250,
+              "stall_proxy": 178
+            },
+            {
+              "layer": 35,
+              "slots": 151,
+              "misses": 1708,
+              "stall_proxy": 732
+            },
+            {
+              "layer": 36,
+              "slots": 30,
+              "misses": 4072,
+              "stall_proxy": 3048
+            },
+            {
+              "layer": 37,
+              "slots": 31,
+              "misses": 209,
+              "stall_proxy": 149
+            },
+            {
+              "layer": 38,
+              "slots": 32,
+              "misses": 283,
+              "stall_proxy": 203
+            },
+            {
+              "layer": 39,
+              "slots": 20,
+              "misses": 4068,
+              "stall_proxy": 3044
+            }
+          ]
+        },
+        "critical": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 69121,
+          "hit_rate": 0.578118896484375,
+          "stall_proxy": 41384,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 164,
+              "misses": 1489,
+              "stall_proxy": 555
+            },
+            {
+              "layer": 1,
+              "slots": 19,
+              "misses": 633,
+              "stall_proxy": 196
+            },
+            {
+              "layer": 2,
+              "slots": 20,
+              "misses": 525,
+              "stall_proxy": 125
+            },
+            {
+              "layer": 3,
+              "slots": 21,
+              "misses": 4074,
+              "stall_proxy": 3050
+            },
+            {
+              "layer": 4,
+              "slots": 22,
+              "misses": 563,
+              "stall_proxy": 185
+            },
+            {
+              "layer": 5,
+              "slots": 169,
+              "misses": 1375,
+              "stall_proxy": 466
+            },
+            {
+              "layer": 6,
+              "slots": 24,
+              "misses": 4080,
+              "stall_proxy": 3056
+            },
+            {
+              "layer": 7,
+              "slots": 25,
+              "misses": 456,
+              "stall_proxy": 130
+            },
+            {
+              "layer": 8,
+              "slots": 25,
+              "misses": 606,
+              "stall_proxy": 145
+            },
+            {
+              "layer": 9,
+              "slots": 26,
+              "misses": 4072,
+              "stall_proxy": 3048
+            },
+            {
+              "layer": 10,
+              "slots": 161,
+              "misses": 1558,
+              "stall_proxy": 613
+            },
+            {
+              "layer": 11,
+              "slots": 28,
+              "misses": 595,
+              "stall_proxy": 175
+            },
+            {
+              "layer": 12,
+              "slots": 29,
+              "misses": 4066,
+              "stall_proxy": 3042
+            },
+            {
+              "layer": 13,
+              "slots": 18,
+              "misses": 556,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 14,
+              "slots": 19,
+              "misses": 605,
+              "stall_proxy": 173
+            },
+            {
+              "layer": 15,
+              "slots": 160,
+              "misses": 1552,
+              "stall_proxy": 609
+            },
+            {
+              "layer": 16,
+              "slots": 21,
+              "misses": 490,
+              "stall_proxy": 92
+            },
+            {
+              "layer": 17,
+              "slots": 22,
+              "misses": 476,
+              "stall_proxy": 115
+            },
+            {
+              "layer": 18,
+              "slots": 22,
+              "misses": 4075,
+              "stall_proxy": 3051
+            },
+            {
+              "layer": 19,
+              "slots": 23,
+              "misses": 656,
+              "stall_proxy": 178
+            },
+            {
+              "layer": 20,
+              "slots": 159,
+              "misses": 1512,
+              "stall_proxy": 562
+            },
+            {
+              "layer": 21,
+              "slots": 26,
+              "misses": 4066,
+              "stall_proxy": 3042
+            },
+            {
+              "layer": 22,
+              "slots": 26,
+              "misses": 646,
+              "stall_proxy": 180
+            },
+            {
+              "layer": 23,
+              "slots": 26,
+              "misses": 702,
+              "stall_proxy": 169
+            },
+            {
+              "layer": 24,
+              "slots": 28,
+              "misses": 4068,
+              "stall_proxy": 3044
+            },
+            {
+              "layer": 25,
+              "slots": 166,
+              "misses": 1481,
+              "stall_proxy": 556
+            },
+            {
+              "layer": 26,
+              "slots": 18,
+              "misses": 624,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 27,
+              "slots": 19,
+              "misses": 4076,
+              "stall_proxy": 3052
+            },
+            {
+              "layer": 28,
+              "slots": 20,
+              "misses": 536,
+              "stall_proxy": 146
+            },
+            {
+              "layer": 29,
+              "slots": 21,
+              "misses": 549,
+              "stall_proxy": 161
+            },
+            {
+              "layer": 30,
+              "slots": 165,
+              "misses": 1455,
+              "stall_proxy": 516
+            },
+            {
+              "layer": 31,
+              "slots": 23,
+              "misses": 528,
+              "stall_proxy": 160
+            },
+            {
+              "layer": 32,
+              "slots": 23,
+              "misses": 663,
+              "stall_proxy": 167
+            },
+            {
+              "layer": 33,
+              "slots": 24,
+              "misses": 4069,
+              "stall_proxy": 3045
+            },
+            {
+              "layer": 34,
+              "slots": 25,
+              "misses": 670,
+              "stall_proxy": 188
+            },
+            {
+              "layer": 35,
+              "slots": 159,
+              "misses": 1577,
+              "stall_proxy": 625
+            },
+            {
+              "layer": 36,
+              "slots": 27,
+              "misses": 4072,
+              "stall_proxy": 3048
+            },
+            {
+              "layer": 37,
+              "slots": 28,
+              "misses": 607,
+              "stall_proxy": 156
+            },
+            {
+              "layer": 38,
+              "slots": 29,
+              "misses": 647,
+              "stall_proxy": 216
+            },
+            {
+              "layer": 39,
+              "slots": 18,
+              "misses": 4071,
+              "stall_proxy": 3047
+            }
+          ]
+        },
+        "balanced": {
+          "records": 20480,
+          "expert_accesses": 163840,
+          "misses": 62506,
+          "hit_rate": 0.61849365234375,
+          "stall_proxy": 42271,
+          "layers": [
+            {
+              "layer": 0,
+              "slots": 161,
+              "misses": 1540,
+              "stall_proxy": 595
+            },
+            {
+              "layer": 1,
+              "slots": 21,
+              "misses": 264,
+              "stall_proxy": 192
+            },
+            {
+              "layer": 2,
+              "slots": 22,
+              "misses": 168,
+              "stall_proxy": 122
+            },
+            {
+              "layer": 3,
+              "slots": 23,
+              "misses": 4072,
+              "stall_proxy": 3048
+            },
+            {
+              "layer": 4,
+              "slots": 24,
+              "misses": 251,
+              "stall_proxy": 183
+            },
+            {
+              "layer": 5,
+              "slots": 144,
+              "misses": 1788,
+              "stall_proxy": 806
+            },
+            {
+              "layer": 6,
+              "slots": 26,
+              "misses": 4078,
+              "stall_proxy": 3054
+            },
+            {
+              "layer": 7,
+              "slots": 27,
+              "misses": 179,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 8,
+              "slots": 28,
+              "misses": 188,
+              "stall_proxy": 136
+            },
+            {
+              "layer": 9,
+              "slots": 29,
+              "misses": 4070,
+              "stall_proxy": 3046
+            },
+            {
+              "layer": 10,
+              "slots": 157,
+              "misses": 1620,
+              "stall_proxy": 661
+            },
+            {
+              "layer": 11,
+              "slots": 31,
+              "misses": 232,
+              "stall_proxy": 166
+            },
+            {
+              "layer": 12,
+              "slots": 32,
+              "misses": 4063,
+              "stall_proxy": 3039
+            },
+            {
+              "layer": 13,
+              "slots": 20,
+              "misses": 177,
+              "stall_proxy": 129
+            },
+            {
+              "layer": 14,
+              "slots": 21,
+              "misses": 233,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 15,
+              "slots": 160,
+              "misses": 1552,
+              "stall_proxy": 609
+            },
+            {
+              "layer": 16,
+              "slots": 23,
+              "misses": 125,
+              "stall_proxy": 91
+            },
+            {
+              "layer": 17,
+              "slots": 24,
+              "misses": 157,
+              "stall_proxy": 113
+            },
+            {
+              "layer": 18,
+              "slots": 25,
+              "misses": 4073,
+              "stall_proxy": 3049
+            },
+            {
+              "layer": 19,
+              "slots": 26,
+              "misses": 229,
+              "stall_proxy": 167
+            },
+            {
+              "layer": 20,
+              "slots": 150,
+              "misses": 1654,
+              "stall_proxy": 679
+            },
+            {
+              "layer": 21,
+              "slots": 28,
+              "misses": 4066,
+              "stall_proxy": 3042
+            },
+            {
+              "layer": 22,
+              "slots": 29,
+              "misses": 240,
+              "stall_proxy": 172
+            },
+            {
+              "layer": 23,
+              "slots": 30,
+              "misses": 191,
+              "stall_proxy": 137
+            },
+            {
+              "layer": 24,
+              "slots": 31,
+              "misses": 4068,
+              "stall_proxy": 3044
+            },
+            {
+              "layer": 25,
+              "slots": 155,
+              "misses": 1672,
+              "stall_proxy": 693
+            },
+            {
+              "layer": 26,
+              "slots": 20,
+              "misses": 235,
+              "stall_proxy": 171
+            },
+            {
+              "layer": 27,
+              "slots": 21,
+              "misses": 4075,
+              "stall_proxy": 3051
+            },
+            {
+              "layer": 28,
+              "slots": 22,
+              "misses": 199,
+              "stall_proxy": 145
+            },
+            {
+              "layer": 29,
+              "slots": 23,
+              "misses": 219,
+              "stall_proxy": 159
+            },
+            {
+              "layer": 30,
+              "slots": 147,
+              "misses": 1725,
+              "stall_proxy": 751
+            },
+            {
+              "layer": 31,
+              "slots": 25,
+              "misses": 212,
+              "stall_proxy": 154
+            },
+            {
+              "layer": 32,
+              "slots": 26,
+              "misses": 207,
+              "stall_proxy": 149
+            },
+            {
+              "layer": 33,
+              "slots": 27,
+              "misses": 4068,
+              "stall_proxy": 3044
+            },
+            {
+              "layer": 34,
+              "slots": 28,
+              "misses": 250,
+              "stall_proxy": 178
+            },
+            {
+              "layer": 35,
+              "slots": 149,
+              "misses": 1734,
+              "stall_proxy": 752
+            },
+            {
+              "layer": 36,
+              "slots": 30,
+              "misses": 4072,
+              "stall_proxy": 3048
+            },
+            {
+              "layer": 37,
+              "slots": 31,
+              "misses": 209,
+              "stall_proxy": 149
+            },
+            {
+              "layer": 38,
+              "slots": 32,
+              "misses": 283,
+              "stall_proxy": 203
+            },
+            {
+              "layer": 39,
+              "slots": 20,
+              "misses": 4068,
+              "stall_proxy": 3044
+            }
+          ]
+        }
+      },
+      "proxy_reduction": 0.0014174009591079824,
+      "miss_reduction": -4.799769611058669e-05,
+      "vs_frequency_proxy_reduction": 0.0007328258711172048,
+      "pass": false
+    }
+  },
+  "stale_prior_stress": {
+    "selected": "balanced",
+    "proxy_gate_pass": true,
+    "holdouts": [
+      {
+        "trace_sha256": "458118666c2ea05bf442e32450bea5b3c82dd4c0225be27d35d0e59126480b08",
+        "policies": {
+          "baseline": {
+            "records": 20480,
+            "expert_accesses": 163840,
+            "misses": 33236,
+            "hit_rate": 0.7971435546875,
+            "stall_proxy": 14377,
+            "layers": [
+              {
+                "layer": 0,
+                "slots": 179,
+                "misses": 1243,
+                "stall_proxy": 389
+              },
+              {
+                "layer": 1,
+                "slots": 21,
+                "misses": 173,
+                "stall_proxy": 125
+              },
+              {
+                "layer": 2,
+                "slots": 22,
+                "misses": 234,
+                "stall_proxy": 168
+              },
+              {
+                "layer": 3,
+                "slots": 23,
+                "misses": 1534,
+                "stall_proxy": 567
+              },
+              {
+                "layer": 4,
+                "slots": 24,
+                "misses": 212,
+                "stall_proxy": 152
+              },
+              {
+                "layer": 5,
+                "slots": 176,
+                "misses": 1234,
+                "stall_proxy": 379
+              },
+              {
+                "layer": 6,
+                "slots": 26,
+                "misses": 1397,
+                "stall_proxy": 483
+              },
+              {
+                "layer": 7,
+                "slots": 27,
+                "misses": 240,
+                "stall_proxy": 172
+              },
+              {
+                "layer": 8,
+                "slots": 28,
+                "misses": 234,
+                "stall_proxy": 170
+              },
+              {
+                "layer": 9,
+                "slots": 29,
+                "misses": 1331,
+                "stall_proxy": 435
+              },
+              {
+                "layer": 10,
+                "slots": 133,
+                "misses": 1949,
+                "stall_proxy": 950
+              },
+              {
+                "layer": 11,
+                "slots": 31,
+                "misses": 222,
+                "stall_proxy": 160
+              },
+              {
+                "layer": 12,
+                "slots": 32,
+                "misses": 1244,
+                "stall_proxy": 404
+              },
+              {
+                "layer": 13,
+                "slots": 20,
+                "misses": 147,
+                "stall_proxy": 107
+              },
+              {
+                "layer": 14,
+                "slots": 21,
+                "misses": 254,
+                "stall_proxy": 184
+              },
+              {
+                "layer": 15,
+                "slots": 147,
+                "misses": 1697,
+                "stall_proxy": 722
+              },
+              {
+                "layer": 16,
+                "slots": 23,
+                "misses": 190,
+                "stall_proxy": 136
+              },
+              {
+                "layer": 17,
+                "slots": 24,
+                "misses": 162,
+                "stall_proxy": 118
+              },
+              {
+                "layer": 18,
+                "slots": 25,
+                "misses": 1476,
+                "stall_proxy": 552
+              },
+              {
+                "layer": 19,
+                "slots": 26,
+                "misses": 220,
+                "stall_proxy": 160
+              },
+              {
+                "layer": 20,
+                "slots": 143,
+                "misses": 1847,
+                "stall_proxy": 863
+              },
+              {
+                "layer": 21,
+                "slots": 28,
+                "misses": 1245,
+                "stall_proxy": 372
+              },
+              {
+                "layer": 22,
+                "slots": 29,
+                "misses": 177,
+                "stall_proxy": 129
+              },
+              {
+                "layer": 23,
+                "slots": 30,
+                "misses": 242,
+                "stall_proxy": 172
+              },
+              {
+                "layer": 24,
+                "slots": 31,
+                "misses": 1172,
+                "stall_proxy": 340
+              },
+              {
+                "layer": 25,
+                "slots": 149,
+                "misses": 1711,
+                "stall_proxy": 740
+              },
+              {
+                "layer": 26,
+                "slots": 20,
+                "misses": 187,
+                "stall_proxy": 137
+              },
+              {
+                "layer": 27,
+                "slots": 21,
+                "misses": 1684,
+                "stall_proxy": 694
+              },
+              {
+                "layer": 28,
+                "slots": 22,
+                "misses": 266,
+                "stall_proxy": 192
+              },
+              {
+                "layer": 29,
+                "slots": 23,
+                "misses": 274,
+                "stall_proxy": 200
+              },
+              {
+                "layer": 30,
+                "slots": 148,
+                "misses": 1756,
+                "stall_proxy": 774
+              },
+              {
+                "layer": 31,
+                "slots": 25,
+                "misses": 213,
+                "stall_proxy": 153
+              },
+              {
+                "layer": 32,
+                "slots": 26,
+                "misses": 239,
+                "stall_proxy": 175
+              },
+              {
+                "layer": 33,
+                "slots": 27,
+                "misses": 1415,
+                "stall_proxy": 516
+              },
+              {
+                "layer": 34,
+                "slots": 28,
+                "misses": 259,
+                "stall_proxy": 185
+              },
+              {
+                "layer": 35,
+                "slots": 148,
+                "misses": 1794,
+                "stall_proxy": 809
+              },
+              {
+                "layer": 36,
+                "slots": 30,
+                "misses": 1293,
+                "stall_proxy": 420
+              },
+              {
+                "layer": 37,
+                "slots": 31,
+                "misses": 142,
+                "stall_proxy": 102
+              },
+              {
+                "layer": 38,
+                "slots": 32,
+                "misses": 205,
+                "stall_proxy": 147
+              },
+              {
+                "layer": 39,
+                "slots": 20,
+                "misses": 1722,
+                "stall_proxy": 724
+              }
+            ]
+          },
+          "frequency": {
+            "records": 20480,
+            "expert_accesses": 163840,
+            "misses": 20178,
+            "hit_rate": 0.87684326171875,
+            "stall_proxy": 10515,
+            "layers": [
+              {
+                "layer": 0,
+                "slots": 154,
+                "misses": 1614,
+                "stall_proxy": 663
+              },
+              {
+                "layer": 1,
+                "slots": 21,
+                "misses": 173,
+                "stall_proxy": 125
+              },
+              {
+                "layer": 2,
+                "slots": 22,
+                "misses": 234,
+                "stall_proxy": 168
+              },
+              {
+                "layer": 3,
+                "slots": 23,
+                "misses": 164,
+                "stall_proxy": 118
+              },
+              {
+                "layer": 4,
+                "slots": 24,
+                "misses": 212,
+                "stall_proxy": 152
+              },
+              {
+                "layer": 5,
+                "slots": 160,
+                "misses": 1469,
+                "stall_proxy": 540
+              },
+              {
+                "layer": 6,
+                "slots": 26,
+                "misses": 223,
+                "stall_proxy": 161
+              },
+              {
+                "layer": 7,
+                "slots": 27,
+                "misses": 240,
+                "stall_proxy": 172
+              },
+              {
+                "layer": 8,
+                "slots": 28,
+                "misses": 234,
+                "stall_proxy": 170
+              },
+              {
+                "layer": 9,
+                "slots": 29,
+                "misses": 240,
+                "stall_proxy": 172
+              },
+              {
+                "layer": 10,
+                "slots": 154,
+                "misses": 1692,
+                "stall_proxy": 719
+              },
+              {
+                "layer": 11,
+                "slots": 31,
+                "misses": 222,
+                "stall_proxy": 160
+              },
+              {
+                "layer": 12,
+                "slots": 32,
+                "misses": 284,
+                "stall_proxy": 200
+              },
+              {
+                "layer": 13,
+                "slots": 20,
+                "misses": 147,
+                "stall_proxy": 107
+              },
+              {
+                "layer": 14,
+                "slots": 21,
+                "misses": 254,
+                "stall_proxy": 184
+              },
+              {
+                "layer": 15,
+                "slots": 153,
+                "misses": 1658,
+                "stall_proxy": 675
+              },
+              {
+                "layer": 16,
+                "slots": 23,
+                "misses": 190,
+                "stall_proxy": 136
+              },
+              {
+                "layer": 17,
+                "slots": 24,
+                "misses": 162,
+                "stall_proxy": 118
+              },
+              {
+                "layer": 18,
+                "slots": 25,
+                "misses": 277,
+                "stall_proxy": 199
+              },
+              {
+                "layer": 19,
+                "slots": 26,
+                "misses": 220,
+                "stall_proxy": 160
+              },
+              {
+                "layer": 20,
+                "slots": 144,
+                "misses": 1839,
+                "stall_proxy": 848
+              },
+              {
+                "layer": 21,
+                "slots": 28,
+                "misses": 182,
+                "stall_proxy": 132
+              },
+              {
+                "layer": 22,
+                "slots": 29,
+                "misses": 177,
+                "stall_proxy": 129
+              },
+              {
+                "layer": 23,
+                "slots": 30,
+                "misses": 242,
+                "stall_proxy": 172
+              },
+              {
+                "layer": 24,
+                "slots": 31,
+                "misses": 185,
+                "stall_proxy": 133
+              },
+              {
+                "layer": 25,
+                "slots": 153,
+                "misses": 1665,
+                "stall_proxy": 701
+              },
+              {
+                "layer": 26,
+                "slots": 20,
+                "misses": 187,
+                "stall_proxy": 137
+              },
+              {
+                "layer": 27,
+                "slots": 21,
+                "misses": 217,
+                "stall_proxy": 157
+              },
+              {
+                "layer": 28,
+                "slots": 22,
+                "misses": 266,
+                "stall_proxy": 192
+              },
+              {
+                "layer": 29,
+                "slots": 23,
+                "misses": 274,
+                "stall_proxy": 200
+              },
+              {
+                "layer": 30,
+                "slots": 154,
+                "misses": 1636,
+                "stall_proxy": 671
+              },
+              {
+                "layer": 31,
+                "slots": 25,
+                "misses": 213,
+                "stall_proxy": 153
+              },
+              {
+                "layer": 32,
+                "slots": 26,
+                "misses": 239,
+                "stall_proxy": 175
+              },
+              {
+                "layer": 33,
+                "slots": 27,
+                "misses": 275,
+                "stall_proxy": 199
+              },
+              {
+                "layer": 34,
+                "slots": 28,
+                "misses": 259,
+                "stall_proxy": 185
+              },
+              {
+                "layer": 35,
+                "slots": 151,
+                "misses": 1622,
+                "stall_proxy": 665
+              },
+              {
+                "layer": 36,
+                "slots": 30,
+                "misses": 227,
+                "stall_proxy": 161
+              },
+              {
+                "layer": 37,
+                "slots": 31,
+                "misses": 142,
+                "stall_proxy": 102
+              },
+              {
+                "layer": 38,
+                "slots": 32,
+                "misses": 205,
+                "stall_proxy": 147
+              },
+              {
+                "layer": 39,
+                "slots": 20,
+                "misses": 217,
+                "stall_proxy": 157
+              }
+            ]
+          },
+          "critical": {
+            "records": 20480,
+            "expert_accesses": 163840,
+            "misses": 30869,
+            "hit_rate": 0.811590576171875,
+            "stall_proxy": 9623,
+            "layers": [
+              {
+                "layer": 0,
+                "slots": 163,
+                "misses": 1487,
+                "stall_proxy": 556
+              },
+              {
+                "layer": 1,
+                "slots": 19,
+                "misses": 563,
+                "stall_proxy": 126
+              },
+              {
+                "layer": 2,
+                "slots": 20,
+                "misses": 597,
+                "stall_proxy": 171
+              },
+              {
+                "layer": 3,
+                "slots": 21,
+                "misses": 527,
+                "stall_proxy": 121
+              },
+              {
+                "layer": 4,
+                "slots": 22,
+                "misses": 545,
+                "stall_proxy": 155
+              },
+              {
+                "layer": 5,
+                "slots": 169,
+                "misses": 1332,
+                "stall_proxy": 437
+              },
+              {
+                "layer": 6,
+                "slots": 24,
+                "misses": 524,
+                "stall_proxy": 162
+              },
+              {
+                "layer": 7,
+                "slots": 25,
+                "misses": 535,
+                "stall_proxy": 175
+              },
+              {
+                "layer": 8,
+                "slots": 25,
+                "misses": 636,
+                "stall_proxy": 179
+              },
+              {
+                "layer": 9,
+                "slots": 26,
+                "misses": 612,
+                "stall_proxy": 182
+              },
+              {
+                "layer": 10,
+                "slots": 161,
+                "misses": 1587,
+                "stall_proxy": 630
+              },
+              {
+                "layer": 11,
+                "slots": 28,
+                "misses": 605,
+                "stall_proxy": 170
+              },
+              {
+                "layer": 12,
+                "slots": 29,
+                "misses": 669,
+                "stall_proxy": 212
+              },
+              {
+                "layer": 13,
+                "slots": 18,
+                "misses": 539,
+                "stall_proxy": 107
+              },
+              {
+                "layer": 14,
+                "slots": 19,
+                "misses": 598,
+                "stall_proxy": 186
+              },
+              {
+                "layer": 15,
+                "slots": 165,
+                "misses": 1448,
+                "stall_proxy": 504
+              },
+              {
+                "layer": 16,
+                "slots": 21,
+                "misses": 528,
+                "stall_proxy": 137
+              },
+              {
+                "layer": 17,
+                "slots": 22,
+                "misses": 485,
+                "stall_proxy": 118
+              },
+              {
+                "layer": 18,
+                "slots": 22,
+                "misses": 715,
+                "stall_proxy": 211
+              },
+              {
+                "layer": 19,
+                "slots": 23,
+                "misses": 673,
+                "stall_proxy": 175
+              },
+              {
+                "layer": 20,
+                "slots": 159,
+                "misses": 1564,
+                "stall_proxy": 612
+              },
+              {
+                "layer": 21,
+                "slots": 26,
+                "misses": 445,
+                "stall_proxy": 132
+              },
+              {
+                "layer": 22,
+                "slots": 26,
+                "misses": 573,
+                "stall_proxy": 138
+              },
+              {
+                "layer": 23,
+                "slots": 26,
+                "misses": 755,
+                "stall_proxy": 189
+              },
+              {
+                "layer": 24,
+                "slots": 28,
+                "misses": 576,
+                "stall_proxy": 143
+              },
+              {
+                "layer": 25,
+                "slots": 166,
+                "misses": 1457,
+                "stall_proxy": 527
+              },
+              {
+                "layer": 26,
+                "slots": 18,
+                "misses": 614,
+                "stall_proxy": 138
+              },
+              {
+                "layer": 27,
+                "slots": 19,
+                "misses": 567,
+                "stall_proxy": 157
+              },
+              {
+                "layer": 28,
+                "slots": 20,
+                "misses": 605,
+                "stall_proxy": 194
+              },
+              {
+                "layer": 29,
+                "slots": 21,
+                "misses": 617,
+                "stall_proxy": 203
+              },
+              {
+                "layer": 30,
+                "slots": 162,
+                "misses": 1505,
+                "stall_proxy": 564
+              },
+              {
+                "layer": 31,
+                "slots": 23,
+                "misses": 528,
+                "stall_proxy": 157
+              },
+              {
+                "layer": 32,
+                "slots": 23,
+                "misses": 706,
+                "stall_proxy": 185
+              },
+              {
+                "layer": 33,
+                "slots": 24,
+                "misses": 693,
+                "stall_proxy": 208
+              },
+              {
+                "layer": 34,
+                "slots": 25,
+                "misses": 659,
+                "stall_proxy": 196
+              },
+              {
+                "layer": 35,
+                "slots": 158,
+                "misses": 1523,
+                "stall_proxy": 582
+              },
+              {
+                "layer": 36,
+                "slots": 27,
+                "misses": 612,
+                "stall_proxy": 166
+              },
+              {
+                "layer": 37,
+                "slots": 28,
+                "misses": 513,
+                "stall_proxy": 108
+              },
+              {
+                "layer": 38,
+                "slots": 29,
+                "misses": 555,
+                "stall_proxy": 152
+              },
+              {
+                "layer": 39,
+                "slots": 18,
+                "misses": 597,
+                "stall_proxy": 158
+              }
+            ]
+          },
+          "balanced": {
+            "records": 20480,
+            "expert_accesses": 163840,
+            "misses": 20171,
+            "hit_rate": 0.876885986328125,
+            "stall_proxy": 10503,
+            "layers": [
+              {
+                "layer": 0,
+                "slots": 161,
+                "misses": 1518,
+                "stall_proxy": 581
+              },
+              {
+                "layer": 1,
+                "slots": 21,
+                "misses": 173,
+                "stall_proxy": 125
+              },
+              {
+                "layer": 2,
+                "slots": 22,
+                "misses": 234,
+                "stall_proxy": 168
+              },
+              {
+                "layer": 3,
+                "slots": 23,
+                "misses": 164,
+                "stall_proxy": 118
+              },
+              {
+                "layer": 4,
+                "slots": 24,
+                "misses": 212,
+                "stall_proxy": 152
+              },
+              {
+                "layer": 5,
+                "slots": 144,
+                "misses": 1724,
+                "stall_proxy": 751
+              },
+              {
+                "layer": 6,
+                "slots": 26,
+                "misses": 223,
+                "stall_proxy": 161
+              },
+              {
+                "layer": 7,
+                "slots": 27,
+                "misses": 240,
+                "stall_proxy": 172
+              },
+              {
+                "layer": 8,
+                "slots": 28,
+                "misses": 234,
+                "stall_proxy": 170
+              },
+              {
+                "layer": 9,
+                "slots": 29,
+                "misses": 240,
+                "stall_proxy": 172
+              },
+              {
+                "layer": 10,
+                "slots": 156,
+                "misses": 1664,
+                "stall_proxy": 695
+              },
+              {
+                "layer": 11,
+                "slots": 31,
+                "misses": 222,
+                "stall_proxy": 160
+              },
+              {
+                "layer": 12,
+                "slots": 32,
+                "misses": 284,
+                "stall_proxy": 200
+              },
+              {
+                "layer": 13,
+                "slots": 20,
+                "misses": 147,
+                "stall_proxy": 107
+              },
+              {
+                "layer": 14,
+                "slots": 21,
+                "misses": 254,
+                "stall_proxy": 184
+              },
+              {
+                "layer": 15,
+                "slots": 160,
+                "misses": 1528,
+                "stall_proxy": 568
+              },
+              {
+                "layer": 16,
+                "slots": 23,
+                "misses": 190,
+                "stall_proxy": 136
+              },
+              {
+                "layer": 17,
+                "slots": 24,
+                "misses": 162,
+                "stall_proxy": 118
+              },
+              {
+                "layer": 18,
+                "slots": 25,
+                "misses": 277,
+                "stall_proxy": 199
+              },
+              {
+                "layer": 19,
+                "slots": 26,
+                "misses": 220,
+                "stall_proxy": 160
+              },
+              {
+                "layer": 20,
+                "slots": 150,
+                "misses": 1733,
+                "stall_proxy": 759
+              },
+              {
+                "layer": 21,
+                "slots": 28,
+                "misses": 182,
+                "stall_proxy": 132
+              },
+              {
+                "layer": 22,
+                "slots": 29,
+                "misses": 177,
+                "stall_proxy": 129
+              },
+              {
+                "layer": 23,
+                "slots": 30,
+                "misses": 242,
+                "stall_proxy": 172
+              },
+              {
+                "layer": 24,
+                "slots": 31,
+                "misses": 185,
+                "stall_proxy": 133
+              },
+              {
+                "layer": 25,
+                "slots": 150,
+                "misses": 1711,
+                "stall_proxy": 738
+              },
+              {
+                "layer": 26,
+                "slots": 20,
+                "misses": 187,
+                "stall_proxy": 137
+              },
+              {
+                "layer": 27,
+                "slots": 21,
+                "misses": 217,
+                "stall_proxy": 157
+              },
+              {
+                "layer": 28,
+                "slots": 22,
+                "misses": 266,
+                "stall_proxy": 192
+              },
+              {
+                "layer": 29,
+                "slots": 23,
+                "misses": 274,
+                "stall_proxy": 200
+              },
+              {
+                "layer": 30,
+                "slots": 154,
+                "misses": 1636,
+                "stall_proxy": 671
+              },
+              {
+                "layer": 31,
+                "slots": 25,
+                "misses": 213,
+                "stall_proxy": 153
+              },
+              {
+                "layer": 32,
+                "slots": 26,
+                "misses": 239,
+                "stall_proxy": 175
+              },
+              {
+                "layer": 33,
+                "slots": 27,
+                "misses": 275,
+                "stall_proxy": 199
+              },
+              {
+                "layer": 34,
+                "slots": 28,
+                "misses": 259,
+                "stall_proxy": 185
+              },
+              {
+                "layer": 35,
+                "slots": 148,
+                "misses": 1674,
+                "stall_proxy": 707
+              },
+              {
+                "layer": 36,
+                "slots": 30,
+                "misses": 227,
+                "stall_proxy": 161
+              },
+              {
+                "layer": 37,
+                "slots": 31,
+                "misses": 142,
+                "stall_proxy": 102
+              },
+              {
+                "layer": 38,
+                "slots": 32,
+                "misses": 205,
+                "stall_proxy": 147
+              },
+              {
+                "layer": 39,
+                "slots": 20,
+                "misses": 217,
+                "stall_proxy": 157
+              }
+            ]
+          }
+        },
+        "proxy_reduction": 0.2694581623426306,
+        "miss_reduction": 0.39309784570947165,
+        "vs_frequency_proxy_reduction": 0.0011412268188302425,
+        "pass": true
+      },
+      {
+        "trace_sha256": "e9f5bfc209167873080e56527cd8d1b5fd592587a5e4ba95856ead232cb229d7",
+        "policies": {
+          "baseline": {
+            "records": 20480,
+            "expert_accesses": 163840,
+            "misses": 31783,
+            "hit_rate": 0.806011962890625,
+            "stall_proxy": 13329,
+            "layers": [
+              {
+                "layer": 0,
+                "slots": 179,
+                "misses": 1229,
+                "stall_proxy": 367
+              },
+              {
+                "layer": 1,
+                "slots": 21,
+                "misses": 245,
+                "stall_proxy": 177
+              },
+              {
+                "layer": 2,
+                "slots": 22,
+                "misses": 275,
+                "stall_proxy": 199
+              },
+              {
+                "layer": 3,
+                "slots": 23,
+                "misses": 1506,
+                "stall_proxy": 574
+              },
+              {
+                "layer": 4,
+                "slots": 24,
+                "misses": 165,
+                "stall_proxy": 119
+              },
+              {
+                "layer": 5,
+                "slots": 176,
+                "misses": 1282,
+                "stall_proxy": 391
+              },
+              {
+                "layer": 6,
+                "slots": 26,
+                "misses": 1237,
+                "stall_proxy": 380
+              },
+              {
+                "layer": 7,
+                "slots": 27,
+                "misses": 169,
+                "stall_proxy": 121
+              },
+              {
+                "layer": 8,
+                "slots": 28,
+                "misses": 216,
+                "stall_proxy": 154
+              },
+              {
+                "layer": 9,
+                "slots": 29,
+                "misses": 1180,
+                "stall_proxy": 364
+              },
+              {
+                "layer": 10,
+                "slots": 133,
+                "misses": 1981,
+                "stall_proxy": 983
+              },
+              {
+                "layer": 11,
+                "slots": 31,
+                "misses": 215,
+                "stall_proxy": 153
+              },
+              {
+                "layer": 12,
+                "slots": 32,
+                "misses": 1091,
+                "stall_proxy": 307
+              },
+              {
+                "layer": 13,
+                "slots": 20,
+                "misses": 241,
+                "stall_proxy": 175
+              },
+              {
+                "layer": 14,
+                "slots": 21,
+                "misses": 229,
+                "stall_proxy": 165
+              },
+              {
+                "layer": 15,
+                "slots": 147,
+                "misses": 1764,
+                "stall_proxy": 780
+              },
+              {
+                "layer": 16,
+                "slots": 23,
+                "misses": 172,
+                "stall_proxy": 126
+              },
+              {
+                "layer": 17,
+                "slots": 24,
+                "misses": 268,
+                "stall_proxy": 192
+              },
+              {
+                "layer": 18,
+                "slots": 25,
+                "misses": 1247,
+                "stall_proxy": 371
+              },
+              {
+                "layer": 19,
+                "slots": 26,
+                "misses": 217,
+                "stall_proxy": 157
+              },
+              {
+                "layer": 20,
+                "slots": 143,
+                "misses": 1770,
+                "stall_proxy": 792
+              },
+              {
+                "layer": 21,
+                "slots": 28,
+                "misses": 1229,
+                "stall_proxy": 360
+              },
+              {
+                "layer": 22,
+                "slots": 29,
+                "misses": 223,
+                "stall_proxy": 159
+              },
+              {
+                "layer": 23,
+                "slots": 30,
+                "misses": 191,
+                "stall_proxy": 137
+              },
+              {
+                "layer": 24,
+                "slots": 31,
+                "misses": 1060,
+                "stall_proxy": 291
+              },
+              {
+                "layer": 25,
+                "slots": 149,
+                "misses": 1743,
+                "stall_proxy": 758
+              },
+              {
+                "layer": 26,
+                "slots": 20,
+                "misses": 179,
+                "stall_proxy": 131
+              },
+              {
+                "layer": 27,
+                "slots": 21,
+                "misses": 1476,
+                "stall_proxy": 515
+              },
+              {
+                "layer": 28,
+                "slots": 22,
+                "misses": 282,
+                "stall_proxy": 202
+              },
+              {
+                "layer": 29,
+                "slots": 23,
+                "misses": 194,
+                "stall_proxy": 140
+              },
+              {
+                "layer": 30,
+                "slots": 148,
+                "misses": 1713,
+                "stall_proxy": 727
+              },
+              {
+                "layer": 31,
+                "slots": 25,
+                "misses": 310,
+                "stall_proxy": 226
+              },
+              {
+                "layer": 32,
+                "slots": 26,
+                "misses": 233,
+                "stall_proxy": 167
+              },
+              {
+                "layer": 33,
+                "slots": 27,
+                "misses": 1190,
+                "stall_proxy": 339
+              },
+              {
+                "layer": 34,
+                "slots": 28,
+                "misses": 237,
+                "stall_proxy": 171
+              },
+              {
+                "layer": 35,
+                "slots": 148,
+                "misses": 1647,
+                "stall_proxy": 686
+              },
+              {
+                "layer": 36,
+                "slots": 30,
+                "misses": 1129,
+                "stall_proxy": 329
+              },
+              {
+                "layer": 37,
+                "slots": 31,
+                "misses": 293,
+                "stall_proxy": 211
+              },
+              {
+                "layer": 38,
+                "slots": 32,
+                "misses": 203,
+                "stall_proxy": 141
+              },
+              {
+                "layer": 39,
+                "slots": 20,
+                "misses": 1552,
+                "stall_proxy": 592
+              }
+            ]
+          },
+          "frequency": {
+            "records": 20480,
+            "expert_accesses": 163840,
+            "misses": 21976,
+            "hit_rate": 0.865869140625,
+            "stall_proxy": 10579,
+            "layers": [
+              {
+                "layer": 0,
+                "slots": 154,
+                "misses": 1555,
+                "stall_proxy": 604
+              },
+              {
+                "layer": 1,
+                "slots": 21,
+                "misses": 245,
+                "stall_proxy": 177
+              },
+              {
+                "layer": 2,
+                "slots": 22,
+                "misses": 275,
+                "stall_proxy": 199
+              },
+              {
+                "layer": 3,
+                "slots": 23,
+                "misses": 486,
+                "stall_proxy": 226
+              },
+              {
+                "layer": 4,
+                "slots": 24,
+                "misses": 165,
+                "stall_proxy": 119
+              },
+              {
+                "layer": 5,
+                "slots": 160,
+                "misses": 1545,
+                "stall_proxy": 594
+              },
+              {
+                "layer": 6,
+                "slots": 26,
+                "misses": 362,
+                "stall_proxy": 158
+              },
+              {
+                "layer": 7,
+                "slots": 27,
+                "misses": 169,
+                "stall_proxy": 121
+              },
+              {
+                "layer": 8,
+                "slots": 28,
+                "misses": 216,
+                "stall_proxy": 154
+              },
+              {
+                "layer": 9,
+                "slots": 29,
+                "misses": 395,
+                "stall_proxy": 201
+              },
+              {
+                "layer": 10,
+                "slots": 154,
+                "misses": 1608,
+                "stall_proxy": 639
+              },
+              {
+                "layer": 11,
+                "slots": 31,
+                "misses": 215,
+                "stall_proxy": 153
+              },
+              {
+                "layer": 12,
+                "slots": 32,
+                "misses": 360,
+                "stall_proxy": 161
+              },
+              {
+                "layer": 13,
+                "slots": 20,
+                "misses": 241,
+                "stall_proxy": 175
+              },
+              {
+                "layer": 14,
+                "slots": 21,
+                "misses": 229,
+                "stall_proxy": 165
+              },
+              {
+                "layer": 15,
+                "slots": 153,
+                "misses": 1659,
+                "stall_proxy": 692
+              },
+              {
+                "layer": 16,
+                "slots": 23,
+                "misses": 172,
+                "stall_proxy": 126
+              },
+              {
+                "layer": 17,
+                "slots": 24,
+                "misses": 268,
+                "stall_proxy": 192
+              },
+              {
+                "layer": 18,
+                "slots": 25,
+                "misses": 318,
+                "stall_proxy": 116
+              },
+              {
+                "layer": 19,
+                "slots": 26,
+                "misses": 217,
+                "stall_proxy": 157
+              },
+              {
+                "layer": 20,
+                "slots": 144,
+                "misses": 1836,
+                "stall_proxy": 835
+              },
+              {
+                "layer": 21,
+                "slots": 28,
+                "misses": 358,
+                "stall_proxy": 145
+              },
+              {
+                "layer": 22,
+                "slots": 29,
+                "misses": 223,
+                "stall_proxy": 159
+              },
+              {
+                "layer": 23,
+                "slots": 30,
+                "misses": 191,
+                "stall_proxy": 137
+              },
+              {
+                "layer": 24,
+                "slots": 31,
+                "misses": 332,
+                "stall_proxy": 142
+              },
+              {
+                "layer": 25,
+                "slots": 153,
+                "misses": 1605,
+                "stall_proxy": 659
+              },
+              {
+                "layer": 26,
+                "slots": 20,
+                "misses": 179,
+                "stall_proxy": 131
+              },
+              {
+                "layer": 27,
+                "slots": 21,
+                "misses": 357,
+                "stall_proxy": 131
+              },
+              {
+                "layer": 28,
+                "slots": 22,
+                "misses": 282,
+                "stall_proxy": 202
+              },
+              {
+                "layer": 29,
+                "slots": 23,
+                "misses": 194,
+                "stall_proxy": 140
+              },
+              {
+                "layer": 30,
+                "slots": 154,
+                "misses": 1635,
+                "stall_proxy": 667
+              },
+              {
+                "layer": 31,
+                "slots": 25,
+                "misses": 310,
+                "stall_proxy": 226
+              },
+              {
+                "layer": 32,
+                "slots": 26,
+                "misses": 233,
+                "stall_proxy": 167
+              },
+              {
+                "layer": 33,
+                "slots": 27,
+                "misses": 315,
+                "stall_proxy": 115
+              },
+              {
+                "layer": 34,
+                "slots": 28,
+                "misses": 237,
+                "stall_proxy": 171
+              },
+              {
+                "layer": 35,
+                "slots": 151,
+                "misses": 1685,
+                "stall_proxy": 718
+              },
+              {
+                "layer": 36,
+                "slots": 30,
+                "misses": 397,
+                "stall_proxy": 193
+              },
+              {
+                "layer": 37,
+                "slots": 31,
+                "misses": 293,
+                "stall_proxy": 211
+              },
+              {
+                "layer": 38,
+                "slots": 32,
+                "misses": 203,
+                "stall_proxy": 141
+              },
+              {
+                "layer": 39,
+                "slots": 20,
+                "misses": 411,
+                "stall_proxy": 160
+              }
+            ]
+          },
+          "critical": {
+            "records": 20480,
+            "expert_accesses": 163840,
+            "misses": 32752,
+            "hit_rate": 0.80009765625,
+            "stall_proxy": 9910,
+            "layers": [
+              {
+                "layer": 0,
+                "slots": 163,
+                "misses": 1404,
+                "stall_proxy": 490
+              },
+              {
+                "layer": 1,
+                "slots": 19,
+                "misses": 626,
+                "stall_proxy": 181
+              },
+              {
+                "layer": 2,
+                "slots": 20,
+                "misses": 635,
+                "stall_proxy": 201
+              },
+              {
+                "layer": 3,
+                "slots": 21,
+                "misses": 802,
+                "stall_proxy": 243
+              },
+              {
+                "layer": 4,
+                "slots": 22,
+                "misses": 512,
+                "stall_proxy": 121
+              },
+              {
+                "layer": 5,
+                "slots": 169,
+                "misses": 1397,
+                "stall_proxy": 472
+              },
+              {
+                "layer": 6,
+                "slots": 24,
+                "misses": 671,
+                "stall_proxy": 171
+              },
+              {
+                "layer": 7,
+                "slots": 25,
+                "misses": 464,
+                "stall_proxy": 122
+              },
+              {
+                "layer": 8,
+                "slots": 25,
+                "misses": 621,
+                "stall_proxy": 166
+              },
+              {
+                "layer": 9,
+                "slots": 26,
+                "misses": 799,
+                "stall_proxy": 228
+              },
+              {
+                "layer": 10,
+                "slots": 161,
+                "misses": 1497,
+                "stall_proxy": 545
+              },
+              {
+                "layer": 11,
+                "slots": 28,
+                "misses": 591,
+                "stall_proxy": 162
+              },
+              {
+                "layer": 12,
+                "slots": 29,
+                "misses": 740,
+                "stall_proxy": 183
+              },
+              {
+                "layer": 13,
+                "slots": 18,
+                "misses": 633,
+                "stall_proxy": 176
+              },
+              {
+                "layer": 14,
+                "slots": 19,
+                "misses": 604,
+                "stall_proxy": 169
+              },
+              {
+                "layer": 15,
+                "slots": 165,
+                "misses": 1468,
+                "stall_proxy": 536
+              },
+              {
+                "layer": 16,
+                "slots": 21,
+                "misses": 508,
+                "stall_proxy": 126
+              },
+              {
+                "layer": 17,
+                "slots": 22,
+                "misses": 575,
+                "stall_proxy": 195
+              },
+              {
+                "layer": 18,
+                "slots": 22,
+                "misses": 779,
+                "stall_proxy": 154
+              },
+              {
+                "layer": 19,
+                "slots": 23,
+                "misses": 631,
+                "stall_proxy": 170
+              },
+              {
+                "layer": 20,
+                "slots": 159,
+                "misses": 1583,
+                "stall_proxy": 614
+              },
+              {
+                "layer": 21,
+                "slots": 26,
+                "misses": 627,
+                "stall_proxy": 156
+              },
+              {
+                "layer": 22,
+                "slots": 26,
+                "misses": 633,
+                "stall_proxy": 169
+              },
+              {
+                "layer": 23,
+                "slots": 26,
+                "misses": 685,
+                "stall_proxy": 157
+              },
+              {
+                "layer": 24,
+                "slots": 28,
+                "misses": 696,
+                "stall_proxy": 169
+              },
+              {
+                "layer": 25,
+                "slots": 166,
+                "misses": 1426,
+                "stall_proxy": 509
+              },
+              {
+                "layer": 26,
+                "slots": 18,
+                "misses": 597,
+                "stall_proxy": 131
+              },
+              {
+                "layer": 27,
+                "slots": 19,
+                "misses": 730,
+                "stall_proxy": 147
+              },
+              {
+                "layer": 28,
+                "slots": 20,
+                "misses": 631,
+                "stall_proxy": 206
+              },
+              {
+                "layer": 29,
+                "slots": 21,
+                "misses": 533,
+                "stall_proxy": 142
+              },
+              {
+                "layer": 30,
+                "slots": 162,
+                "misses": 1513,
+                "stall_proxy": 563
+              },
+              {
+                "layer": 31,
+                "slots": 23,
+                "misses": 652,
+                "stall_proxy": 227
+              },
+              {
+                "layer": 32,
+                "slots": 23,
+                "misses": 683,
+                "stall_proxy": 177
+              },
+              {
+                "layer": 33,
+                "slots": 24,
+                "misses": 741,
+                "stall_proxy": 144
+              },
+              {
+                "layer": 34,
+                "slots": 25,
+                "misses": 659,
+                "stall_proxy": 181
+              },
+              {
+                "layer": 35,
+                "slots": 158,
+                "misses": 1578,
+                "stall_proxy": 630
+              },
+              {
+                "layer": 36,
+                "slots": 27,
+                "misses": 784,
+                "stall_proxy": 220
+              },
+              {
+                "layer": 37,
+                "slots": 28,
+                "misses": 661,
+                "stall_proxy": 218
+              },
+              {
+                "layer": 38,
+                "slots": 29,
+                "misses": 587,
+                "stall_proxy": 152
+              },
+              {
+                "layer": 39,
+                "slots": 18,
+                "misses": 796,
+                "stall_proxy": 187
+              }
+            ]
+          },
+          "balanced": {
+            "records": 20480,
+            "expert_accesses": 163840,
+            "misses": 21989,
+            "hit_rate": 0.865789794921875,
+            "stall_proxy": 10601,
+            "layers": [
+              {
+                "layer": 0,
+                "slots": 161,
+                "misses": 1439,
+                "stall_proxy": 517
+              },
+              {
+                "layer": 1,
+                "slots": 21,
+                "misses": 245,
+                "stall_proxy": 177
+              },
+              {
+                "layer": 2,
+                "slots": 22,
+                "misses": 275,
+                "stall_proxy": 199
+              },
+              {
+                "layer": 3,
+                "slots": 23,
+                "misses": 486,
+                "stall_proxy": 226
+              },
+              {
+                "layer": 4,
+                "slots": 24,
+                "misses": 165,
+                "stall_proxy": 119
+              },
+              {
+                "layer": 5,
+                "slots": 144,
+                "misses": 1811,
+                "stall_proxy": 825
+              },
+              {
+                "layer": 6,
+                "slots": 26,
+                "misses": 362,
+                "stall_proxy": 158
+              },
+              {
+                "layer": 7,
+                "slots": 27,
+                "misses": 169,
+                "stall_proxy": 121
+              },
+              {
+                "layer": 8,
+                "slots": 28,
+                "misses": 216,
+                "stall_proxy": 154
+              },
+              {
+                "layer": 9,
+                "slots": 29,
+                "misses": 395,
+                "stall_proxy": 201
+              },
+              {
+                "layer": 10,
+                "slots": 156,
+                "misses": 1576,
+                "stall_proxy": 609
+              },
+              {
+                "layer": 11,
+                "slots": 31,
+                "misses": 215,
+                "stall_proxy": 153
+              },
+              {
+                "layer": 12,
+                "slots": 32,
+                "misses": 360,
+                "stall_proxy": 161
+              },
+              {
+                "layer": 13,
+                "slots": 20,
+                "misses": 241,
+                "stall_proxy": 175
+              },
+              {
+                "layer": 14,
+                "slots": 21,
+                "misses": 229,
+                "stall_proxy": 165
+              },
+              {
+                "layer": 15,
+                "slots": 160,
+                "misses": 1555,
+                "stall_proxy": 607
+              },
+              {
+                "layer": 16,
+                "slots": 23,
+                "misses": 172,
+                "stall_proxy": 126
+              },
+              {
+                "layer": 17,
+                "slots": 24,
+                "misses": 268,
+                "stall_proxy": 192
+              },
+              {
+                "layer": 18,
+                "slots": 25,
+                "misses": 318,
+                "stall_proxy": 116
+              },
+              {
+                "layer": 19,
+                "slots": 26,
+                "misses": 217,
+                "stall_proxy": 157
+              },
+              {
+                "layer": 20,
+                "slots": 150,
+                "misses": 1737,
+                "stall_proxy": 746
+              },
+              {
+                "layer": 21,
+                "slots": 28,
+                "misses": 358,
+                "stall_proxy": 145
+              },
+              {
+                "layer": 22,
+                "slots": 29,
+                "misses": 223,
+                "stall_proxy": 159
+              },
+              {
+                "layer": 23,
+                "slots": 30,
+                "misses": 191,
+                "stall_proxy": 137
+              },
+              {
+                "layer": 24,
+                "slots": 31,
+                "misses": 332,
+                "stall_proxy": 142
+              },
+              {
+                "layer": 25,
+                "slots": 150,
+                "misses": 1650,
+                "stall_proxy": 696
+              },
+              {
+                "layer": 26,
+                "slots": 20,
+                "misses": 179,
+                "stall_proxy": 131
+              },
+              {
+                "layer": 27,
+                "slots": 21,
+                "misses": 357,
+                "stall_proxy": 131
+              },
+              {
+                "layer": 28,
+                "slots": 22,
+                "misses": 282,
+                "stall_proxy": 202
+              },
+              {
+                "layer": 29,
+                "slots": 23,
+                "misses": 194,
+                "stall_proxy": 140
+              },
+              {
+                "layer": 30,
+                "slots": 154,
+                "misses": 1635,
+                "stall_proxy": 667
+              },
+              {
+                "layer": 31,
+                "slots": 25,
+                "misses": 310,
+                "stall_proxy": 226
+              },
+              {
+                "layer": 32,
+                "slots": 26,
+                "misses": 233,
+                "stall_proxy": 167
+              },
+              {
+                "layer": 33,
+                "slots": 27,
+                "misses": 315,
+                "stall_proxy": 115
+              },
+              {
+                "layer": 34,
+                "slots": 28,
+                "misses": 237,
+                "stall_proxy": 171
+              },
+              {
+                "layer": 35,
+                "slots": 148,
+                "misses": 1738,
+                "stall_proxy": 763
+              },
+              {
+                "layer": 36,
+                "slots": 30,
+                "misses": 397,
+                "stall_proxy": 193
+              },
+              {
+                "layer": 37,
+                "slots": 31,
+                "misses": 293,
+                "stall_proxy": 211
+              },
+              {
+                "layer": 38,
+                "slots": 32,
+                "misses": 203,
+                "stall_proxy": 141
+              },
+              {
+                "layer": 39,
+                "slots": 20,
+                "misses": 411,
+                "stall_proxy": 160
+              }
+            ]
+          }
+        },
+        "proxy_reduction": 0.2046665166179008,
+        "miss_reduction": 0.3081521568133908,
+        "vs_frequency_proxy_reduction": -0.0020795916438226675,
+        "pass": true
+      }
+    ]
+  }
+}

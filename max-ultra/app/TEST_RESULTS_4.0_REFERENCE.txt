@@ -1,0 +1,12 @@
+Qwen MAX ULTRA 4.0 — software validation
+
+117 Python unittest checks: PASS. Includes 100 previous checks (one bundled KB count expectation updated for six new reference notes) and 17 additional checks. Repeated 116-check runs passed before final KB migration test was added; final 117-check runs passed.
+Python compileall: PASS.
+Node.js dashboard syntax: PASS.
+Chromium offline API fixture at 1360 / 390 px: PASS, including streaming, performance panel, session identity/reset, tools/review, layout and skill search. Preview contains simulated data.
+Real local HTTP/SSE roundtrip with fixture: PASS. Compact MCP stdio: PASS. All 39 underlying functions remain available; direct compact tools/list contains 9 schemas. Project compact/full switching, backup of exact bundled files, custom skill retention and rollback tested. SQLite migration v3 to v4 retains user and calibration records.
+Session benchmark and agent-ranking logic tested with deterministic fixtures; no model-generated code executed. No measured model winner.
+Measured schema bytes: full 14,597; compact 3,133; reduction 78.54%. This is JSON bytes, not actual prompt token counts.
+Synthetic 256-event HTTP/SSE fixture, 20 timed requests per arm: median direct 0.651 ms, through gateway 7.133 ms, delta 6.482 ms; see SOFTWARE_PERFORMANCE.json. This includes forwarding, HTTP and telemetry, not GPU inference. No comparison to v3 throughput claimed.
+
+Not tested: physical Windows/PowerShell execution, actual weight downloads, native Basalt config validation, CUDA inference, RTX 5060, real OpenCode client, real model cache hit rate or quality/throughput. Target launcher runs native config validation. No new weights or CUDA kernel merger. No browser live loopback test; offline fixture only. Experimental profiles may fail on 16 GB RAM. Synthetic agent tasks are not general intelligence benchmarks.

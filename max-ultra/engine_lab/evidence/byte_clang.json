@@ -1,0 +1,39 @@
+{
+  "pass": true,
+  "comparisons": 24096,
+  "ledger_checks": 100000,
+  "reference_ns": 2650.24,
+  "optimized_ns": 137.47,
+  "reference_samples": [
+    2685.83,
+    3208.19,
+    2665.24,
+    2844.98,
+    2568.04,
+    2488.98,
+    2635.23,
+    2475.85,
+    2508.33,
+    2747.77,
+    2699.09,
+    2401.38
+  ],
+  "optimized_samples": [
+    143.2,
+    123.539,
+    157.714,
+    175.326,
+    130.983,
+    134.542,
+    149.711,
+    137.572,
+    137.368,
+    144.417,
+    132.124,
+    124.527
+  ],
+  "compiler": "clang++",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "hardware_validated": false,
+  "note": "Synthetic CPU subset selection benchmark, not inference. Credit ledger single-owner."
+}

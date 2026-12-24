@@ -1,0 +1,55 @@
+{
+  "release": "v0.11.0",
+  "asset": "basalt-v0.11.0-windows-x64.zip",
+  "asset_sha256": "9858b53058cb57808cb44b49049cc90360767dee3efe430eceeefa06fdb1db65",
+  "repo": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+  "packs": {
+    "2.00": {
+      "name": "Qwen4-35B-A3B-STQ-2.000bpw-6GB-8GB.basalt",
+      "sha256": "41ad456ae5041dcb445e7176f10ad5f04c5b05e569d8eaa1a2ee0eee07662985",
+      "size_gib": 22.8
+    },
+    "2.50": {
+      "name": "Qwen4-35B-A3B-STQ-2.500bpw-8GB.basalt",
+      "sha256": "2b43b76944a5e5f2f2403db5a8868b5981d1a39c7733f8aa27f47525dae49d87",
+      "size_gib": 24.68
+    }
+  },
+  "profiles": {
+    "safe": {
+      "context": 8192,
+      "spec": 4,
+      "drafter": "mtp",
+      "kv": "int8",
+      "mmap": false
+    },
+    "balanced": {
+      "context": 16384,
+      "spec": 8,
+      "drafter": "mtp",
+      "kv": "int8",
+      "mmap": false
+    },
+    "mapped": {
+      "context": 8192,
+      "spec": 4,
+      "drafter": "mtp",
+      "kv": "int8",
+      "mmap": true
+    },
+    "dflash": {
+      "context": 8192,
+      "spec": 4,
+      "drafter": "dflash2",
+      "kv": "int8",
+      "mmap": false
+    },
+    "nvfp4-kv": {
+      "context": 8192,
+      "spec": 4,
+      "drafter": "mtp",
+      "kv": "nvfp4",
+      "mmap": false
+    }
+  }
+}

@@ -1,0 +1,25 @@
+Qwen MAX ULTRA 5.3 — actual checks in the available Linux development environment
+
+Baseline: 153 tests passed on extracted 5.2 source.
+New portable integration tests: 16 passed (6.177 s).
+Full suite in the new app/ + portable-root layout: 169 tests passed (17.346 s).
+Command:
+  cd app
+  python -m unittest test_qwenmax test_ultra test_memory_lab test_performance test_recovery test_workspace test_portable -q
+
+The new integration tests run real subprocesses and HTTP/SSE using a synthetic
+backend, not CUDA inference. They cover both backend modes, readiness identity,
+managed stop, occupied external ports, child failure, startup timeout, lock
+conflict, portable/legacy path resolution, manifest pins, atomic status, stale
+status and first-run report handling.
+
+Browser check: Chromium fixture, 1360 and 390 px, Basalt status, streaming,
+tool trace, review, skill search, mode gating, performance panel, session identity
+and reset passed. No live browser-to-localhost or GPU.
+Python compileall: passed. JavaScript node --check: passed.
+ZIP and local SHA-256 manifest are independently checked during packaging.
+
+NOT executed: Windows PowerShell/WinForms, Windows Job Object branch, actual
+external downloads, Basalt/PolyStrata model loading, real OpenCode, NVIDIA CUDA,
+actual first-run model prompts. No RTX 5060 speed or quality results claimed.
+The included first-run model test is a future acceptance check for the user's PC.

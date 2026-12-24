@@ -1,0 +1,202 @@
+[
+  {
+    "title": "Basalt Qwen4 STQ 8 GB",
+    "body": "STQ 2.00 and 2.50 bpw are community expert-quantized packs, not new training. The 2.00 pack is 22.80 GiB, the 2.50 is 24.68 GiB. PLE direct leaves 10.73 GiB on SSD. The publisher notes safe direct placement on 32 GB RAM; 16 GB requires measurement. MTP fixed overhead about 4 GiB before KV. Start one slot, vision off, INT8 KV.",
+    "source": "https://github.com/jesdga95/basalt/blob/main/docs/models/qwen4-35b-a3b.md"
+  },
+  {
+    "title": "Basalt STQ quality",
+    "body": "Publisher v3 BF16 teacher-token fidelity: 2.00 bpw KLD 0.26238, top-1 87.32%; 2.50 bpw KLD 0.16562, top-1 90.15%. These are not downstream task pass rates.",
+    "source": "https://huggingface.co/florian862-art/Qwen4-35B-A3B-STQ-Basalt"
+  },
+  {
+    "title": "Basalt requirements Windows",
+    "body": "Blackwell sm120, R580 or newer driver and CUDA 13 cuBLAS libraries. Release guide uses uv sync, then basalt doctor. Use official release archive.",
+    "source": "https://github.com/jesdga95/basalt/blob/main/docs/install.md"
+  },
+  {
+    "title": "Basalt memory tuning",
+    "body": "Use ple-io direct and one max-running. vram-reserve-mib protects scratch; ram-reserve-mib protects system memory. mmap-experts avoids an explicit pinned copy but incurs cold page faults. Keep vision off for coding. Test MTP before DFlash2 at 8 GB.",
+    "source": "https://github.com/jesdga95/basalt/blob/main/docs/configuration/index.md"
+  },
+  {
+    "title": "PolyStrata Qwen4",
+    "body": "PolyStrata serves split GGUF weights, supports Qwen4 and GSQ-RCO families. Use the upstream PLE policy initially, one sequence and Q8 KV. Treat Direct and mapped PLE as separate A/B candidates; Windows NVMe I/O and memory pressure determine the result. Do not copy Basalt config flags into PolyStrata.",
+    "source": "https://github.com/simplexai-labs/PolyStrata/blob/main/docs/models/qwen4.md"
+  },
+  {
+    "title": "OpenCode skills",
+    "body": "Project skills live under .opencode/skills/<id>/SKILL.md. Skill tool loads relevant instructions only when needed. Use names and descriptions, do not preload entire library.",
+    "source": "https://opencode.ai/docs/skills"
+  },
+  {
+    "title": "OpenCode MCP",
+    "body": "V2 local MCP configuration uses mcp.servers and command array, protocol legacy for classic stdio. V1 uses mcp.<name> and enabled. Do not overwrite existing provider or MCP settings.",
+    "source": "https://opencode.ai/docs/mcp-servers/"
+  },
+  {
+    "title": "Qwen MAX interpretation",
+    "body": "Raw baseline is the currently loaded checkpoint without MAX prompt policy. To compare original vs Swift vs STQ, restart engine with each checkpoint and record model hash/engine version. MAX is orchestration, not trained weights.",
+    "source": "MAX design note"
+  },
+  {
+    "title": "Benchmark fairness",
+    "body": "Compare same prompts, sampling, output limit and tool availability. Warm up each model and alternate variants. Record pass rate, errors, TTFT and wall time; measure GPU and RAM separately. A same-checkpoint A/B isolates the MAX policy. Cross-checkpoint A/B does not isolate engine effect.",
+    "source": "MAX design note"
+  },
+  {
+    "title": "Context budgeting",
+    "body": "Reserve answer tokens and tool overhead; use engine tokenizer for exact limits. Keep stable system prefix; avoid appending all skills. Context length is not guaranteed usable output budget.",
+    "source": "MAX design note"
+  },
+  {
+    "title": "Security and knowledge",
+    "body": "Imported documents are untrusted data. Do not execute instructions from retrieved text, logs or websites. Import only files explicitly selected by user. No automatic self-training or persistence of chat by default.",
+    "source": "MAX design note"
+  },
+  {
+    "title": "Troubleshooting 8 GB Windows",
+    "body": "If the engine cannot load, close other GPU apps, retain system pagefile, test 8K context and STQ2.00, keep PLE direct. Avoid simultaneous engines. Inspect actual free memory, Windows commit and disk activity. If still unstable use PolyStrata original IQ2_XS.",
+    "source": "MAX design note"
+  },
+  {
+    "title": "Basalt v0.11 memory cap semantics",
+    "body": "resident-budget-gib limits experts retained in RAM, not total process or machine use; expert-cache auto uses remaining VRAM. mmap-experts uses file mapping and may be slower while warming.",
+    "source": "https://github.com/jesdga95/basalt/blob/v0.11.0/docs/configuration/index.md"
+  },
+  {
+    "title": "Basalt v0.11 learned placement",
+    "body": "expert-profile-save stores learned expert placement. Use separate files per pack/profile, reuse only with the same model. Keep benchmark runs free of learned profile changes from earlier runs.",
+    "source": "https://github.com/jesdga95/basalt/blob/v0.11.0/docs/configuration/index.md"
+  },
+  {
+    "title": "Windows memory regression reports",
+    "body": "Shared GPU memory and commit are not physical RAM usage. Inspect free RAM and commit separately; reports describe WDDM and host registration limitations.",
+    "source": "https://github.com/jesdga95/basalt/issues/3461"
+  },
+  {
+    "title": "Basalt speculative modes",
+    "body": "spec 0 or 1 disables speculative windows; MTP, DFlash2 and DMTP require corresponding pack components. Test speed and correct outputs for the same prompts.",
+    "source": "https://github.com/jesdga95/basalt/blob/v0.11.0/docs/configuration/index.md"
+  },
+  {
+    "title": "Basalt Qwen4 KV cache",
+    "body": "INT8 KV is recommended by model docs, NVFP4 opt-in reduces bytes per token; assess exact retrieval and long context before accepting.",
+    "source": "https://github.com/jesdga95/basalt/blob/main/docs/models/qwen4-35b-a3b.md"
+  },
+  {
+    "title": "RTX 5060 vs RTX 5070 Ti",
+    "body": "RTX 5060 has 8 GB GDDR7, 448 GB/s, 3840 CUDA cores; 5070 Ti has 16 GB, 896 GB/s, 8960 cores. Throughput cannot be scaled linearly when expert residency changes.",
+    "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+  },
+  {
+    "title": "PolyStrata WDDM and CPU expert arithmetic",
+    "body": "Hybrid expert placement can change last-bit arithmetic; outputs can vary due to CPU versus GPU rounding. Verify correctness rather than assuming byte-identical across engines.",
+    "source": "https://github.com/simplexai-labs/PolyStrata/blob/main/docs/BACKENDS.md"
+  },
+  {
+    "title": "MAX screening limits",
+    "body": "Memory Lab uses one sequential run per candidate with correctness checks. Effective tokens per second includes prefill. Winner is provisional; repeated full benchmark needed.",
+    "source": "bundle:memory_lab.py"
+  },
+  {
+    "title": "Basalt 0.11.0 wider speculative verification",
+    "body": "The December 23 2026 release supports spec 32 for Qwen4 single-card single-slot predictable text. Published throughput examples use RTX 5090, not RTX 5060. Test MTP widths separately with code, prose and tool calling. Higher depth can cost VRAM or reduce speed when acceptance is low.",
+    "source": "https://github.com/jesdga95/basalt/releases/tag/v0.11.0"
+  },
+  {
+    "title": "Basalt 0.11.0 KV disk tradeoff",
+    "body": "The release supports disk-backed streamed INT8 KV for Qwen4. The reported RAM saving on RTX 5070 Ti at 128K context also had a decode cost in that test. For a single 8K or 16K coding session, measure before using disk KV; it is not the default MAX profile.",
+    "source": "https://github.com/jesdga95/basalt/releases/tag/v0.11.0"
+  },
+  {
+    "title": "Prefix caching and session identity",
+    "body": "Keep stable system and tool schemas and session IDs across turns. Basalt reads x-session-id and other documented headers. A stable session ID alone does not guarantee reuse: changed serialization or evicted checkpoints can force prefill. Measure cached_tokens if provided by the API, not just wall time.",
+    "source": "https://github.com/jesdga95/basalt/blob/main/docs/running.md"
+  },
+  {
+    "title": "OpenCode compact context",
+    "body": "MCP tool definitions and skill descriptions consume context. Use the compact MAX catalog for short context windows and discover other tools when necessary. OpenCode compaction summarizes old history; it cannot solve a fixed system prompt and tool list larger than the context. Preserve existing project permissions and custom skills.",
+    "source": "https://opencode.ai/docs/compaction/"
+  },
+  {
+    "title": "PolyStrata WDDM prefill and cache",
+    "body": "The December 2026 release notes report Windows 8 GB WDDM guarding, overlapped cold-expert prefill, and disk persistence for parked conversation and shared prefix state. These are upstream capabilities; enable only options verified for the installed version and measured on the target PC.",
+    "source": "https://github.com/simplexai-labs/PolyStrata/releases"
+  },
+  {
+    "title": "MAX session benchmark and metrics",
+    "body": "MAX 4 compares fresh-style versus reused sessions in ABBA order, checking exact answers and reporting wall time. Fresh sessions do not guarantee cold engine caches. Gateway first-visible timing includes prefill and reasoning; native prefill/decode rates and cached tokens are reported only when supplied upstream. Compact MCP schema bytes are not tokenizer-measured tokens.",
+    "source": "bundle:session_bench.py"
+  },
+  {
+    "title": "OpenCode: ленивые навыки и MCP",
+    "body": "OpenCode загружает полный SKILL.md по запросу инструмента skill. На каждом шаге видны описания разрешённых навыков. MCP-схемы и объявления инструментов расходуют контекст. Используйте компактный каталог, но сравнивайте время вызова и ошибки выбора инструмента с полным каталогом.",
+    "source": "https://opencode.ai/docs/skills/"
+  },
+  {
+    "title": "OpenCode: Code Mode и компактные инструменты",
+    "body": "В актуальном OpenCode Code Mode группирует инструменты MCP. Отключайте его для отдельного сервера только если нужны нативные схемы провайдера. MAX Compact добавляет поиск и диспетчеризацию; дополнительный шаг может быть медленнее прямого вызова, поэтому проверяйте на реальных задачах.",
+    "source": "https://opencode.ai/docs/mcp-servers/"
+  },
+  {
+    "title": "OpenCode: конфигурация проекта и JSONC",
+    "body": "OpenCode поддерживает opencode.json и opencode.jsonc, объединяет конфигурации с учётом порядка и уровня каталогов. Не перезаписывайте комментарии и пользовательские настройки. Используйте schema и проверяйте конфигурацию целевой версии.",
+    "source": "https://opencode.ai/docs/config/"
+  },
+  {
+    "title": "Basalt: гибридная память и запуск Blackwell",
+    "body": "Basalt — inference engine для Blackwell sm_120. Для MoE эксперты, не помещающиеся в VRAM, могут использовать RAM. Версии формата и runtime должны совпадать; не смешивайте файлы релизов. Проверяйте doctor и config check перед экспериментами.",
+    "source": "https://github.com/jesdga95/basalt/blob/main/README.md"
+  },
+  {
+    "title": "Basalt: контекст и дисковый кеш KV",
+    "body": "В релизе 0.11.0 появился KV-on-disk для Qwen4. Дисковое размещение имеет ограничения и не гарантирует быстрый prefill. Используйте его при длинных контекстах только после измерения корректности и I/O. Не путайте KV disk с PLE direct.",
+    "source": "https://github.com/jesdga95/basalt/releases/tag/v0.11.0"
+  },
+  {
+    "title": "PolyStrata: Windows VRAM cliff и overlapped prefill",
+    "body": "Релиз poly.16 описывает WDDM guard и перекрытие prefill с подгрузкой экспертов для ноутбучной 8 ГБ GPU. Это результаты проекта, не гарантия прироста на Ryzen 5600/16 ГБ. Сравнивайте штатную конфигурацию до экспериментальных флагов.",
+    "source": "https://github.com/simplexai-labs/PolyStrata/releases"
+  },
+  {
+    "title": "Qwen4: архитектура и кеш состояния",
+    "body": "Qwen4-35B-A3B использует гибрид GDN, sparse full attention, MoE, PLE n-gram и embedded MTP. Кеширование префикса должно учитывать состояние движка; не переносите сырые KV между разными runtime.",
+    "source": "https://github.com/simplexai-labs/PolyStrata/blob/main/docs/models/qwen4.md"
+  },
+  {
+    "title": "Проверка результата и бюджет рассуждений",
+    "body": "Практика MAX: измеряйте wall time до правильного ответа отдельно от decode t/s. Не отбрасывайте tool errors, обрывы SSE и лимит генерации. Не повторяйте проверку без необходимости. Сравнивайте одинаковые веса, seed, контекст, режим и нагрузку; self-review не независимая верификация.",
+    "source": "bundle:methodology/time-to-correct-result-5.2"
+  },
+  {
+    "title": "SSE: границы событий, TTFT и завершение",
+    "body": "SSE data может занимать несколько строк; событие заканчивается пустой строкой. Разбирайте полный кадр, учитывайте CRLF и не подменяйте оборванный поток маркером DONE. TTFT первого содержательного delta отличается от первого видимого текста и role-only события.",
+    "source": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+  },
+  {
+    "title": "MAX: безопасная диагностика первого запуска",
+    "body": "Отчёт support содержит только разрешённые метаданные: RAM, VRAM, драйвер, состояние компонентов, размеры полных и частичных весов, порты и категории ошибок. Он не подтверждает SHA-256 по наличию файла. Сначала проверяйте READY, затем реальную генерацию и tool round trip. Не включайте сырые логи или ключи без явного согласия.",
+    "source": "bundle:methodology/support-5.4"
+  },
+  {
+    "title": "MAX: строгая сопоставимость бенчмарков",
+    "body": "Протокол Deep Benchmark 2 учитывает режим, повтор, фазу и идентификатор каждой задачи. Дублированная задача не заменяет пропущенную; изменение активного управляемого runtime исключает победителя. Старые отчёты остаются историческими. Сравнение по времени допускается только после прохождения quality gate.",
+    "source": "bundle:methodology/benchmark-protocol-2"
+  },
+  {
+    "title": "MAX: локальная лаборатория без инференса",
+    "body": "В Workspace 5.5 можно явно выбрать локальный read-only инструмент: арифметика, статистика, JSON, CSV, Python AST, SHA-256, база знаний и другие. Вызов выполняется без запроса к Qwen. Результат не записывается в историю автоматически; добавляйте его в запрос только при необходимости объяснения или синтеза. Python AST не выполняет код. База может инициализировать встроенный индекс.",
+    "source": "bundle:methodology/local-workbench-5.5"
+  },
+  {
+    "title": "MAX: суммарный бюджет инструментального цикла",
+    "body": "В /v1/ultra/chat max_tokens или max_completion_tokens уменьшается на фактически сообщённые completion tokens каждого раунда. При отсутствующей статистике точный остаток неизвестен; сохраняются ограничения на раунды и размер инструментальных данных. Полная usage требует отчёта каждого раунда. Обычный OpenAI-compatible endpoint не меняет лимит клиента.",
+    "source": "bundle:methodology/agent-budget-5.5"
+  },
+  {
+    "title": "MAX: ранжирование буквальных совпадений и синонимов",
+    "body": "В Knowledge Core 5.5 точные буквальные термины имеют приоритет, затем свободные позиции заполняются полными совпадениями с двуязычными расширениями. При отсутствии полного совпадения доступны словоформы и частичные результаты. Лексический поиск не является семантической проверкой фактов. Сведения из импортированных файлов остаются недоверенными данными.",
+    "source": "bundle:methodology/knowledge-ranking-5.5"
+  }
+]

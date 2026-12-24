@@ -1,0 +1,198 @@
+[
+  {
+    "id": "root-cause",
+    "description": "Debug errors and identify underlying causes; отладка, первопричина"
+  },
+  {
+    "id": "repo-audit",
+    "description": "Audit unfamiliar repositories and project architecture; аудит"
+  },
+  {
+    "id": "implementation",
+    "description": "Implement requested features in an existing codebase; разработка"
+  },
+  {
+    "id": "test-design",
+    "description": "Design regression, unit and integration tests; тестирование"
+  },
+  {
+    "id": "code-review",
+    "description": "Review diffs for correctness and regressions; ревью"
+  },
+  {
+    "id": "refactor",
+    "description": "Refactor without changing behavior; рефакторинг"
+  },
+  {
+    "id": "performance",
+    "description": "Profile and optimize runtime and memory; производительность"
+  },
+  {
+    "id": "python",
+    "description": "Python implementation, typing and packaging"
+  },
+  {
+    "id": "typescript",
+    "description": "TypeScript and JavaScript implementation"
+  },
+  {
+    "id": "frontend",
+    "description": "Frontend UI implementation, accessibility and responsive layout"
+  },
+  {
+    "id": "api-design",
+    "description": "HTTP APIs, streaming and tool calling"
+  },
+  {
+    "id": "database",
+    "description": "SQL schema, migrations and transactions"
+  },
+  {
+    "id": "security-review",
+    "description": "Defensive security review, hardening and threat models"
+  },
+  {
+    "id": "dependency-audit",
+    "description": "Dependencies, versions, supply chain and licenses"
+  },
+  {
+    "id": "git-workflow",
+    "description": "Git operations, changes and release safety"
+  },
+  {
+    "id": "linux-windows",
+    "description": "Cross-platform CLI and filesystem compatibility"
+  },
+  {
+    "id": "llm-inference",
+    "description": "Local LLM engines, GGUF, Basalt, PolyStrata, CUDA"
+  },
+  {
+    "id": "llm-quantization",
+    "description": "Quantization, STQ, GSQ, NVFP4 and expert precision"
+  },
+  {
+    "id": "agent-orchestration",
+    "description": "Plan tools and multi-step agent tasks"
+  },
+  {
+    "id": "rag-retrieval",
+    "description": "Search documents and local knowledge; RAG память"
+  },
+  {
+    "id": "knowledge-curation",
+    "description": "Curate verified facts, procedures and memory"
+  },
+  {
+    "id": "research",
+    "description": "Research, compare evidence and sources; исследование"
+  },
+  {
+    "id": "math-reasoning",
+    "description": "Mathematics, arithmetic and proofs"
+  },
+  {
+    "id": "data-analysis",
+    "description": "CSV, descriptive statistics and data quality"
+  },
+  {
+    "id": "structured-output",
+    "description": "JSON schema, extraction and formatting"
+  },
+  {
+    "id": "technical-writing",
+    "description": "Technical documentation, README and tutorials"
+  },
+  {
+    "id": "planning",
+    "description": "Project planning and acceptance criteria"
+  },
+  {
+    "id": "translation",
+    "description": "Translation and multilingual quality; русский"
+  },
+  {
+    "id": "incident-response",
+    "description": "Diagnose service outages and recover safely"
+  },
+  {
+    "id": "benchmark-design",
+    "description": "Reproducible model and software benchmarks"
+  },
+  {
+    "id": "prompt-design",
+    "description": "Design concise reliable system prompts"
+  },
+  {
+    "id": "release-engineering",
+    "description": "Package, install, upgrade and rollback software"
+  },
+  {
+    "id": "privacy",
+    "description": "Local AI privacy, secret handling and data minimization"
+  },
+  {
+    "id": "resource-budget",
+    "description": "Optimize limited 8 GB VRAM and 16 GB RAM PCs"
+  },
+  {
+    "id": "ui-quality",
+    "description": "Review visual design, UX, interaction and accessibility"
+  },
+  {
+    "id": "evidence-verification",
+    "description": "Validate factual and technical claims"
+  },
+  {
+    "id": "memory-efficiency",
+    "description": "Manage prompt, context, caching and reasoning budget"
+  },
+  {
+    "id": "automation-safety",
+    "description": "Design safe automation and recovery"
+  },
+  {
+    "id": "architecture-decision",
+    "description": "Compare technical designs and trade-offs"
+  },
+  {
+    "id": "shell-scripting",
+    "description": "Write safe command-line scripts and launchers"
+  },
+  {
+    "id": "local-tools",
+    "description": "Use MAX tools for deterministic checks"
+  },
+  {
+    "id": "blackwell-memory",
+    "description": "Blackwell memory diagnostics; VRAM, RAM, commit, WDDM"
+  },
+  {
+    "id": "moe-placement",
+    "description": "MoE expert placement, SSD tiers and cache hits; размещение экспертов"
+  },
+  {
+    "id": "speculative-decoding",
+    "description": "MTP, DFlash2, DMTP and draft depth; спекулятивная генерация"
+  },
+  {
+    "id": "benchmark-fairness",
+    "description": "Controlled inference experiments; честное сравнение"
+  },
+  {
+    "id": "context-management",
+    "description": "Context packing and long-input retention; длинный контекст"
+  },
+  {
+    "id": "memory-regression",
+    "description": "Investigate WDDM, commit and allocator regressions; регрессии памяти"
+  },
+  {
+    "id": "tool-verification",
+    "description": "Verify tool outputs and structured arguments; инструменты"
+  },
+  {
+    "id": "model-evaluation",
+    "description": "Compare base, Swift and MAX fairly; оценка модели"
+  }
+]
