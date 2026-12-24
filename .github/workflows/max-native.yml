@@ -5,6 +5,7 @@ on:
     paths:
       - 'max-native/**'
       - 'src/models/qwen4exp/serve/tier_rank.hpp'
+      - 'src/models/qwen4exp/prefill/ahead*'
       - '.github/workflows/max-native.yml'
   workflow_dispatch:
 permissions:
@@ -38,3 +39,11 @@ jobs:
           rustc --edition=2021 -O -D warnings max-native/routing_audit.rs -o "$RUNNER_TEMP/routing-audit"
       - name: C++ actual-header parity and microbench
         run: python max-native/rank_bench.py
+      - name: Prefill selection parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          for compiler in g++ clang++; do
+            "$compiler" -std=c++20 -O3 -Wall -Wextra -Werror -I src/models/qwen4exp/prefill max-native/ahead_test.cpp -o "$RUNNER_TEMP/ahead-test"
+            "$RUNNER_TEMP/ahead-test"
+          done
