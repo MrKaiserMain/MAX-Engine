@@ -105,12 +105,12 @@ def trial(port,mode,case,cap,token):
     row={'mode':mode,'case':name,'correct':False,'seconds':None,'completion_tokens':None,'tools_called':0,'finish':None,'error':'','answer':''}
     try:
         data=api_request(port,path,{'model':model,'messages':[{'role':'user','content':prompt}],'max_tokens':cap,'temperature':0,'stream':False},token)
-        c=data['choices'][0];answer=c['message'].get('content') or '';row['seconds']=round(time.monotonic()-start,3);row['answer']=answer[:1200];row['finish']=c.get('finish_reason');row['tools_called']=len(data.get('qwenmax',{}).get('tools',[]))
+        c=data['choices'][0];answer=c['message'].get('content') or '';row['seconds']=time.monotonic()-start;row['answer']=answer[:1200];row['finish']=c.get('finish_reason');row['tools_called']=len(data.get('qwenmax',{}).get('tools',[]))
         if mode=='tools':
             meta=data.get('qwenmax',{});us=meta.get('usage_per_round',[]);row['completion_tokens']=sum(x['completion_tokens'] for x in us) if isinstance(us,list) and us and len(us)==meta.get('rounds') and all(isinstance(x,dict) and type(x.get('completion_tokens')) is int and x['completion_tokens']>=0 for x in us) else None
         else:row['completion_tokens']=data.get('usage',{}).get('completion_tokens')
         row['correct']=row['finish']=='stop' and grade(answer,expected)
-    except Exception as e:row['seconds']=round(time.monotonic()-start,3);row['error']=str(e)[:300]
+    except Exception as e:row['seconds']=time.monotonic()-start;row['error']=str(e)[:300]
     return row
 
 def summarize(rows):

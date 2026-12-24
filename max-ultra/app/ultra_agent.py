@@ -31,6 +31,7 @@ def complete(req,invoke):
         if messages[0].get('role')=='system' and isinstance(messages[0].get('content'),str):messages[0]['content']+='\n'+text
         elif not any(m.get('role') in ('system','developer') for m in messages):messages.insert(0,{'role':'system','content':text})
     trace=[];seen=set();usage=[];used=0;memo={}
+    previous_round=None;force_synthesis=False
     # The optional MAX tool endpoint treats the supplied completion budget as a
     # total budget across rounds when actual upstream completion usage is available.
     # Never estimate tokens from characters. Unknown usage leaves per-call caps in place.
@@ -40,7 +41,7 @@ def complete(req,invoke):
     max_tool_bytes=24000
     for step in range(MAX_ROUNDS+1):
         # Last allowed round is for synthesis, not another doomed tool request.
-        if step==MAX_ROUNDS and names:req['tool_choice']='none'
+        if names and (step==MAX_ROUNDS or force_synthesis):req['tool_choice']='none'
         data=invoke(req)
         if not isinstance(data,dict) or data.get('error') or not isinstance(data.get('choices'),list) or len(data['choices'])!=1:raise ValueError('Invalid backend completion')
         choice=data['choices'][0]
@@ -63,13 +64,14 @@ def complete(req,invoke):
             data['qwenmax']={'tools':trace,'rounds':step+1,'usage_per_round':usage,'verified':False,'completion_budget':{'requested':cap if type(cap) is int else None,'remaining':remaining if reported else None,'usage_complete':reported},'note':'Tool output is evidence for its own operation, not a proof of the complete answer.'};return data
         if remaining is not None and reported and remaining<=0:raise ValueError('Total completion budget reached')
         if remaining is not None and reported:req[cap_key]=remaining
-        if step==MAX_ROUNDS or used+len(calls)>MAX_CALLS:raise ValueError('Local tool loop budget reached; narrow the question')
+        if force_synthesis or step==MAX_ROUNDS or used+len(calls)>MAX_CALLS:raise ValueError('Local tool loop budget reached; narrow the question')
         # Preserve assistant tool call and reasoning; tool protocol IDs remain intact.
         ids=[c.get('id') for c in calls]
         if any(not isinstance(i,str) or not i for i in ids) or len(set(ids))!=len(ids) or set(ids)&seen:raise ValueError('Invalid or repeated tool call IDs')
         seen.update(ids);messages.append({k:v for k,v in message.items() if k in ('role','content','tool_calls','reasoning_content')});messages[-1]['role']='assistant';messages[-1].setdefault('content',None)
+        round_keys=[]
         for c in calls:
-            n=c['function'].get('name');raw=c['function'].get('arguments','{}');ok=False;cache_hit=False
+            n=c['function'].get('name');raw=c['function'].get('arguments','{}');ok=False;cache_hit=False;key=None
             if not isinstance(n,str):raise ValueError('Invalid tool name')
             try:
                 if n not in names or not isinstance(raw,str) or len(raw)>100000:raise ValueError('Tool unavailable or input too large')
@@ -86,4 +88,10 @@ def complete(req,invoke):
             if tool_bytes+size>max_tool_bytes:raise ValueError('Cumulative tool output budget reached; narrow the question')
             tool_bytes+=size
             trace.append({'name':n,'ok':ok,**({'cache_hit':True} if cache_hit else {})});messages.append({'role':'tool','tool_call_id':c['id'],'content':result});used+=1
+            round_keys.append(key if ok and key is not None and key in memo else None)
+        # An identical successful pure-tool round has added no information.
+        # Give the model one synthesis attempt, without another repeated round.
+        signature=tuple(sorted(round_keys)) if round_keys and all(k is not None for k in round_keys) else None
+        force_synthesis=signature is not None and signature==previous_round
+        previous_round=signature
     raise ValueError('Tool loop exhausted')

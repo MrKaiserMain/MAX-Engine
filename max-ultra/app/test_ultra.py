@@ -124,7 +124,7 @@ class AgentTests(unittest.TestCase):
     def test_tool_loop_budget(self):
         counter=[0]
         def invoke(req):
-            counter[0]+=1;return {'choices':[{'message':{'tool_calls':[{'id':str(counter[0]),'function':{'name':'calculate','arguments':'{"expression":"1"}'}}]}}]}
+            counter[0]+=1;return {'choices':[{'message':{'tool_calls':[{'id':str(counter[0]),'function':{'name':'calculate','arguments':json.dumps({'expression':str(counter[0])})}}]}}]}
         with self.assertRaises(ValueError):a.complete(self.request(),invoke)
         self.assertEqual(counter[0],4)
     def test_tool_loop_rejects_stream_client_tools(self):
