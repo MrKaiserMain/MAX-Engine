@@ -2,11 +2,11 @@
 import os, shutil, threading
 from http.server import ThreadingHTTPServer
 from pathlib import Path
-from playwright.sync_api import sync_playwright
 from qwenmax import State,server
 from test_qwenmax import Mock,serve
 
 def main():
+    from playwright.sync_api import sync_playwright
     backend=serve(ThreadingHTTPServer(('127.0.0.1',0),Mock));gw=serve(server(State(backend.server_port),0));url=f'http://127.0.0.1:{gw.server_port}/'
     try:
         with sync_playwright() as p:

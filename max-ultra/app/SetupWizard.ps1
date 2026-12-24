@@ -33,6 +33,8 @@ $statusLabel=Add-Text 'Проверка состояния…' 43;$taskLabel=Add
 Add-Action Main 'Установить Qwen и запустить' $true
 [void](Add-Text 'Скачает Basalt, Qwen STQ 2.00, Python, uv и cuBLAS. Окно загрузки можно читать; при обрыве повторите установку.' 48)
 Add-Action InstallBasalt 'Повторить / восстановить установку Basalt (без повторной загрузки готовых файлов)'
+Add-Action StartNative 'MAX Engine — однократный запуск локальной сборки'
+[void](Add-Text 'После сборки форка. Использует установленную STQ-модель, не меняет обычный запуск. Инструкция: docs/NATIVE_ENGINE.md.' 48)
 Add-Action Stop 'Остановить MAX и его движок'
 Add-Action Smoke 'Проверить модель: первый реальный тест'
 Add-Action LocalLab 'Локальная лаборатория — инструменты без загрузки модели'
@@ -59,11 +61,14 @@ function Refresh-Status {
  $busy=$false;try{$f=[IO.File]::Open((Join-Path $ConfigRoot 'task.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None);$f.Dispose()}catch{$busy=$true}
  $live=$script:phase -in @('starting','loading','ready','degraded','stopping');$task=Get-MaxJson (Join-Path $ConfigRoot 'task-status.json')
  $statusLabel.Text=switch($script:phase){'ready'{'READY · модель отвечает, можно работать'} 'loading'{'Загрузка модели · дождитесь READY'} 'starting'{'Запуск серверов…'} 'degraded'{'Движок временно не отвечает · проверьте журналы'} 'stopping'{'Остановка…'} 'stale'{'Потерян статус сервера · проверьте журналы и порты'} 'failed'{"Ошибка запуска: $($run.error)"} default{if($script:hasSelection){'Модель выбрана · сервер выключен'}else{'Первый запуск · модель ещё не установлена'}}}
+ if($live -and $run.runtime_identity.kind -eq 'local-max-engine'){$statusLabel.Text+=' · MAX Engine (local)'}
  $taskLabel.Text=if($busy){"Выполняется: $($task.action) · смотрите окно задачи"}elseif($task -and $task.state -eq 'failed'){"Последняя задача: ошибка · $($task.message)"}elseif($task -and $task.state -eq 'running'){'Предыдущая задача была прервана. Можно повторить.'}else{'Выберите действие. Все логи сохраняются в logs.'}
  $buttons.Main.Text=if($live){'Открыть рабочее пространство MAX'}elseif($script:hasSelection){'Запустить выбранную модель'}else{'Установить Qwen и запустить'}
  $buttons.Main.Enabled=(-not $busy) -and $script:phase -notin @('starting','stopping','stale');$buttons.Stop.Enabled=(-not $busy) -and $live;$buttons.Smoke.Enabled=(-not $busy) -and $script:phase -eq 'ready'
  foreach($k in @('InstallBasalt','InstallBase','InstallSwift')){$buttons[$k].Enabled=(-not $busy) -and (-not $live) -and $script:phase -ne 'stale'}
  $basaltInstalled=(Test-Path -LiteralPath (Join-Path $ConfigRoot 'basalt-selected.json'));$buttons.TuneHybrid.Enabled=(-not $busy) -and (-not $live) -and $script:phase -ne 'stale' -and $basaltInstalled;$buttons.StartHybrid.Enabled=$buttons.TuneHybrid.Enabled -and (Test-Path -LiteralPath (Join-Path $ConfigRoot 'hybrid-winner.json'))
+ $nativeRepo=Split-Path -Parent $HomeRoot
+ $buttons.StartNative.Enabled=$buttons.TuneHybrid.Enabled -and ((Split-Path -Leaf $HomeRoot) -eq 'max-ultra') -and (Test-Path -LiteralPath (Join-Path $nativeRepo 'bin\basalt.exe') -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $nativeRepo '.venv\Scripts\python.exe') -PathType Leaf)
  $buttons.InstallOpenCode.Enabled=(-not $busy) -and (-not $live);$buttons.OpenCode.Enabled=(-not $busy) -and $script:phase -eq 'ready';$buttons.Diagnostics.Enabled=-not $busy;$buttons.LocalLab.Enabled=-not $busy;$buttons.EngineLab.Enabled=(-not $busy) -and (-not $live) -and $script:phase -ne 'stale';$buttons.CacheLab.Enabled=$buttons.EngineLab.Enabled;$buttons.MissionLab.Enabled=$buttons.EngineLab.Enabled;$buttons.Support.Enabled=-not $busy;$buttons.Advanced.Enabled=-not $busy
 }
 $timer=New-Object System.Windows.Forms.Timer;$timer.Interval=1200;$timer.Add_Tick({try{Refresh-Status}catch{$statusLabel.Text='Не удалось прочитать статус. Смотрите logs.'}});$form.Add_Shown({Refresh-Status;$timer.Start();$form.Activate()});$form.Add_FormClosed({$timer.Stop();$timer.Dispose()});[void]$form.ShowDialog()
