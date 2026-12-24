@@ -24,16 +24,34 @@ struct StreamEntry {
 
 // The issuer publishes each entry after its final slot access, including skipped copies.
 // A failed submission wakes consumers waiting for any later entry in the same group.
-class CopyProgress {
+template<bool Park>
+class BasicCopyProgress {
 public:
-    void publish(size_t count) { issued_.store(count, std::memory_order_release); }
+    void publish(size_t count) {
+        issued_.store(count, std::memory_order_release);
+        if constexpr (Park) issued_.notify_all();
+    }
     void fail(const std::string& error) {
         error_ = error;
         publish(SIZE_MAX);
     }
     bool wait(size_t index, std::string& error) const {
         size_t n;
-        while ((n = issued_.load(std::memory_order_acquire)) <= index) std::this_thread::yield();
+        if constexpr (Park) {
+            n = issued_.load(std::memory_order_acquire);
+            // Short waits retain the old polling path. Atomic wait closes the
+            // check-to-sleep race; fail() publishes and notifies the sentinel.
+            for (unsigned spin = 0; n <= index && spin < 32; ++spin) {
+                std::this_thread::yield();
+                n = issued_.load(std::memory_order_acquire);
+            }
+            while (n <= index) {
+                issued_.wait(n, std::memory_order_acquire);
+                n = issued_.load(std::memory_order_acquire);
+            }
+        } else {
+            while ((n = issued_.load(std::memory_order_acquire)) <= index) std::this_thread::yield();
+        }
         if (n != SIZE_MAX) return true;
         error = error_;
         return false;
@@ -43,6 +61,13 @@ private:
     std::atomic<size_t> issued_{0};
     std::string error_;
 };
+
+// CPU-only experimental candidate. No default change before a real engine A/B.
+#if defined(MAX_ENGINE_EXPERIMENTAL_COPY_PARK)
+using CopyProgress = BasicCopyProgress<true>;
+#else
+using CopyProgress = BasicCopyProgress<false>;
+#endif
 
 class PinnedCopyDecision {
 public:

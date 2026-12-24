@@ -6,6 +6,7 @@ on:
       - 'max-native/**'
       - 'src/models/qwen4exp/serve/tier_rank.hpp'
       - 'src/models/qwen4exp/prefill/ahead*'
+      - 'src/models/qwen4exp/prefill/stream_copy.hpp'
       - 'src/models/qwen4exp/decode/verify/table*'
       - '.github/workflows/max-native.yml'
   workflow_dispatch:
@@ -58,3 +59,15 @@ jobs:
               "$RUNNER_TEMP/$source" check
             done
           done
+      - name: Experimental copy wait parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          for compiler in g++ clang++; do
+            for flag in "" "-DMAX_ENGINE_EXPERIMENTAL_COPY_PARK"; do
+              "$compiler" -std=c++20 -O3 -Wall -Wextra -Werror -pthread $flag -I src/models/qwen4exp/prefill max-native/copy_progress_test.cpp -o "$RUNNER_TEMP/copy-progress-test"
+              timeout 20 "$RUNNER_TEMP/copy-progress-test" check
+            done
+          done
+          clang++ -std=c++20 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -pthread -I src/models/qwen4exp/prefill max-native/copy_progress_test.cpp -o "$RUNNER_TEMP/copy-progress-sanitized"
+          timeout 20 "$RUNNER_TEMP/copy-progress-sanitized" check
