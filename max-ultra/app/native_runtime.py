@@ -12,7 +12,7 @@ import uuid
 
 from max_paths import APP, HOME, CONFIG, BASALT_MODELS
 from service_manager import atomic_json
-from ultra_engine import PACKS, RELEASE, hash_file, profile
+from ultra_engine import PACKS, RELEASE, hash_file, model_stamp, profile
 
 
 def contained_file(root: Path, rel: str) -> Path:
@@ -58,6 +58,7 @@ def prepare(quant, *, home=HOME, config=CONFIG, models=BASALT_MODELS, app=APP, r
     if quant not in PACKS:
         raise ValueError('Unsupported STQ quantization.')
     pack = contained_file(Path(models).resolve(strict=True), PACKS[quant][0])
+    stamp = model_stamp(pack)
     config = Path(config).resolve(strict=True)
     if not config.is_relative_to(Path(home).resolve(strict=True)):
         raise ValueError('Config directory must be inside MAX ULTRA.')
@@ -75,13 +76,15 @@ def prepare(quant, *, home=HOME, config=CONFIG, models=BASALT_MODELS, app=APP, r
         run([exe, 'config', 'check', cfg], root)
         if hash_file(exe) != sha or hash_file(cfg) != config_sha:
             raise RuntimeError('Candidate or configuration changed during preflight.')
+        if model_stamp(pack) != stamp:
+            raise RuntimeError('Model pack changed during preflight.')
         return {'engine_command': [str(exe), 'serve', '--config', str(cfg)],
                 'engine_cwd': str(root), 'python': str(py),
                 'gateway_command': [str(py), str(gateway), 'serve',
                                     '--engine', 'basalt', '--upstream-model', 'qwen4',
                                     '--context', '8192', '--backend-port', '8080', '--port', '8090'],
                 'runtime_identity': {'kind': 'local-max-engine', 'engine_sha256': sha,
-                                     'config_sha256': config_sha}}
+                                     'config_sha256': config_sha, 'model_stamp': stamp}}
     except BaseException:
         cfg.unlink(missing_ok=True)
         raise

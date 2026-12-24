@@ -1,0 +1,50 @@
+name: MAX ULTRA offline checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'max-ultra/**'
+      - '.github/workflows/max-ultra.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: max-ultra-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    if: github.repository == 'MrKaiserMain/MAX-Engine'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: max-ultra/app
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30eaf803 # same pin as engine CI
+        with:
+          persist-credentials: false
+      - name: Python version
+        run: python --version
+      - name: Verify all package bytes and Git coverage
+        run: python verify_package.py --tracked
+      - name: Full offline regression suite
+        run: python -m unittest discover -v
+      - name: Parse PowerShell scripts (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem -LiteralPath . -Filter '*.ps1' -File | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) { throw "PowerShell syntax: $($_.Name): $($errors -join '; ')" }
+          }

@@ -1,5 +1,5 @@
 """Basalt v0.11.0 / STQ v3 manifests and reproducible profile generation."""
-import argparse, hashlib, json, os, sys
+import argparse, hashlib, json, os, stat, sys
 from pathlib import Path
 RELEASE='v0.11.0'
 ASSET='basalt-v0.11.0-windows-x64.zip'
@@ -12,6 +12,14 @@ def hash_file(path):
     with open(path,'rb') as f:
         for chunk in iter(lambda:f.read(8*1024*1024),b''):h.update(chunk)
     return h.hexdigest()
+def model_stamp(path):
+    """Fast change detector, not a content hash or authentication of model weights."""
+    info=Path(path).stat()
+    if not stat.S_ISREG(info.st_mode) or info.st_size<=0:
+        raise ValueError('Model pack is not a nonempty regular file')
+    fields=(info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns)
+    return hashlib.sha256(':'.join(map(str,fields)).encode('ascii')).hexdigest()
+
 def profile(pack,mode='safe',port=8080):
     p=PROFILES[mode];pack=Path(pack).resolve()
     if not 1<=port<=65535:raise ValueError('Invalid port')

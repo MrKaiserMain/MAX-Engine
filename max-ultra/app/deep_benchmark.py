@@ -135,7 +135,7 @@ def coverage_ok(rows, matrix):
     return all(Counter((r['repeat_index'],r['phase'],r['case']) for r in rows if r['mode']==m)==required for m,required in matrix.items())
 
 def runtime_identity(health):
-    return tuple(health.get(k) for k in ('engine','upstream_model','context','version','instance_id','runtime_kind','engine_sha256','config_sha256'))
+    return tuple(health.get(k) for k in ('engine','upstream_model','context','version','instance_id','runtime_kind','engine_sha256','config_sha256','model_stamp'))
 
 def summarize(rows,expected,protocol=None):
     coverage=None if protocol is None else coverage_ok(rows,expected_matrix(protocol))

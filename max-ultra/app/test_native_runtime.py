@@ -59,6 +59,7 @@ class NativeRuntimeTests(unittest.TestCase):
         self.assertEqual(before,(self.selection.read_bytes(),self.marker.read_bytes(),self.exe.read_bytes()))
         self.assertEqual(spec['runtime_identity']['engine_sha256'],nr.hash_file(self.exe))
         self.assertEqual(spec['runtime_identity']['config_sha256'],nr.hash_file(cfg))
+        self.assertEqual(spec['runtime_identity']['model_stamp'],nr.model_stamp(self.pack))
         self.assertEqual(spec['gateway_command'][0],str(self.py))
 
     def test_version_mismatch_no_config(self):
@@ -96,6 +97,32 @@ class NativeRuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'changed'):self.prepare(mutate)
         self.assertFalse(list(self.config.glob('native-*.json')))
 
+    def test_model_modified_during_preflight(self):
+        def mutate(args,cwd):
+            if args[1]=='config': self.pack.write_bytes(b'changed pack')
+            return self.run_stub(args,cwd)
+        with self.assertRaisesRegex(RuntimeError,'Model pack changed'):self.prepare(mutate)
+        self.assertFalse(list(self.config.glob('native-*.json')))
+
+    def test_empty_model_fails_before_exec(self):
+        self.pack.write_bytes(b'')
+        with self.assertRaisesRegex(ValueError,'nonempty'):self.prepare()
+        self.assertFalse(self.calls)
+
+    def test_supervisor_model_modified_or_deleted(self):
+        spec=self.prepare();spec.update(engine='basalt')
+        self.pack.write_bytes(b'changed pack')
+        with self.assertRaisesRegex(ValueError,'model pack changed'):sm.runtime_identity(spec,verify=True)
+        self.pack.unlink()
+        with self.assertRaisesRegex(ValueError,'unavailable'):sm.runtime_identity(spec,verify=True)
+
+    def test_model_stamp_does_not_read_weights(self):
+        with patch.object(Path,'open',side_effect=AssertionError('unexpected model read')):
+            first=nr.model_stamp(self.pack)
+            self.assertEqual(first,nr.model_stamp(self.pack))
+        self.pack.write_bytes(b'different size')
+        self.assertNotEqual(first,nr.model_stamp(self.pack))
+
     def test_supervisor_verification(self):
         spec=self.prepare();spec.update(engine='basalt')
         self.assertEqual(sm.runtime_identity(spec,verify=True),spec['runtime_identity'])
@@ -117,6 +144,19 @@ class NativeRuntimeTests(unittest.TestCase):
         self.assertEqual(status['state'],'failed')
         self.assertIn('changed after preflight',status['error'])
 
+    def test_running_model_change_stops_owned_processes(self):
+        spec=self.prepare();spec.update(id='c'*32,engine='basalt',gateway_cwd=str(self.app),backend_port=18080,gateway_port=18090)
+        from unittest.mock import Mock
+        engine, gateway = Mock(pid=1), Mock(pid=2)
+        engine.poll.return_value=None;gateway.poll.return_value=None
+        def changed_health(*args):
+            self.pack.write_bytes(b'changed while running')
+            return True
+        with patch.object(sm,'port_open',return_value=False),patch.object(sm,'launch',side_effect=[engine,gateway]),patch.object(sm,'kill_owned') as stop,patch.object(sm,'health',side_effect=changed_health),patch.object(sm.time,'sleep'),patch.object(sm.time,'monotonic',side_effect=[0,3,12]):
+            self.assertEqual(sm.run(spec,self.config,self.home/'logs',poll=.01),1)
+            self.assertEqual([x.args[0] for x in stop.call_args_list],[gateway,engine])
+        self.assertIn('Model pack changed'.lower(),sm.active_status(self.config,self.home/'logs')['error'].lower())
+
     def test_symlink_escape(self):
         other=self.root.parent/'outside.exe';other.write_bytes(b'outside')
         self.exe.unlink()
@@ -129,6 +169,7 @@ class NativeRuntimeTests(unittest.TestCase):
         b={**a,'runtime_kind':'local-max-engine','engine_sha256':'a'*64}
         self.assertNotEqual(db.runtime_identity(a),db.runtime_identity(b))
         self.assertNotEqual(db.runtime_identity(b),db.runtime_identity({**b,'config_sha256':'b'*64}))
+        self.assertNotEqual(db.runtime_identity(b),db.runtime_identity({**b,'model_stamp':'c'*64}))
 
     def test_subprocess_failure(self):
         with self.assertRaisesRegex(RuntimeError,'failed'):

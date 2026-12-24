@@ -134,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/health':
             ready,ctx=self.s.health()
             with self.s.lock: stats={'requests':self.s.count,'failures':self.s.failures,'last':self.s.last}
-            return self.respond(200,{'status':'local_only' if self.s.local_only else 'ok' if ready else 'backend_offline','context':min(ctx,self.s.context) if isinstance(ctx,int) and ctx>0 else self.s.context,'version':VERSION,'instance_id':os.environ.get('QWENMAX_INSTANCE_ID',''),'runtime_kind':os.environ.get('QWENMAX_RUNTIME_KIND','unmanaged'),'engine_sha256':os.environ.get('QWENMAX_ENGINE_SHA256',''),'config_sha256':os.environ.get('QWENMAX_CONFIG_SHA256',''),'engine':self.s.engine,'upstream_model':self.s.upstream_model,'busy':self.s.generating.is_set(),**stats})
+            return self.respond(200,{'status':'local_only' if self.s.local_only else 'ok' if ready else 'backend_offline','context':min(ctx,self.s.context) if isinstance(ctx,int) and ctx>0 else self.s.context,'version':VERSION,'instance_id':os.environ.get('QWENMAX_INSTANCE_ID',''),'runtime_kind':os.environ.get('QWENMAX_RUNTIME_KIND','unmanaged'),'engine_sha256':os.environ.get('QWENMAX_ENGINE_SHA256',''),'config_sha256':os.environ.get('QWENMAX_CONFIG_SHA256',''),'model_stamp':os.environ.get('QWENMAX_MODEL_STAMP',''),'engine':self.s.engine,'upstream_model':self.s.upstream_model,'busy':self.s.generating.is_set(),**stats})
         if path=='/v1/models':
             if not self.auth(): return self.error(401,'Bearer token required')
             return self.respond(200,{'object':'list','data':[{'id':k,'object':'model','owned_by':'local-qwen-max'} for k in (() if self.s.local_only else PROFILES)]})
