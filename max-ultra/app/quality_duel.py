@@ -9,6 +9,8 @@ import math
 import os
 from pathlib import Path
 import random
+import time
+import uuid
 
 from benchmark_ultra import MODES, api_request, hardware, trial
 from deep_benchmark import runtime_identity
@@ -102,8 +104,13 @@ def run(port, label, mode, seed, per_family, cap, out, *, request=api_request, e
     conditions, cases = protocol(seed, per_family, cap, before['context'])
     hw = probe()
     hardware_key(hw)
+    # Reserve the output exclusively; do not overwrite a concurrent or older run.
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open('x', encoding='utf-8') as reserved:
+        reserved.write('{}\n')
     rows = []
-    report = {'protocol': conditions, 'label': label, 'mode': mode, 'health_before': before,
+    report = {'run_id': uuid.uuid4().hex, 'started_ns': time.time_ns(), 'protocol': conditions, 'label': label, 'mode': mode, 'health_before': before,
               'hardware': hw, 'completed': False, 'rows': rows}
     atomic_json(out, report)
     for case in cases:
@@ -115,7 +122,7 @@ def run(port, label, mode, seed, per_family, cap, out, *, request=api_request, e
         atomic_json(out, report)
         print(case[0], 'PASS' if rows[-1]['correct'] else 'FAIL', flush=True)
     after = request(port, '/health', token=token)
-    report.update(health_after=after, hardware_after=probe())
+    report.update(health_after=after, hardware_after=probe(), ended_ns=time.time_ns())
     report['completed'] = identity(after) == expected_identity and hardware_key(report['hardware_after']) == hardware_key(hw)
     atomic_json(out, report)
     return report
@@ -138,7 +145,7 @@ def validate(report):
         name, seconds, tokens = row['case'], row['seconds'], row['completion_tokens']
         if name not in names or name in result or type(row['correct']) is not bool or type(row['error']) is not bool or (row['correct'] and row['error']):
             raise ValueError('invalid case identity/result')
-        if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0 or (tokens is not None and (type(tokens) is not int or tokens < 0)):
+        if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0 or (tokens is not None and (type(tokens) is not int or not 0 <= tokens <= p['cap'])):
             raise ValueError('invalid timing/usage')
         result[name] = row
     if result.keys() != names:
@@ -169,6 +176,63 @@ def paired(candidate, baseline):
             'note': 'Generated exact-answer tasks only. Labels/model stamps are not proof of checkpoint bytes. Sequential runs do not establish causal speedup; repeat ABBA on the same hardware. The paired p-value is descriptive and assumes independent task pairs. No general intelligence or weight-quality claim.'}
 
 
+
+def arm_key(report):
+    # A model may restart between arms, so the instance ID is deliberately
+    # omitted here, but validate() still checks it within each individual run.
+    return (report['label'], report['mode'], *[report['health_before'].get(k) for k in
+            ('engine', 'upstream_model', 'context', 'version', 'runtime_kind',
+             'engine_sha256', 'config_sha256', 'model_stamp')])
+
+
+def abba(a1, b1, b2, a2):
+    """Four separate sequential runs. No pooling of repeated tasks as new trials."""
+    reports = (a1, b1, b2, a2)
+    rows = tuple(validate(r) for r in reports)
+    if any(r['protocol'] != a1['protocol'] or hardware_key(r['hardware']) != hardware_key(a1['hardware']) for r in reports):
+        raise ValueError('ABBA protocol or hardware mismatch')
+    if arm_key(a1) != arm_key(a2) or arm_key(b1) != arm_key(b2) or arm_key(a1) == arm_key(b1):
+        raise ValueError('ABBA arm identity mismatch')
+    ids = set()
+    end = 0
+    for r in reports:
+        ident, start, stop = r.get('run_id'), r.get('started_ns'), r.get('ended_ns')
+        if not isinstance(ident, str) or len(ident) != 32 or any(c not in '0123456789abcdef' for c in ident) or ident in ids:
+            raise ValueError('ABBA requires four distinct run IDs')
+        if type(start) is not int or type(stop) is not int or not end <= start < stop or start <= 0:
+            raise ValueError('ABBA requires chronological nonoverlapping runs')
+        ids.add(ident)
+        end = stop
+    a, b, bb, aa = rows
+    keys = list(a)
+    stable = all(a[k]['correct'] == aa[k]['correct'] and b[k]['correct'] == bb[k]['correct'] for k in keys)
+    common = [k for k in keys if all(r[k]['correct'] for r in rows)]
+    errors = [sum(r['error'] for r in arm.values()) for arm in rows]
+    usage_known = all(row['completion_tokens'] is not None for arm in rows for row in arm.values())
+    # Labels and metadata alone do not prove bytes. Require runtime stamps for
+    # any automatically eligible speed result; still show descriptive timings.
+    stamps = ('engine_sha256', 'config_sha256', 'model_stamp')
+    fingerprinted = all(isinstance(r['health_before'].get(k), str) and
+                        len(r['health_before'][k]) == 64 and
+                        all(c in '0123456789abcdef' for c in r['health_before'][k])
+                        for r in reports for k in stamps)
+    totals = [sum(arm[k]['seconds'] for k in common) for arm in rows]
+    speedups = [totals[1]/totals[0], totals[2]/totals[3]] if common and not any(errors) else None
+    eligible = bool(common and stable and not any(errors) and usage_known and fingerprinted)
+    wins = [sum(rows[i][k]['correct'] and not rows[j][k]['correct'] for k in keys) for i,j in ((0,1),(3,2))]
+    losses = [sum(rows[j][k]['correct'] and not rows[i][k]['correct'] for k in keys) for i,j in ((0,1),(3,2))]
+    return {'protocol': a1['protocol'], 'run_ids': [r['run_id'] for r in reports],
+            'correct_abba': [sum(r['correct'] for r in arm.values()) for arm in rows],
+            'errors_abba': errors, 'stable_per_case_correctness': stable,
+            'candidate_only_correct_by_pair': wins, 'baseline_only_correct_by_pair': losses,
+            'common_correct_all_four': len(common), 'common_wall_seconds_abba': totals,
+            'descriptive_speedups': speedups, 'complete_completion_usage': usage_known,
+            'runtime_fingerprints_complete': fingerprinted, 'speed_eligible': eligible,
+            'candidate_nonregression_on_tested_tasks': stable and not any(errors) and not any(losses),
+            'candidate_at_least_5pct_faster_both_pairs': bool(eligible and not any(losses) and speedups and min(speedups) >= 1.05),
+            'note': 'ABBA exact-answer workload; speed is for common correct tasks only. Runtime stamps are not checkpoint cryptographic verification. No thermal, cache, or general intelligence guarantee.'}
+
+
 def read_report(path):
     path = Path(path)
     if path.stat().st_size > MAX_REPORT:
@@ -190,6 +254,9 @@ def main():
     c = commands.add_parser('compare')
     c.add_argument('candidate', type=Path)
     c.add_argument('baseline', type=Path)
+    a = commands.add_parser('abba')
+    for name in ('a1', 'b1', 'b2', 'a2'):
+        a.add_argument(name, type=Path)
     args = parser.parse_args()
     try:
         if args.command == 'run':
@@ -197,8 +264,10 @@ def main():
                 raise ValueError('refusing to overwrite an existing report')
             report = run(args.port, args.label, args.mode, args.seed, args.per_family, args.cap, args.out)
             validate(report)
-        else:
+        elif args.command == 'compare':
             print(json.dumps(paired(read_report(args.candidate), read_report(args.baseline)), ensure_ascii=False, indent=2))
+        else:
+            print(json.dumps(abba(*(read_report(getattr(args, name)) for name in ('a1', 'b1', 'b2', 'a2'))), ensure_ascii=False, indent=2))
         return 0
     except (OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
         parser.exit(1, f'quality duel: {exc}\n')

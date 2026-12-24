@@ -64,6 +64,49 @@ class QualityDuelTests(unittest.TestCase):
         a, b = self.report(), self.report(seed=8)
         with self.assertRaises(ValueError): q.paired(a, b)
 
+    def four_runs(self):
+        reports = [self.report(mode=mode) for mode in ('adaptive', 'raw', 'raw', 'adaptive')]
+        for i, r in enumerate(reports):
+            r.update(run_id=f'{i+1:032x}', started_ns=100+i*10, ended_ns=105+i*10)
+            for k in ('health_before', 'health_after'):
+                r[k].update(instance_id=f'run-{i}', engine_sha256='a'*64, config_sha256='b'*64, model_stamp='c'*64)
+            if i in (1, 2):
+                for row in r['rows']: row['seconds'] *= 2
+        return reports
+
+    def test_abba_stable_pairs_and_restart(self):
+        result = q.abba(*self.four_runs())
+        self.assertEqual(result['descriptive_speedups'], [2, 2])
+        self.assertTrue(result['candidate_at_least_5pct_faster_both_pairs'])
+        self.assertTrue(result['candidate_nonregression_on_tested_tasks'])
+
+    def test_abba_rejects_reuse_overlap_and_arm_change(self):
+        for change in (lambda r: r[3].update(run_id=r[0]['run_id']),
+                       lambda r: r[2].update(started_ns=r[1]['started_ns']),
+                       lambda r: r[3].update(label='different'),
+                       lambda r: [r[3][k].update(model_stamp='d'*64) for k in ('health_before', 'health_after')]):
+            arms = self.four_runs(); change(arms)
+            with self.assertRaises(ValueError): q.abba(*arms)
+
+    def test_abba_unstable_or_incomplete_cannot_win(self):
+        arms = self.four_runs(); arms[3]['rows'][0]['correct'] = False
+        self.assertFalse(q.abba(*arms)['speed_eligible'])
+        arms = self.four_runs(); arms[0]['rows'][0]['completion_tokens'] = None
+        self.assertFalse(q.abba(*arms)['speed_eligible'])
+        arms = self.four_runs(); arms[0]['rows'][0]['completion_tokens'] = 129
+        with self.assertRaises(ValueError): q.abba(*arms)
+        arms = self.four_runs()
+        for r in arms:
+            for k in ('health_before', 'health_after'): r[k].pop('model_stamp')
+        self.assertFalse(q.abba(*arms)['speed_eligible'])
+
+    def test_abba_quality_loss_blocks_win(self):
+        arms = self.four_runs()
+        for i in (0, 3): arms[i]['rows'][0]['correct'] = False
+        result = q.abba(*arms)
+        self.assertFalse(result['candidate_at_least_5pct_faster_both_pairs'])
+        self.assertEqual(result['baseline_only_correct_by_pair'], [1,1])
+
     def test_run_no_prompts_or_answers_saved(self):
         sample = self.report()
         def execute(port, mode, case, cap, token):
@@ -74,6 +117,9 @@ class QualityDuelTests(unittest.TestCase):
             self.assertEqual(len(q.validate(report)), 8)
             self.assertNotIn('private answer', path.read_text())
             self.assertNotIn('prompt', json.dumps(report['rows']))
+            self.assertLess(report['started_ns'], report['ended_ns'])
+            with self.assertRaises(FileExistsError):
+                q.run(8090, 'test', 'adaptive', 9, 1, 128, path, request=lambda *a, **k: sample['health_before'], execute=execute, probe=lambda: sample['hardware'])
 
 
 class ToolCycleTests(unittest.TestCase):
