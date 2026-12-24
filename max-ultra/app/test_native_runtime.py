@@ -152,7 +152,7 @@ class NativeRuntimeTests(unittest.TestCase):
         def changed_health(*args):
             self.pack.write_bytes(b'changed while running')
             return True
-        with patch.object(sm,'port_open',return_value=False),patch.object(sm,'launch',side_effect=[engine,gateway]),patch.object(sm,'kill_owned') as stop,patch.object(sm,'health',side_effect=changed_health),patch.object(sm.time,'sleep'),patch.object(sm.time,'monotonic',side_effect=[0,3,12]):
+        with patch.object(sm,'port_open',return_value=False),patch.object(sm,'WindowsJob'),patch.object(sm,'launch',side_effect=[engine,gateway]),patch.object(sm,'kill_owned') as stop,patch.object(sm,'health',side_effect=changed_health),patch.object(sm.time,'sleep'),patch.object(sm.time,'monotonic',side_effect=[0,3,12]):
             self.assertEqual(sm.run(spec,self.config,self.home/'logs',poll=.01),1)
             self.assertEqual([x.args[0] for x in stop.call_args_list],[gateway,engine])
         self.assertIn('Model pack changed'.lower(),sm.active_status(self.config,self.home/'logs')['error'].lower())

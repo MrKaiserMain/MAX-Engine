@@ -17,7 +17,9 @@ concurrency:
 
 jobs:
   offline:
-    if: github.repository == 'MrKaiserMain/MAX-Engine'
+    if: >-
+      github.repository == 'MrKaiserMain/MAX-Engine' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
       fail-fast: false
       matrix:
@@ -28,9 +30,19 @@ jobs:
       run:
         working-directory: max-ultra/app
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30eaf803 # same pin as engine CI
-        with:
-          persist-credentials: false
+      - name: Fetch exact commit from MAX Engine
+        working-directory: .
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'MrKaiserMain/MAX-Engine'
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init --quiet .
+          git config core.autocrlf false
+          git remote add origin https://github.com/MrKaiserMain/MAX-Engine.git
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Python version
         run: python --version
       - name: Verify all package bytes and Git coverage
