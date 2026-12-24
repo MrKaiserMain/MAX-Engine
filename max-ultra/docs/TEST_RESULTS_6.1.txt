@@ -1,0 +1,13 @@
+MAX 6.1 — ACTUAL EXECUTION RESULTS
+Environment: Linux, AMD EPYC 9V74, no nvcc/NVIDIA GPU, no Windows/MSVC.
+Baseline 6.0: 296 tests, 25.651 s, OK.
+Full 6.1 regression: 312 tests, 27.184 s, OK (16 new).
+Native staging tests: GCC and Clang, each 200,000 deterministic seeded randomized transitions, PASS.
+Native swap budget: GCC and Clang, each 100,000 deterministic seeded random cases, PASS.
+Clang ASan + UBSan: staging 200,000 and swap 100,000, PASS. Seeds can repeat across builds; not independent datasets.
+Source patch: exact blob mismatch rejected; git apply --check and apply on artificial fixture; local isolated checkout test PASS.
+No full Basalt build / no native CUDA execution / no measurement of Qwen speed.
+CUDA smoke and expert reduction: both attempts blocked by missing nvcc. JSON reports retained.
+Zen3 tune microbench: Q15 candidate GCC reduced median NT1 time 20.28%; Clang increased 14.36%; not promoted.
+Offline Chromium actual dashboard at 1360/390 px: PASS, API in-memory fixture, not real GPU or HTTP UI.
+Engineering report Chromium 1360/390: PASS, explicitly labeled artificial demo.

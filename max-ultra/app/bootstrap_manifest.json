@@ -1,0 +1,5 @@
+{
+  "uv": {"version":"0.14.0","name":"uv-x86_64-pc-windows-msvc.zip","url":"https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip","sha256":"4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f","source":"https://github.com/astral-sh/uv/releases/expanded_assets/0.14.0"},
+  "cublas": {"version":"13.1.0.3","name":"libcublas-windows-x86_64-13.1.0.3-archive.zip","url":"https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.1.0.3-archive.zip","sha256":"4ac4847bbe4f7709b244956fcfc32197a2954ee70b155cb67eebd9ee26f7e339","bytes":403672823,"source":"https://developer.download.nvidia.com/compute/cuda/redist/redistrib_13.0.2.json"},
+  "opencode": {"version":"2.6.3","name":"opencode-windows-x64.zip","url":"https://github.com/anomalyco/opencode/releases/download/v2.6.3/opencode-windows-x64.zip","sha256":"c131940013ec691f4da1f52442ea946a82477e48bf173cf9ac1f524718d09cb1","source":"https://github.com/anomalyco/opencode/releases/expanded_assets/v2.6.3"}
+}

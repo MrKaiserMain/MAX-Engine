@@ -1,0 +1,10 @@
+MAX 6.2 — ACTUAL EXECUTION RESULTS
+Original 6.1 regression: 312 tests, 26.485 s, OK.
+Full 6.2 regression: 325 tests, 26.631 s, OK (13 new). Local test server intentionally exercises broken streams; connection reset/broken pipe warnings were logged, tests passed.
+GCC and Clang C++20: 4848 comparisons per build, no ordered swap/saturation mismatch. Clang ASan+UBSan: another 4848 comparisons, pass (14544 total, repeated seeded input; not all independent). AMD EPYC 9V74, CPU affinity used in packaged final timing. No Zen 3 / MSVC / GPU measurement.
+Final GCC medians in us: stable 478.94 -> 52.79, mixed 545.09 -> 196.92, churn 578.73 -> 551.41, ties 295.80 -> 297.74.
+Final Clang medians in us: stable 490.07 -> 61.17, mixed 506.55 -> 190.25, churn 574.00 -> 606.38, ties 304.05 -> 317.68. Regressions present; candidate remains separate.
+Source Git blob verified 879723e6377906cceb9aaaaa48b56cf99462019d, git apply --check and apply on actual complete header fixture passed.
+Native Duel: injected program fixtures, no GPU inference. Identical fixtures, mismatched placement, bad quality, binary changes, invalid reports tested.
+Chromium: existing Workspace offline API fixture at 1360/390 px PASS; native rank report + Native Duel mock report at both widths PASS. No browser-to-real-engine test.
+No full Basalt checkout or build, nvcc, SM120, physical Ryzen 5600, Windows or MSVC. No model speed claim. Temporal prefetch not integrated.

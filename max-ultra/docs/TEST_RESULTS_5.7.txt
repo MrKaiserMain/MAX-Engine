@@ -1,0 +1,13 @@
+Baseline 5.6:
+----------------------------------------------------------------------
+Ran 243 tests in 23.902s
+
+OK
+
+Final 5.7:
+----------------------------------------------------------------------
+Ran 254 tests in 23.728s
+
+OK
+
+GCC and Clang AVX2 microbenchmarks executed; raw samples under engine_lab/evidence. Final C++ syntax-only check passed in both compilers. Patch apply tested against exact-function fixture, not full checkout. No GPU, Windows/MSVC, full Basalt build or model inference tests.

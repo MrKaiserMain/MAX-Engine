@@ -1,0 +1,33 @@
+{
+  "fixture_bytes": 96711,
+  "messages": 130,
+  "tools": 39,
+  "scope": "CPU request preparation and SQLite only, no GPU inference. Synthetic OpenCode-like history, not actual OpenCode.",
+  "new_prepare": {
+    "samples": 500,
+    "median_ms": 0.01388,
+    "p95_ms": 0.06179
+  },
+  "old_prepare": {
+    "samples": 500,
+    "median_ms": 0.60658,
+    "p95_ms": 1.11999
+  },
+  "prepare_speedup": 43.7,
+  "old_policy_chars": 736,
+  "new_policy_chars": 444,
+  "import_fixture_bytes": 1204000,
+  "initial_import_ms": 23.1112,
+  "indexed_chunks": 753,
+  "unchanged_import": {
+    "samples": 20,
+    "median_ms": 3.99059,
+    "p95_ms": 6.32371
+  },
+  "search": {
+    "samples": 50,
+    "median_ms": 6.71024,
+    "p95_ms": 8.09573
+  },
+  "same_content_reused": true
+}

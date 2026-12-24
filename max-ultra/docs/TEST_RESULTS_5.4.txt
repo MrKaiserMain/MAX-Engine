@@ -1,0 +1,17 @@
+Baseline 5.3:
+----------------------------------------------------------------------
+Ran 169 tests in 21.455s
+
+OK
+
+5.4 final unittest:
+....................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 196 tests in 27.314s
+
+OK
+
+Browser:
+Offline browser fixture: layout at 1360/390 px, Basalt status, streaming, tool trace, review, skill search, mode gating, performance panel, session identity and reset PASS. No live HTTP or GPU.
+
+Python compileall / node --check: completed without errors.

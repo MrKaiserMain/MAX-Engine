@@ -1,0 +1,13 @@
+Qwen MAX ULTRA 6.0 — actual verification
+Baseline: 283 tests PASS (24.168 s).
+Final: 296 tests PASS (24.920 s).
+New tests: 13; 600 subset oracle comparisons; 100 replay-prefix checks.
+Native GCC 14.2 and Clang 17: 24,096 comparisons and 100,000 ledger checks each.
+GCC: reference 1435.9 ns; optimized 132.565 ns.
+Clang: reference 2650.24 ns; optimized 137.47 ns.
+CPU: AMD EPYC 9V74, Linux; synthetic C++ microbenchmark, not model inference.
+Clang initial compilation rejected narrowing; corrected and both rebuilt.
+Chromium: 1360 and 390 px, 3 report sections/tables, no document horizontal overflow; tables scroll inside their panels.
+Python pack parser verified using synthetic single-file v2/v3 pack fixtures, not a real downloaded model.
+No actual Basalt CUDA inference, Windows, MSVC, or RTX 5060 validation.
+No change to the installed model, engine binaries, runtime scheduler or user data.

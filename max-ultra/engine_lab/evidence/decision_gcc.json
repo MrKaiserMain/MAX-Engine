@@ -1,0 +1,12 @@
+{
+  "split_q15_nt1_reduction_percent": 42.671229168590706,
+  "split_q15_min_reduction_percent": 28.157058090982346,
+  "q15_eligible_for_engine_ab": true,
+  "fwht_stage_reductions_percent": {
+    "prep_q15": 17.05199727558595,
+    "finish": 36.2262580855481
+  },
+  "fwht_experimental_only": true,
+  "fwht_eligible_for_further_research": true,
+  "note": "Microkernel gate only. No claim of model speed or quality; full engine A/B is required."
+}

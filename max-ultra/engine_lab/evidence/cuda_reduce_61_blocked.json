@@ -1,0 +1,7 @@
+{
+  "complete": false,
+  "mode": "cuda-sm120-expert-reduce",
+  "compiler": null,
+  "inference_measured": false,
+  "error": "Install CUDA Toolkit / Developer Command Prompt (CUDA) or a C++17 compiler (CPU)."
+}

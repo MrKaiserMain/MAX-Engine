@@ -1,0 +1,10 @@
+Environment: Linux, Intel Xeon Platinum 8573C, 5 virtual CPUs. No target RTX 5060, native Windows, or actual Basalt CUDA inference.
+Baseline 5.7: 254 tests, 23.333 s, OK.
+Full 5.8: 273 tests, 24.257 s, OK.
+19 new tests; includes 780 small DP/exhaustive comparisons, trace/profile validation, leakage checks and mocked ABBA gates.
+Integration: generated artificial binary trace files, trained/validated, exported and parsed an 81,940-byte .prof; no actual engine loading. Synthetic CLI demo never exports profiles.
+Demo: 40 layers, 256 experts, top-k 8, 2048 equal slots; 512 positions per trace, 20480 records, 163840 accesses. Near-current synthetic prior: balanced proxy gains 1.416%, 0.319% on independent holdouts, rejected. Stale artificial prior: proxy gains 26.946%, 20.467%; raw miss reductions 39.310%, 30.815%. Domain shift stress rejected. These are counts/relative proxies, NOT latency or measured GPU speed.
+Critical-only first iteration: near-current prior holdout 1 proxy reduction 9.76%, misses increased 31.32%, rejected.
+No claim of engine or model improvement on actual hardware. Equal slot count does not establish equal byte footprint.
+
+HTML report: Chromium set_content, 1360x900 and 390x844, 40 layer rows, no horizontal overflow or page errors. Direct file:// navigation was blocked by environment policy. Existing workspace not re-tested visually.

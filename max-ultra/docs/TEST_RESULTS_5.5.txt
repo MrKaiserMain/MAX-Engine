@@ -1,0 +1,23 @@
+Qwen MAX ULTRA 5.5 — Local Intelligence Edition
+
+Baseline v5.4 SHA-256 verified against supplied checksum.
+Baseline unit tests:
+....................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 196 tests in 19.435s
+
+OK
+
+Final unit tests:
+.................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 225 tests in 20.476s
+
+OK
+
+Browser fixture:
+Offline browser fixture: layout at 1360/390 px, Basalt status, streaming, tool trace, review, skill search, mode gating, performance panel, session identity, reset and explicit local lab and CPU-only startup PASS. No live HTTP or GPU.
+
+Python compileall / Node syntax: PASS.
+Local HTTP software A/B: see LOCAL_AB_5.5.json (60 samples per mode, 120 correct responses).
+Native Windows, PowerShell launcher, model downloads, GPU inference, actual OpenCode: NOT RUN.

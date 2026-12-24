@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "compiler": [
+    "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)",
+    "Target: x86_64-unknown-linux-gnu",
+    "Thread model: posix",
+    "InstalledDir: /usr/local/swift/usr/bin"
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "processor": "",
+  "status": "complete",
+  "single_core_affinity": true,
+  "commands_flags": [
+    "-std=c++17",
+    "-O3",
+    "-mavx2",
+    "-mfma",
+    "-mf16c",
+    "-mno-avx512f",
+    "-ffp-contract=off",
+    "-fno-fast-math"
+  ],
+  "cpu": "Intel Xeon Platinum 8573C (virtualized)",
+  "note": "AVX2 only, no GPU; not Ryzen 5600"
+}

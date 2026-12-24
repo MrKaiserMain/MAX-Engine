@@ -1,0 +1,18 @@
+Qwen MAX ULTRA 5.2 Workspace Edition — validation (2026-12-24)
+
+Source baseline: Qwen_MAX_ULTRA_v5.1_Recovery_Windows.zip
+SHA-256: 93b324f9f8ef77a250048c284bb24c52dab6ab6abc5808f419ac833f7c0fa8b7
+Original baseline: python -m unittest discover: 138/138 PASS.
+Final: python -m unittest discover: 153/153 PASS (15 additional tests).
+Python module compilation: PASS.
+Browser JavaScript syntax (node --check): PASS.
+Catalog: 49 skills, 39 tool functions, 9 compact schemas, 34 source-linked notes (83 total bundled objects).
+Calibration: existing 21 profiles retained.
+Local HTTP/SSE fixture: PASS (unit tests), including knowledge endpoint auth/origin/limits, fragmented tool calls and deterministic tool response roundtrip. No model inference.
+Chromium offline UI fixture: PASS, desktop 1360 px and mobile 390 px, streaming, session switching, draft retention, explicit knowledge attachment, localStorage stand-in opt-in/removal, safe code rendering, mode gating, tool trace, review and performance panel. Browser-to-real-loopback not validated in this iteration. No actual browser storage persistence across restart tested.
+CPU benchmark: WORKSPACE_PERFORMANCE.json (500 request-prep repetitions per version; 20 unchanged imports; 50 search trials). Synthetic input, not a real OpenCode request, not GPU speed.
+Windows-native PowerShell/WinForms/BAT: NOT RUN (Linux environment; no pwsh).
+Basalt/PolyStrata/CUDA, RTX 5060, model download and inference: NOT RUN.
+Actual OpenCode: NOT RUN.
+No inference throughput or quality improvement is claimed without hardware measurements.
+Historical SOFTWARE_PERFORMANCE.json and TEST_RESULTS_4.0_REFERENCE.txt refer to earlier versions.

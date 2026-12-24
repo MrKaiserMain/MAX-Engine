@@ -1,0 +1,12 @@
+Qwen MAX ULTRA 5.6 — test scope: Linux development environment, no CUDA device.
+Original 5.5 archive: 225/225 tests passed (20.458 s).
+New suite: 18 tests (config allowlist, conditional search, paired thresholds, coverage, quality, persistence, invalidation, host telemetry, actual subprocess/HTTP/SSE fixture and complete tool call).
+First full regression: 240/240 PASS (20.379 s).
+Final regression after correction and additional integration coverage:
+----------------------------------------------------------------------
+Ran 243 tests in 24.395s
+
+OK
+Browser: Chromium fixture 1360/390 px passed existing UI and new historical report display. Test API, not hardware. Preview is a demonstration with simulated values.
+Python compile and JavaScript syntax checked.
+Native Windows / PowerShell / Basalt GPU / PolyStrata GPU / OpenCode client / download: not run. No claim of actual model acceleration. See HYBRID_GUIDE.md.

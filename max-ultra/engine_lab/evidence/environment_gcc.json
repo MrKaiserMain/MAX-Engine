@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "compiler": [
+    "g++ (Debian 14.2.0-19) 14.2.0",
+    "Copyright (C) 2024 Free Software Foundation, Inc.",
+    "This is free software; see the source for copying conditions.  There is NO",
+    "warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "processor": "",
+  "status": "complete",
+  "single_core_affinity": true,
+  "commands_flags": [
+    "-std=c++17",
+    "-O3",
+    "-mavx2",
+    "-mfma",
+    "-mf16c",
+    "-mno-avx512f",
+    "-ffp-contract=off",
+    "-fno-fast-math"
+  ],
+  "cpu": "Intel Xeon Platinum 8573C (virtualized)",
+  "note": "AVX2 only, no GPU; not Ryzen 5600"
+}
