@@ -45,6 +45,14 @@ class Limit(unittest.TestCase):
                                                         ".github/workflows/ci.yml")]
         self.assertEqual(len(self.found(*files)), len(files))
 
+    def test_max_native_and_windows_scripts_are_source(self):
+        files = [self.write(p, cfl.LIMIT + 1) for p in ("max-native/a.rs", "max-ultra/a.ps1", "max-ultra/a.bat")]
+        self.assertEqual(len(self.found(*files)), len(files))
+
+    def test_max_patch_and_license_are_data(self):
+        self.assertEqual(cfl.kind("max-ultra/engine_lab/x.patch"), "data")
+        self.assertEqual(cfl.kind("max-ultra/engine_lab/LICENSE.basalt"), "data")
+
     def test_data_documents_and_binary_files_have_no_limit(self):
         files = [self.write(p, cfl.LIMIT * 5) for p in ("fixtures/golden.json", "docs/a.md", "data/vocab.txt",
                                                         "docs/img/a.gif", "web/fonts/a.woff2", "THIRD_PARTY_LICENSES")]
