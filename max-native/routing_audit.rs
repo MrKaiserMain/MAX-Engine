@@ -5,7 +5,7 @@ use std::fs::File;
 use std::path::Path;
 const MAX_BYTES: u64 = 64 * 1024 * 1024;
 #[derive(Debug, PartialEq, Eq)]
-struct Layer { records: u64, accesses: u64, repeats: u64, counts: Vec<u64>, previous: Vec<bool> }
+struct Layer { records: u64, accesses: u64, repeats: u64, counts: Vec<u64>, previous: [u64; 8] }
 fn invalid(message: &str) -> io::Error { io::Error::new(io::ErrorKind::InvalidData, message) }
 fn audit<R: Read>(mut reader: R, size: u64, layers: usize, experts: usize, topk: usize) -> io::Result<Vec<Layer>> {
     if !(1..=64).contains(&layers) || !(1..=512).contains(&experts)
@@ -17,10 +17,9 @@ fn audit<R: Read>(mut reader: R, size: u64, layers: usize, experts: usize, topk:
         return Err(invalid("empty, oversized or truncated routing dump"));
     }
     let mut result: Vec<Layer> = (0..layers).map(|_| Layer {
-        records: 0, accesses: 0, repeats: 0, counts: vec![0; experts], previous: vec![false; experts]
+        records: 0, accesses: 0, repeats: 0, counts: vec![0; experts], previous: [0; 8]
     }).collect();
     let mut record = [0u8; 8 + 8 * 32];
-    let mut seen = [false; 512];
     for _ in 0..size / width as u64 {
         reader.read_exact(&mut record[..width])?;
         let word = |offset: usize| -> [u8; 4] {
@@ -32,7 +31,7 @@ fn audit<R: Read>(mut reader: R, size: u64, layers: usize, experts: usize, topk:
             return Err(invalid("invalid layer or top-k"));
         }
         let row = &mut result[l as usize];
-        seen[..experts].fill(false);
+        let mut seen = [0u64; 8];
         for j in 0..topk {
             let id = i32::from_le_bytes(word(8 + 4*j));
             let weight = f32::from_le_bytes(word(8 + 4*topk + 4*j));
@@ -40,12 +39,14 @@ fn audit<R: Read>(mut reader: R, size: u64, layers: usize, experts: usize, topk:
                 return Err(invalid("invalid expert or weight"));
             }
             let e = id as usize;
-            if seen[e] { return Err(invalid("duplicate expert")); }
-            seen[e] = true;
+            let word = e / 64;
+            let bit = 1u64 << (e % 64);
+            if seen[word] & bit != 0 { return Err(invalid("duplicate expert")); }
+            seen[word] |= bit;
             row.counts[e] += 1;
-            if row.previous[e] { row.repeats += 1; }
+            if row.previous[word] & bit != 0 { row.repeats += 1; }
         }
-        row.previous.copy_from_slice(&seen[..experts]);
+        row.previous = seen;
         row.records += 1;
         row.accesses += topk as u64;
     }
@@ -97,6 +98,38 @@ mod tests {
     #[test] fn independent_layers() {
         let mut v=record(0,&[0,1],0.5);v.extend(record(1,&[0,1],0.5));
         let r=audit(&v[..],v.len() as u64,2,4,2).unwrap();assert_eq!(r[1].repeats,0);
+    }
+    #[test] fn packed_bits_match_dense_reference() {
+        for experts in [1usize, 63, 64, 65, 127, 128, 129, 255, 256, 257, 511, 512] {
+            let k = experts.min(32);
+            let mut raw = Vec::new();
+            let mut counts = vec![vec![0u64; experts]; 2];
+            let mut previous = vec![vec![false; experts]; 2];
+            let mut repeats = [0u64; 2];
+            for t in 0..96 {
+                for l in 0..2 {
+                    let ids: Vec<i32> = (0..k).map(|j| ((j + t * (l + 1)) % experts) as i32).collect();
+                    raw.extend(record(l as i32, &ids, 0.125));
+                    let mut current = vec![false; experts];
+                    for e in ids {
+                        let e = e as usize;
+                        counts[l][e] += 1;
+                        repeats[l] += u64::from(previous[l][e]);
+                        current[e] = true;
+                    }
+                    previous[l] = current;
+                }
+            }
+            let rows = audit(&raw[..], raw.len() as u64, 2, experts, k).unwrap();
+            for l in 0..2 {
+                assert_eq!(rows[l].counts, counts[l]);
+                assert_eq!(rows[l].repeats, repeats[l]);
+                assert_eq!(rows[l].records, 96);
+                assert_eq!(rows[l].accesses, 96 * k as u64);
+            }
+        }
+        let raw = record(0, &[63, 64, 511, 64], 0.5);
+        assert!(audit(&raw[..], raw.len() as u64, 1, 512, 4).is_err());
     }
     #[test] fn rejects_bad_values() {
         for v in [record(0,&[1,1],0.5),record(0,&[-1,1],0.5),record(0,&[1,4],0.5),
