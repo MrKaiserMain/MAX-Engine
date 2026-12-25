@@ -389,6 +389,13 @@ target_link_libraries(pipe_gate_test PRIVATE warnings Threads::Threads)
 basalt_embed_manifest(pipe_gate_test)
 basalt_cpu_test(NAME pipe_gate_test COMMAND pipe_gate_test)
 set_tests_properties(pipe_gate_test PROPERTIES TIMEOUT 60)
+
+# Minimal residency copy span, including recovery after an unknown mirror (CPU only).
+add_executable(verify_table_span_test tests/models/qwen4exp/verify_table_span_test.cpp)
+target_include_directories(verify_table_span_test PRIVATE src/models/qwen4exp/decode/verify)
+target_link_libraries(verify_table_span_test PRIVATE warnings)
+basalt_cpu_test(NAME verify_table_span_test COMMAND verify_table_span_test check)
+set_tests_properties(verify_table_span_test PROPERTIES TIMEOUT 60)
 add_executable(qwen4exp_kv_disk_options_test tests/models/qwen4exp/kv_disk_options_test.cpp)
 target_include_directories(qwen4exp_kv_disk_options_test PRIVATE src)
 target_link_libraries(qwen4exp_kv_disk_options_test PRIVATE model_qwen4exp warnings)
