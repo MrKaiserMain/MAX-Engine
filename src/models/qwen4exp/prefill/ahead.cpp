@@ -1,4 +1,5 @@
 #include "run.hpp"
+#include "ahead_order.hpp"
 #include "basalt/models/qwen4exp/prefill/prefill.hpp"
 #include "basalt/models/qwen4exp/decode/mtp.hpp"
 #include "basalt/models/qwen4exp/decode/layout.hpp"
@@ -26,11 +27,7 @@ bool Prefill::Run::Chunk::copy_ahead(int64_t L) {
         for (int64_t i = 0; i < L; ++i) qi += core::is_qsa_layer(g, i) ? 1 : 0;
         if (ss.qsa_states[(size_t) qi].kv_mode == 1) return true;
     }
-    if (m.ahead_ev == nullptr && cudaEventCreateWithFlags(&m.ahead_ev, cudaEventDisableTiming) != cudaSuccess) {
-        m.ahead_ev = nullptr;
-        return true;
-    }
-    std::vector<std::pair<int32_t, int32_t>> want;   // (-rows, expert)
+    std::vector<AheadCandidate> want;   // (-rows, expert)
     for (int32_t e = 0; e < (int32_t) m.g->n_expert; ++e) {
         const int32_t c = m.guess_rows[(size_t) e];
         if (c <= basalt::kernels::cpu::MAXT || m.host_res[(size_t) L * m.g->n_expert + e] >= 0) continue;
@@ -39,17 +36,23 @@ bool Prefill::Run::Chunk::copy_ahead(int64_t L) {
         if (!m.src->pinned(L, e)) continue;
         want.emplace_back(-c, e);
     }
-    std::sort(want.begin(), want.end());
     const int b = (int) (L & 1);
     std::vector<int32_t>& slot_of = m.ahead_slot[b];
     std::fill(slot_of.begin(), slot_of.end(), -1);
     m.ahead_layer[b] = L;
+    if (want.empty()) return true;
+    if (m.ahead_ev == nullptr && cudaEventCreateWithFlags(&m.ahead_ev, cudaEventDisableTiming) != cudaSuccess) {
+        m.ahead_ev = nullptr;
+        return true;
+    }
+    const size_t prefix = order_ahead_prefix(want, (size_t) ahead_n);
     if (cudaEventRecord(m.ahead_ev, m.cs) != cudaSuccess || cudaStreamWaitEvent(m.copy, m.ahead_ev, 0) != cudaSuccess) {
         err = "prefill: cannot order expert copies ahead";
         return false;
     }
     int k = 0;
     for (size_t i = 0; i < want.size() && k < ahead_n; ++i) {
+        if (i == prefix) order_ahead_suffix(want, prefix);
         const int32_t e = want[i].second;
         const uint8_t* bl = m.src->blob(L, e);
         if (bl == nullptr) continue;

@@ -116,6 +116,7 @@ public:
                   std::vector<Swap>& swaps) {
         swaps.clear();
         swaps.reserve(input.usage.size() / 2);
+        layer_quiet_.resize((size_t) input.layers, 0);
         layer_cand_.reserve((size_t) input.experts);
         layer_vict_.reserve((size_t) input.experts);
         for (int32_t l = 0; l < input.layers; ++l) {
@@ -139,18 +140,33 @@ public:
                 if (input.res[i] >= 0) layer_vict_.emplace_back(u, e);
                 else if (u >= 2.0f) layer_cand_.emplace_back(input.on_peer(i) ? u - margin : u, e);
             }
-            if (layer_cand_.empty() || layer_vict_.empty()) continue;
+            if (layer_cand_.empty() || layer_vict_.empty()) { layer_quiet_[l] = 1; continue; }
+            // Exact early rejection: a layer cannot produce a swap when its best
+            // eligible candidate cannot beat its coldest unprotected resident.
+            // Preserve upstream ordering on the profitable path, including ties.
+            if (layer_quiet_[l] && layer_cand_.front().first < layer_vict_.front().first + 1.5f) {
+                float hottest = layer_cand_.front().first;
+                for (const auto& c : layer_cand_) hottest = std::max(hottest, c.first);
+                if (hottest < layer_vict_.front().first + 1.5f) {
+                    const float cutoff = hottest;
+                    if (std::all_of(layer_vict_.begin(), layer_vict_.end(),
+                                    [cutoff](const auto& v) { return cutoff < v.first + 1.5f; }))
+                        continue;
+                }
+            }
             // Keep the full sort ranges and comparators: ties in the per-layer path use their sort order.
             std::sort(layer_cand_.begin(), layer_cand_.end(), [](auto& a, auto& b) { return a.first > b.first; });
             const size_t pairs = std::min(layer_cand_.size(), layer_vict_.size());
             std::partial_sort(layer_vict_.begin(), layer_vict_.begin() + (std::ptrdiff_t) pairs, layer_vict_.end(),
                               [](auto& a, auto& b) { return a.first < b.first; });
+            const size_t before = swaps.size();
             for (size_t i = 0; i < pairs; ++i) {
                 const auto& c = layer_cand_[i];
                 const auto& v = layer_vict_[i];
                 if (c.first < v.first + 1.5f) break;
                 swaps.push_back({c.first - v.first, l, c.second, v.second, l});
             }
+            layer_quiet_[l] = swaps.size() == before;
         }
         std::sort(swaps.begin(), swaps.end(), [](const Swap& a, const Swap& b) { return a.gain > b.gain; });
         const bool saturated = swaps.size() >= saturation;
@@ -162,6 +178,7 @@ private:
     struct Entry { float usage; int32_t rank, layer, expert; };
     std::vector<Entry> cand_, vict_, once_;
     std::vector<std::pair<float, int32_t>> layer_cand_, layer_vict_;
+    std::vector<uint8_t> layer_quiet_;
 
     static auto key(const Entry& e) { return std::tie(e.rank, e.layer, e.expert); }
     static bool better(const Entry& a, const Entry& b) {

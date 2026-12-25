@@ -1,6 +1,7 @@
 #include "common.hpp"
 #include "expert_plan.hpp"
 #include "table_puts.hpp"
+#include "table_span.hpp"
 #include "basalt/models/qwen4exp/decode/verify.hpp"
 #include "basalt/models/qwen4exp/decode/native_head.hpp"
 #include "basalt/models/qwen4exp/decode/gdn_head_split.hpp"
@@ -40,10 +41,8 @@ bool Verifier::dm_sync(std::string& err) {
     DecMoe* d = dm_;
     const size_t LE = d->shadow0.size();
     auto span = [&](const int32_t* now, std::vector<int32_t>& sh, size_t& a, size_t& b) {
-        a = LE; b = 0;
-        if (std::memcmp(now, sh.data(), LE * 4) == 0) return false;
-        for (size_t i = 0; i < LE; ++i)
-            if (now[i] != sh[i]) { if (a == LE) a = i; b = i + 1; }
+        const auto [first, last] = changed_table_span(now, sh.data(), LE);
+        a = first; b = last;
         if (a < b) std::memcpy(sh.data() + a, now + a, (b - a) * 4);
         return a < b;
     };
@@ -96,7 +95,7 @@ bool Verifier::dm_sync(std::string& err) {
     }
     if (d->ptab0 != nullptr && a < b) {   // the same span as blob addresses (a < b only after an upload above)
         std::vector<unsigned long long> pv;
-        unsigned long long* p = pin_ptab0 + a;
+        unsigned long long* p = pin ? pin_ptab0 + a : nullptr;
         if (!pin) { pv.resize(b - a); p = pv.data(); }
         for (size_t i = a; i < b; ++i) p[i - a] = slot_addr0(d->shadow0[i]);
         if (copy_small(d->ptab0 + a, p, (b - a) * 8, cs_) != cudaSuccess) {
@@ -131,7 +130,7 @@ bool Verifier::dm_sync(std::string& err) {
         const OnDevice on(d->pdev);
         if (ch.size() > (size_t) basalt::kernels::kDmTablePutMax * 4) {   // a wholesale change (the first window)
             std::vector<unsigned long long> pv;
-            unsigned long long* p = pin_ptab1 + a;
+            unsigned long long* p = pin ? pin_ptab1 + a : nullptr;
             if (!pin) { pv.resize(b - a); p = pv.data(); }
             for (size_t i = a; i < b; ++i) p[i - a] = addr(i);
             if (cudaMemcpyAsync(d->ptab + a, p, (b - a) * 8, cudaMemcpyHostToDevice, d->ps) != cudaSuccess) {

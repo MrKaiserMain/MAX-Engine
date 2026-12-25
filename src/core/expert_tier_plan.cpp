@@ -1,6 +1,7 @@
 // src/core/expert_tier_plan.cpp - the routed-expert tiers' sizing: the base and extra slots, what a prompt borrows and
 // gives back, and the regrowth.
 #include "basalt/core/expert_tier.hpp"
+#include "relocation_search.hpp"
 
 #include "basalt/core/device.hpp"
 #include "basalt/core/exact_slots.hpp"
@@ -95,27 +96,10 @@ bool ExpertTier::place_with_reloc(int layer, int e, bool allow_base, uint64_t st
     std::vector<int> parent(ns, -2);
     std::vector<size_t> q;
     q.reserve(ns);
-    for (size_t i = 0; i < ns; ++i) {
-        if (owner_[(size_t) slots[i]] >= 0 && slot_cap(layer, slots[i]) >= need) {
-            parent[i] = -1;
-            q.push_back(i);
-        }
-    }
-    int sink = -1;
-    for (size_t head = 0; head < q.size() && sink < 0; ++head) {
-        const size_t u = q[head];
-        const int32_t eu = owner_[(size_t) slots[u]];
-        const uint64_t sz_u = blob_bytes_at(layer, eu);
-        for (size_t v = 0; v < ns; ++v) {
-            if (parent[v] != -2 || slot_cap(layer, slots[v]) < sz_u) continue;
-            parent[v] = (int) u;
-            if (owner_[(size_t) slots[v]] < 0) {
-                sink = (int) v;
-                break;
-            }
-            q.push_back(v);
-        }
-    }
+    const int sink = tier_detail::relocation_sink(ns, need, parent, q,
+        [&](size_t i) { return slot_cap(layer, slots[i]); },
+        [&](size_t i) { return owner_[(size_t) slots[i]]; },
+        [&](int32_t e0) { return blob_bytes_at(layer, e0); });
     if (sink < 0) return false;
     int cur = sink;
     while (parent[(size_t) cur] >= 0) {
