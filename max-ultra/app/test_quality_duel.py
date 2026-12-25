@@ -140,11 +140,13 @@ class QualityDuelTests(unittest.TestCase):
             return {'correct': True, 'seconds': .001, 'completion_tokens': 3, 'error': '', 'answer': 'private answer', 'prompt': case[1]}
         with tempfile.TemporaryDirectory() as d:
             path = Path(d)/'result.json'
-            report = q.run(8090, 'test', 'adaptive', 9, 1, 128, path, request=lambda *a, **k: sample['health_before'], execute=execute, probe=lambda: sample['hardware'])
+            # Mocked trials can finish within one Windows wall-clock tick.
+            with patch.object(q.time, 'time_ns', side_effect=(100, 101)):
+                report = q.run(8090, 'test', 'adaptive', 9, 1, 128, path, request=lambda *a, **k: sample['health_before'], execute=execute, probe=lambda: sample['hardware'])
             self.assertEqual(len(q.validate(report)), 8)
             self.assertNotIn('private answer', path.read_text())
             self.assertNotIn('prompt', json.dumps(report['rows']))
-            self.assertLess(report['started_ns'], report['ended_ns'])
+            self.assertEqual((report['started_ns'], report['ended_ns']), (100, 101))
             with self.assertRaises(FileExistsError):
                 q.run(8090, 'test', 'adaptive', 9, 1, 128, path, request=lambda *a, **k: sample['health_before'], execute=execute, probe=lambda: sample['hardware'])
 

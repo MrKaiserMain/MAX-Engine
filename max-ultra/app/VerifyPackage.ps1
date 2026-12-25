@@ -60,8 +60,9 @@ try {
     foreach ($entry in $entries.GetEnumerator()) {
         try {
             $path = Get-PackageFile $entry.Key
-            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $entry.Value) { $bad += $entry.Key }
-        } catch { $bad += $entry.Key }
+            $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -cne $entry.Value) { $bad += "$($entry.Key) (SHA256 mismatch: expected $($entry.Value), got $actual)" }
+        } catch { $bad += "$($entry.Key) ($($_.Exception.Message))" }
     }
     if ($bad.Count) { throw ('Package verification failed: ' + ($bad -join ', ')) }
     Write-Host "PASS: $($entries.Count) package files match the local manifest. User data and models are not checked." -ForegroundColor Green
