@@ -194,6 +194,14 @@ target_compile_definitions(file_reads_test PRIVATE BASALT_TEST_TMPDIR="${CMAKE_C
 target_link_libraries(file_reads_test PRIVATE platform Threads::Threads)
 basalt_embed_manifest(file_reads_test)
 basalt_cpu_test(NAME file_reads_test COMMAND file_reads_test)
+# Expert relocation BFS parity (CPU only).
+add_executable(relocation_search_test tests/core/relocation_search_test.cpp)
+target_include_directories(relocation_search_test PRIVATE src/core)
+target_link_libraries(relocation_search_test PRIVATE warnings)
+basalt_embed_manifest(relocation_search_test)
+basalt_cpu_test(NAME relocation_search_test COMMAND relocation_search_test check)
+set_tests_properties(relocation_search_test PROPERTIES TIMEOUT 60)
+
 # the shared expert tier on a synthetic pack: slots follow a routing stream with an admission threshold (needs a GPU)
 add_executable(expert_tier_test tests/core/expert_tier_test.cpp)
 target_include_directories(expert_tier_test PRIVATE include ${_gpu_include_directories})
@@ -389,6 +397,29 @@ target_link_libraries(pipe_gate_test PRIVATE warnings Threads::Threads)
 basalt_embed_manifest(pipe_gate_test)
 basalt_cpu_test(NAME pipe_gate_test COMMAND pipe_gate_test)
 set_tests_properties(pipe_gate_test PROPERTIES TIMEOUT 60)
+# Minimal residency copy span (CPU only).
+add_executable(verify_table_span_test tests/models/qwen4exp/verify_table_span_test.cpp)
+target_include_directories(verify_table_span_test PRIVATE src/models/qwen4exp/decode/verify)
+target_link_libraries(verify_table_span_test PRIVATE warnings)
+basalt_cpu_test(NAME verify_table_span_test COMMAND verify_table_span_test check)
+set_tests_properties(verify_table_span_test PROPERTIES TIMEOUT 60)
+
+# Host routing group parity (CPU only).
+add_executable(qwen4exp_route_groups_test tests/models/qwen4exp/route_groups_test.cpp)
+target_include_directories(qwen4exp_route_groups_test PRIVATE src/models/qwen4exp/decode)
+target_link_libraries(qwen4exp_route_groups_test PRIVATE warnings)
+basalt_embed_manifest(qwen4exp_route_groups_test)
+basalt_cpu_test(NAME qwen4exp_route_groups_test COMMAND qwen4exp_route_groups_test check)
+set_tests_properties(qwen4exp_route_groups_test PROPERTIES TIMEOUT 60)
+
+# Stable read-ahead advice order and eligibility trace (CPU only).
+add_executable(qwen4exp_route_advice_test tests/models/qwen4exp/route_advice_test.cpp)
+target_include_directories(qwen4exp_route_advice_test PRIVATE src/models/qwen4exp/decode)
+target_link_libraries(qwen4exp_route_advice_test PRIVATE warnings)
+basalt_embed_manifest(qwen4exp_route_advice_test)
+basalt_cpu_test(NAME qwen4exp_route_advice_test COMMAND qwen4exp_route_advice_test check)
+set_tests_properties(qwen4exp_route_advice_test PROPERTIES TIMEOUT 60)
+
 add_executable(qwen4exp_kv_disk_options_test tests/models/qwen4exp/kv_disk_options_test.cpp)
 target_include_directories(qwen4exp_kv_disk_options_test PRIVATE src)
 target_link_libraries(qwen4exp_kv_disk_options_test PRIVATE model_qwen4exp warnings)

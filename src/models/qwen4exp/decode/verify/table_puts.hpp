@@ -1,6 +1,7 @@
 #pragma once
 
 #include "basalt/models/qwen4exp/kernels/dec_moe.hpp"
+#include "table_change_scan.hpp"
 #include <algorithm>
 #include <climits>
 #include <cstddef>
@@ -31,12 +32,8 @@ TablePuts publish_table_puts(const int32_t* want, std::vector<int32_t>& mirror, 
     const size_t n = mirror.size();
     ch.clear();
     if (n % 2 != 0) return TablePuts::Skipped;
-    for (size_t i = 0; i < n; ++i)
-        if (want[i] != mirror[i]) {
-            ch.push_back((uint32_t) i);
-            if (ch.size() > kMax) return TablePuts::Skipped;
-        }
-    if (ch.empty()) return TablePuts::Skipped;
+    collect_table_changes(want, mirror.data(), n, kMax, ch);
+    if (ch.empty() || ch.size() > kMax) return TablePuts::Skipped;
     rp.n = 0;
     tp.n = 0;
     for (const uint32_t i : ch) {

@@ -1,6 +1,8 @@
 // src/models/qwen4exp/decode/expert_dispatch.cpp - the pool's side of a layer: which routed experts go where.
 #include "basalt/core/expert_source.hpp"
 #include "basalt/core/expert_tier.hpp"
+#include "route_groups.hpp"
+#include "route_advice.hpp"
 #include "basalt/models/qwen4exp/decode/expert_dispatch.hpp"
 #include "basalt/core/load_progress.hpp"
 #include "basalt/adapter/bank.hpp"
@@ -44,16 +46,10 @@ namespace basalt::core {
 // Read-ahead for what the CPU tier may read from the file: every routed id that no GPU holds.
 static void advise_routed(ExpertDispatch& d, const int32_t* ids, int64_t n) {
     int32_t want[128];
-    int64_t m = 0;
-    for (int64_t i = 0; i < n && m < 128; ++i) {
-        const int32_t e = ids[i];
-        if (e < 0 || e >= d.n_expert) continue;
-        if (d.host_res != nullptr && d.host_res[(size_t) d.layers * (size_t) d.n_expert + (size_t) e] >= 0) continue;
-        if (d.peer != nullptr && d.peer->has(d.layers, e)) continue;
-        bool seen = false;
-        for (int64_t j = 0; j < m && !seen; ++j) seen = want[j] == e;
-        if (!seen) want[m++] = e;
-    }
+    const int64_t m = dispatch_detail::collect_route_advice(ids, n, d.n_expert, want, [&](int32_t e) {
+        if (d.host_res != nullptr && d.host_res[(size_t) d.layers * (size_t) d.n_expert + (size_t) e] >= 0) return false;
+        return d.peer == nullptr || !d.peer->has(d.layers, e);
+    });
     if (m > 0) d.src->advise_cpu(d.layers, want, m);
 }
 
@@ -78,7 +74,7 @@ void expert_pool_dispatch(void* user, const float*, const int32_t*, const float*
 }
 
 namespace {
-// the verify window's per-entry tables in `expert_pool_dispatch_multi` (`kind`, `distinct`, `first_of`)
+// the verify window's per-entry tables in `expert_pool_dispatch_multi` (`kind`, grouped row indices)
 // are fixed arrays of this many entries: every row of the widest window the verifier holds (kVerifyMaxT) with the model's
 // 10 routed experts must fit, since a window planned for the zero-doorbell graph runs on this dispatch whenever an
 // expert leaves VRAM before it runs.  A larger k is refused at run time rather than written past them.
@@ -98,7 +94,7 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
         d.fail_layer = d.layers;
         return;
     }
-    if (k < 1 || n_tok * k > kMaxWindowEntries) {
+    if (k < 1 || k > kMaxWindowEntries / n_tok) {
         d.failed = true;
         d.fail = "a verify window routes more entries than the expert pool's window tables hold";
         d.fail_layer = d.layers;
@@ -144,26 +140,13 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
     if (ext) {
         for (int64_t i = 0; i < n; ++i) kind[i] = d.plan->ext_kind[i];
     } else if (d.plan != nullptr && n <= kMaxWindowEntries && n <= d.plan->cap) {
-        int64_t distinct[kMaxWindowEntries], first_of[kMaxWindowEntries];
-        int nd = 0, nmiss = 0;
-        for (int64_t i = 0; i < n; ++i) {
-            first_of[i] = i;
-            for (int64_t j = 0; j < i; ++j)
-                if (ids[j] == ids[i]) { first_of[i] = first_of[j]; break; }
-            if (first_of[i] == i) {
-                distinct[nd++] = i;
-                const int32_t e = ids[i];
-                // a missing residency table reads as "nothing is resident", the else branch's reading
-                if (e >= 0 && e < d.n_expert &&
-                    (d.host_res == nullptr || d.host_res[(size_t) d.layers * (size_t) d.n_expert + (size_t) e] < 0) &&
-                    !(d.peer != nullptr && d.peer->has(d.layers, e))) ++nmiss;
-            }
-        }
+        dispatch_detail::RouteGroups<kMaxWindowEntries> route;
+        route.build(ids, static_cast<int>(n));
+        const int nd = route.size;
         const bool pcie_ok = d.pcie_num > 0 && d.src->pcie_layer(d.layers) && !expert_layout().has_per_expert(d.layers);
-        (void) nmiss;
         int groups = 0, entries = 0, fetches = 0;
         GpuPlanSink& P = *d.plan;
-        struct Fetch { int64_t i0; int part; };
+        struct Fetch { int group; int part; };
         Fetch pcie_q[64];
         // ---- the bus's share (core::ExpertTier::bus_by_rows): the experts with the most rows go over the bus, the pool keeps the thin ones
         uint8_t to_bus[kMaxWindowEntries] = {};
@@ -171,13 +154,12 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
             int mq[kMaxWindowEntries], mrows[kMaxWindowEntries], nm = 0;
             uint8_t mcopy[kMaxWindowEntries];
             for (int q = 0; q < nd; ++q) {
-                const int64_t i0 = distinct[q];
+                const int64_t i0 = route.distinct[q];
                 const int32_t e = ids[i0];
                 if (e < 0 || e >= d.n_expert || (d.host_res != nullptr && d.host_res[(size_t) d.layers * (size_t) d.n_expert + (size_t) e] >= 0) ||
                     (d.peer != nullptr && d.peer->has(d.layers, e)))
                     continue;
-                int cnt = 0;
-                for (int64_t i = i0; i < n; ++i) cnt += first_of[i] == i0;
+                const int cnt = route.count(q);
                 mq[nm] = q;
                 mrows[nm] = cnt;
                 mcopy[nm] = d.src->pinned(d.layers, e) && d.src->blob(d.layers, e) != nullptr;
@@ -190,7 +172,7 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
             for (int j = 0; j < nm; ++j) to_bus[mq[j]] = sel[j];
         }
         for (int q = 0; q < nd; ++q) {
-            const int64_t i0 = distinct[q];
+            const int64_t i0 = route.distinct[q];
             const int32_t e = ids[i0];
             int kd = -1;
             unsigned long long ptr = 0;
@@ -203,50 +185,48 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
                 } else if (d.peer != nullptr && d.peer->has(d.layers, e)) {
                     kd = 2;                        // multi-GPU: the second GPU computes it
                 } else if (to_bus[q]) {
-                    int cnt = 0;
-                    for (int64_t i = i0; i < n; ++i) cnt += first_of[i] == i0;
+                    const int cnt = route.count(q);
                     kd = 1;
-                    for (int part = 0; part * kGroupMaxEntries < cnt; ++part) pcie_q[fetches++] = Fetch{i0, part};
+                    for (int part = 0; part * kGroupMaxEntries < cnt; ++part) pcie_q[fetches++] = Fetch{q, part};
                     ++d.pcie_experts;
                 }
             }
-            for (int64_t i = i0; i < n; ++i)
-                if (first_of[i] == i0) kind[i] = kd;
+            for (auto row = route.begin(q); row != route.end(q); ++row) kind[*row] = kd;
             if (kd != 0) continue;                 // the VRAM groups first; the PCIe groups below
             // a group of more entries than the grouped kernels keep (kGroupMaxEntries) is several groups of one blob
             P.ptr[groups] = ptr;
             P.start[groups] = entries;
             int in_group = 0;
-            for (int64_t i = i0; i < n; ++i)
-                if (first_of[i] == i0) {
-                    if (in_group == kGroupMaxEntries) {
-                        ++groups;
-                        P.ptr[groups] = ptr;
-                        P.start[groups] = entries;
-                        in_group = 0;
-                    }
-                    P.dst[entries] = (int32_t) i;
-                    P.tok[entries] = (int32_t) (i / k);
-                    ++entries;
-                    ++in_group;
+            for (auto row = route.begin(q); row != route.end(q); ++row) {
+                const int64_t i = *row;
+                if (in_group == kGroupMaxEntries) {
+                    ++groups;
+                    P.ptr[groups] = ptr;
+                    P.start[groups] = entries;
+                    in_group = 0;
                 }
+                P.dst[entries] = (int32_t) i;
+                P.tok[entries] = (int32_t) (i / k);
+                ++entries;
+                ++in_group;
+            }
             ++groups;
         }
         P.start[groups] = entries;
         for (int q = 0; q < fetches; ++q) {       // the PCIe groups: the arena alias, entries after the VRAM ones
-            const int64_t i0 = pcie_q[q].i0;
+            const int group = pcie_q[q].group;
+            const int64_t i0 = route.distinct[group];
             P.ptr2[q] = (unsigned long long) d.src->device_alias(d.layers, ids[i0]);
             P.start2[q] = entries;
-            int seen = 0;   // an expert of more entries than a group keeps is several groups of one blob
-            for (int64_t i = i0; i < n; ++i)
-                if (first_of[i] == i0) {
-                    if (seen / kGroupMaxEntries == pcie_q[q].part) {
-                        P.dst[entries] = (int32_t) i;
-                        P.tok[entries] = (int32_t) (i / k);
-                        ++entries;
-                    }
-                    ++seen;
-                }
+            // Each PCIe fetch covers exactly its original slice of this expert's rows.
+            const int from = pcie_q[q].part * kGroupMaxEntries;
+            const int to = std::min(route.count(group), from + kGroupMaxEntries);
+            for (int row = from; row < to; ++row) {
+                const int64_t i = route.begin(group)[row];
+                P.dst[entries] = (int32_t) i;
+                P.tok[entries] = (int32_t) (i / k);
+                ++entries;
+            }
         }
         P.start2[fetches] = entries;
         P.counts[0] = groups;

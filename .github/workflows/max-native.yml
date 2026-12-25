@@ -1,0 +1,85 @@
+name: MAX native experiments
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'max-native/**'
+      - 'src/models/qwen4exp/serve/tier_rank.hpp'
+      - 'src/models/qwen4exp/prefill/ahead*'
+      - 'src/models/qwen4exp/decode/verify/table*'
+      - 'src/models/qwen4exp/decode/expert_dispatch.cpp'
+      - 'src/models/qwen4exp/decode/route_*.hpp'
+      - 'src/core/relocation_search.hpp'
+      - 'src/core/expert_tier_plan.cpp'
+      - 'tests/models/qwen4exp/route_*_test.cpp'
+      - 'tests/models/qwen4exp/verify_table_span_test.cpp'
+      - 'tests/core/relocation_search_test.cpp'
+      - 'cmake/tests_host.cmake'
+      - '.github/workflows/max-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-native:
+    if: github.repository == 'MrKaiserMain/MAX-Engine' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch candidate and reference from this repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'MrKaiserMain/MAX-Engine'
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init --quiet .
+          git config core.autocrlf false
+          git remote add origin https://github.com/MrKaiserMain/MAX-Engine.git
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git fetch --no-tags --depth=1 origin bd92f13d7d58a0decad2239be552ac69d7df56bd
+      - name: Rust audit tests and release compile (no dependencies)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --version
+          rustc --edition=2021 --test max-native/routing_audit.rs -o "$RUNNER_TEMP/routing-tests"
+          "$RUNNER_TEMP/routing-tests"
+          rustc --edition=2021 -O -D warnings max-native/routing_audit.rs -o "$RUNNER_TEMP/routing-audit"
+      - name: C++ actual-header parity and microbench
+        run: python max-native/rank_bench.py
+      - name: Prefill selection parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          for compiler in g++ clang++; do
+            "$compiler" -std=c++20 -O3 -Wall -Wextra -Werror -I src/models/qwen4exp/prefill max-native/ahead_test.cpp -o "$RUNNER_TEMP/ahead-test"
+            "$RUNNER_TEMP/ahead-test"
+          done
+      - name: Residency table parity and host publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          for compiler in g++ clang++; do
+            for source in table_scan_test table_publish_test; do
+              "$compiler" -std=c++20 -O3 -Wall -Wextra -Werror -I include -I src/models/qwen4exp/decode/verify "max-native/$source.cpp" -o "$RUNNER_TEMP/$source"
+              "$RUNNER_TEMP/$source" check
+            done
+          done
+      - name: Consolidated host parity and sanitizers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for spec in \
+            "src/models/qwen4exp/decode/verify tests/models/qwen4exp/verify_table_span_test.cpp" \
+            "src/models/qwen4exp/decode tests/models/qwen4exp/route_groups_test.cpp" \
+            "src/models/qwen4exp/decode tests/models/qwen4exp/route_advice_test.cpp" \
+            "src/core tests/core/relocation_search_test.cpp"; do
+            read -r inc src <<< "$spec"
+            for compiler in g++ clang++; do
+              "$compiler" -std=c++20 -O3 -Wall -Wextra -Werror -I "$inc" "$src" -o "$RUNNER_TEMP/consolidated-test"
+              timeout 60 "$RUNNER_TEMP/consolidated-test" check
+            done
+            clang++ -std=c++20 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I "$inc" "$src" -o "$RUNNER_TEMP/consolidated-san"
+            timeout 60 "$RUNNER_TEMP/consolidated-san" check
+          done
