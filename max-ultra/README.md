@@ -30,6 +30,10 @@ The pre-install Windows verifier checks the generated manifest's literal-string 
 
 The browser fixture runs in Chromium on Linux CI with a mocked local API. It covers session recovery, streaming, tools, review, persistence, offline CPU mode and narrow/short viewports. Screenshots are saved as CI artifacts. Interrupted, truncated or rejected first responses restore the submitted prompt; a failed review keeps a successfully completed first answer. These checks do not measure real model quality or latency.
 
+## Backend response integrity
+
+Complete chat responses and all opt-in tool-loop responses share a bounded UTF-8 JSON reader. The gateway rejects truncated bodies, malformed JSON and unexpected media types; ordinary successful chat completions also require a message and recognized finish reason. Valid ordinary completion bodies and structured upstream errors are preserved byte-for-byte, with normalized content types. These checks do not validate the factual accuracy of generated text.
+
 ## Gateway overload handling
 
 The loopback gateway admits at most 16 concurrent HTTP handlers, including connections waiting to send headers. Excess connections receive a best-effort HTTP 503 with `Retry-After: 1` and are closed without reading their bodies. A connection reset is also possible if the client has already sent data. The separate inference gate still permits one active generation and returns HTTP 429 when busy. Clients should limit concurrency and retry with backoff; neither status implies that the model has failed. The worker limit is not a request-wide deadline or a guarantee of availability against a local client holding all slots.

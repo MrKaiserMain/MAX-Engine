@@ -41,12 +41,15 @@ class ResponseValidationTests(unittest.TestCase):
             cls.addClassCleanup(srv.server_close)
             cls.addClassCleanup(srv.shutdown)
 
-    def request(self, raw, *, status=200, content_type='application/json', length=-1, stream=False):
+    def request(self, raw, *, status=200, content_type='application/json', length=-1, stream=False,
+                ultra=False, prompt='fixture', preceding=()):
+        for frame in preceding:
+            self.responses.put((200, 'application/json', frame, len(frame)))
         self.responses.put((status, content_type, raw, len(raw) if length == -1 else length))
         conn = http.client.HTTPConnection('127.0.0.1', self.gateway.server_port, timeout=5)
         try:
-            conn.request('POST', '/v1/chat/completions', dump({
-                'model': 'qwen-base', 'messages': [{'role': 'user', 'content': 'fixture'}], 'stream': stream,
+            conn.request('POST', '/v1/ultra/chat' if ultra else '/v1/chat/completions', dump({
+                'model': 'qwen-max' if ultra else 'qwen-base', 'messages': [{'role': 'user', 'content': prompt}], 'stream': stream,
             }), {'Content-Type': 'application/json'})
             response = conn.getresponse()
             result = (response.status, response.read(), response.getheader('Content-Type'))
@@ -111,6 +114,30 @@ class ResponseValidationTests(unittest.TestCase):
     def test_invalid_upstream_error_is_normalized(self):
         self.reject(b'<html>error</html>', status=500, content_type='text/html')
         self.reject(b'{"error":NaN}', status=500)
+
+    def test_ultra_rejects_malformed_transport_or_json(self):
+        for raw, kwargs in ((VALID, {'length': len(VALID)+20}),
+                            (VALID, {'content_type': 'text/html'}),
+                            (VALID.decode().encode('utf-16'), {}),
+                            (b'{"choices":[],"choices":[]}', {})):
+            with self.subTest(kwargs=kwargs):
+                self.reject(raw, ultra=True, **kwargs)
+
+    def test_ultra_rejects_invalid_final_encoding(self):
+        self.reject(VALID.replace(b'ok', b'\\ud800'), ultra=True)
+
+    def test_ultra_rejects_truncated_second_tool_round(self):
+        call = b'{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"x","type":"function","function":{"name":"calculate","arguments":"{\"expression\":\"6*7\"}"}}]},"finish_reason":"tool_calls"}]}'
+        self.reject(VALID, ultra=True, prompt='calculate 6*7', preceding=(call,), length=len(VALID)+20)
+        self.assertTrue(self.responses.empty())
+
+    def test_ultra_valid_completion_and_recovery(self):
+        self.reject(b'null', ultra=True)
+        (status, data, _), metrics = self.request(VALID, ultra=True)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(data)['choices'][0]['message']['content'], 'ok')
+        self.assertEqual(json.loads(data)['qwenmax']['rounds'], 1)
+        self.assertTrue(metrics['ok'])
 
     def test_successful_request_after_rejection(self):
         self.reject(b'{}')

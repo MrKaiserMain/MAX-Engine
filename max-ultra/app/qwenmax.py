@@ -22,6 +22,31 @@ MAX_HANDLERS = 16
 
 def dump(x): return json.dumps(x, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
 
+class BackendResponseError(ValueError):
+    """Malformed upstream response; never expose its unvalidated bytes."""
+
+
+def response_media_type(response):
+    return response.getheader('Content-Type','application/json').split(';',1)[0].strip().lower()
+
+
+def read_backend_json(response, metrics=None):
+    """Single bounded transport/JSON boundary for complete model responses."""
+    media_type=response_media_type(response)
+    if media_type!='application/json' and not (media_type.startswith('application/') and media_type.endswith('+json')):
+        raise BackendResponseError('Unexpected backend response content type')
+    raw=response.read(MAX_BODY+1)
+    if metrics is not None:metrics.response_bytes=len(raw)
+    if len(raw)>MAX_BODY:raise BackendResponseError('Backend response exceeds 8 MiB')
+    if response.length not in (0,None):raise BackendResponseError('Incomplete backend response')
+    try:
+        obj=strict_json(raw.decode('utf-8'))
+        if not isinstance(obj,dict):raise ValueError('JSON object required')
+    except (ValueError,TypeError,RecursionError) as exc:
+        raise BackendResponseError('Invalid backend JSON response') from exc
+    return raw,obj
+
+
 def last_text(messages):
     for m in reversed(messages):
         if m.get('role') == 'user':
@@ -239,22 +264,28 @@ class Handler(BaseHTTPRequestHandler):
                 def invoke(payload):
                     c=self.s.connect()
                     try:
-                        c.request('POST','/v1/chat/completions',body=dump(payload),headers=headers); r=c.getresponse(); raw=r.read(8*1024*1024+1)
-                        if r.status!=200: raise ValueError('Backend returned HTTP '+str(r.status))
-                        if len(raw)>8*1024*1024: raise ValueError('Backend response too large')
-                        return strict_json(raw)
+                        c.request('POST','/v1/chat/completions',body=dump(payload),headers=headers); r=c.getresponse()
+                        _,obj=read_backend_json(r)
+                        if r.status!=200:raise ValueError('Backend returned HTTP '+str(r.status))
+                        return obj
                     finally:c.close()
                 try: result=complete(req,invoke)
+                except BackendResponseError as e:
+                    sent=True; return self.error(502,str(e))
                 except (ValueError,TypeError,KeyError,IndexError):
                     sent=True; return self.error(422,'Ultra tool loop failed; try the normal chat or narrow the request')
                 metrics.observe_json(result)
                 if metrics.stream_error or metrics.finish is None:
                     sent=True;return self.error(502,'Invalid final completion from local engine')
-                raw=dump(result); metrics.response_bytes=len(raw); sent=True; self.respond(200,raw);ok=True;return
+                try:raw=dump(result)
+                except (ValueError,TypeError,RecursionError):
+                    sent=True; return self.error(502,'Invalid final completion encoding')
+                if len(raw)>MAX_BODY:
+                    sent=True; return self.error(502,'Final completion exceeds 8 MiB')
+                metrics.response_bytes=len(raw); sent=True; self.respond(200,raw);ok=True;return
             conn=self.s.connect()
             conn.request('POST','/v1/chat/completions',body=encoded,headers=headers); r=conn.getresponse()
-            ct=r.getheader('Content-Type','application/json')
-            media_type=ct.split(';',1)[0].strip().lower()
+            media_type=response_media_type(r)
             if req.get('stream') and r.status==200 and media_type=='text/event-stream':
                 self.send_response(200); self.send_header('Content-Type','text/event-stream; charset=utf-8'); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Connection','close'); self.end_headers(); sent=True
                 completed=False;invalid=False
@@ -275,15 +306,11 @@ class Handler(BaseHTTPRequestHandler):
                 ok=completed and not metrics.stream_error and metrics.finish is not None
             else:
                 # Validate the entire non-stream response before sending client headers.
-                if media_type!='application/json' and not (media_type.startswith('application/') and media_type.endswith('+json')):
-                    sent=True; return self.error(502,'Unexpected backend response content type')
-                data=r.read(MAX_BODY+1)
-                metrics.response_bytes=len(data)
-                if len(data)>MAX_BODY: sent=True; return self.error(502,'Backend response exceeds 8 MiB')
-                if r.length not in (0,None): sent=True; return self.error(502,'Incomplete backend response')
                 try:
-                    obj=strict_json(data.decode('utf-8'))
-                    if not isinstance(obj,dict):raise ValueError('JSON object required')
+                    data,obj=read_backend_json(r,metrics)
+                except BackendResponseError as e:
+                    sent=True; return self.error(502,str(e))
+                try:
                     if 200<=r.status<300:
                         choices=obj.get('choices')
                         if (obj.get('error') is not None or not isinstance(choices,list) or not choices
