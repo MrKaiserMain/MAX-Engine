@@ -6,6 +6,8 @@ on:
       - 'max-native/**'
       - 'src/models/qwen4exp/serve/tier_rank.hpp'
       - 'src/models/qwen4exp/prefill/ahead*'
+      - 'src/models/qwen4exp/prefill/routing.cpp'
+      - 'src/models/qwen4exp/prefill/route_scatter.hpp'
       - 'src/models/qwen4exp/decode/verify/table*'
       - 'src/models/qwen4exp/decode/expert_dispatch.cpp'
       - 'src/models/qwen4exp/decode/route_*.hpp'
@@ -74,7 +76,8 @@ jobs:
             "src/models/qwen4exp/decode/verify tests/models/qwen4exp/verify_table_span_test.cpp" \
             "src/models/qwen4exp/decode tests/models/qwen4exp/route_groups_test.cpp" \
             "src/models/qwen4exp/decode tests/models/qwen4exp/route_advice_test.cpp" \
-            "src/core tests/core/relocation_search_test.cpp"; do
+            "src/core tests/core/relocation_search_test.cpp" \
+            "src/models/qwen4exp/prefill tests/models/qwen4exp/route_scatter_test.cpp"; do
             read -r inc src <<< "$spec"
             for compiler in g++ clang++; do
               "$compiler" -std=c++20 -O3 -Wall -Wextra -Werror -I "$inc" "$src" -o "$RUNNER_TEMP/consolidated-test"
