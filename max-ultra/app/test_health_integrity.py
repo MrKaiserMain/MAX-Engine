@@ -5,7 +5,7 @@ import json
 import threading
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from performance import RequestMetrics
 from qwenmax import MAX_HEALTH_BYTES, State, dump, prepare, server
@@ -95,11 +95,19 @@ class HealthAndPrivacyTests(unittest.TestCase):
         fixtures = (b'{"loaded":false,"loaded":true}', b'{"loaded":true,"x":NaN}',
                     b'{"loaded":true,"x":1e999}', b'{"loaded":true,"x":"\xff"}',
                     READY.decode().encode('utf-16'), b'[]', b'null',
-                    b'{"loaded":true,"x":' + b'['*2000 + b'0' + b']'*2000 + b'}')
+                    b'{"loaded":true,"x":' + b'['*2000 + b'0' + b']'*1999 + b'}')
         for raw in fixtures:
             with self.subTest(raw=raw[:80]):
                 self.set_response(raw)
                 self.health('backend_offline')
+
+    def test_health_parser_recursion_failure(self):
+        # Python versions differ in the nesting depth accepted by the C JSON decoder.
+        # Test the failure path explicitly rather than assuming a fixed decoder limit.
+        with patch('qwenmax.strict_json', side_effect=RecursionError('fixture')):
+            self.health('backend_offline')
+        self.set_response(READY)
+        self.health('ok')
 
     def test_truncated_and_oversized_health_never_reports_ready(self):
         self.set_response(READY, length=len(READY)+50)
@@ -145,23 +153,15 @@ class HealthAndPrivacyTests(unittest.TestCase):
         with patch.object(self.state, 'connect', side_effect=OSError('fixture')):
             self.health('backend_offline')
         self.set_response(READY)
-        original = self.state.connect
-
-        def connect():
-            conn = original()
-            close = conn.close
-
-            def broken_close():
-                close()
-                raise OSError('fixture cleanup')
-
-            conn.close = broken_close
-            return conn
-
-        # Test cleanup independently: HTTPConnection may call close while reading.
-        with patch.object(self.state, 'connect', side_effect=connect):
-            result = self.state._probe_health()
-        self.assertIn(result, ((True, 8192), (False, None)))
+        response = Mock(status=200, length=0)
+        response.getheader.return_value = 'application/json'
+        response.read.return_value = READY
+        conn = Mock()
+        conn.getresponse.return_value = response
+        conn.close.side_effect = OSError('fixture cleanup')
+        with patch.object(self.state, 'connect', return_value=conn):
+            self.assertEqual(self.state._probe_health(), (True, 8192))
+        conn.close.assert_called_once()
         self.set_response(READY)
         self.health('ok')
 
