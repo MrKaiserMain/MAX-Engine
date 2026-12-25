@@ -41,3 +41,24 @@ Cold payload + promotion payload — условная метрика, не фи�
 байтовая политика может выигрывать при локальности, но проигрывает
 на равномерном распределении. Общий gate остаётся отрицательным.
 Не применять политику до проверки реальных трасс и аппаратного ABBA.
+
+## Guarded mode — second iteration
+
+    python max-native/residency_replay.py --demo --guarded --out guarded.json
+
+Optional mode, default remains the original replay. Require evidence in two
+completed windows before promoting an expert. Reserve the cost of restoring
+all evicted original experts and one worst-case subsequent row. Charge
+restorations explicitly; restore the initial placement if the next unknown
+row could violate the budget. The modeled cumulative payload per layer is
+bounded to 101% of the static baseline at every row; copy plus reserved
+rollback cost remains at most 10% of the baseline. This follows from
+unique expert IDs in each validated row and the fixed-slot replay assumptions.
+It is not a bound on physical latency, PCIe traffic, SSD I/O or GPU speed.
+
+Local checks: 17/17 unit tests, including 120 randomized phase-change
+replays. Synthetic held-out reductions (positive = less modeled payload):
+62.935%, 62.706%, 0.062%, 0%. The uniform test triggers three restorations.
+The original all-holdout 5% improvement gate still fails; no active policy
+is exported or enabled. The bound is relative to static placement, not
+Basalt's adaptive runtime. No GPU validation performed.

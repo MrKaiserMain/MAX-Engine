@@ -114,6 +114,64 @@ class ReplayTests(unittest.TestCase):
             self.assertEqual(r.main(['--demo','--out',str(out)]),1)
             self.assertEqual(out.read_bytes(),before)
 
+    def test_guard_charges_emergency_restore(self):
+        sizes, initial = [[10]*4], [{0}]
+        prefix = [[1]]*304
+        a = r.replay(trace(prefix), sizes, initial, 'byte', 8, 1, guarded=True)
+        self.assertEqual(a['promotion_bytes'], 10)
+        self.assertEqual(a['layers'][0]['reserved_restore_bytes'], 10)
+        b = r.replay(trace(prefix+[[0]]), sizes, initial, 'byte', 8, 1, guarded=True)
+        self.assertEqual(b['restoration_bytes'], 10)
+        self.assertEqual(b['restoration_rounds'], 1)
+        self.assertEqual(b['layers'][0]['reserved_restore_bytes'], 0)
+        self.assertEqual(b['total_payload_proxy']-b['baseline_cold_bytes'], 30)
+        c = r.replay(trace(prefix+[[0]]*100), sizes, initial, 'byte', 8, 1, guarded=True)
+        self.assertEqual(c['total_payload_proxy'], b['total_payload_proxy'])
+
+    def test_guard_zero_baseline(self):
+        a = r.replay(trace([[0]]*512), [[10]*4], [{0}], 'byte', 8, 1, guarded=True)
+        self.assertEqual(a['total_payload_proxy'], 0)
+        self.assertEqual(a['promotion_bytes'], 0)
+        self.assertEqual(a['layers'][0]['worst_prefix_excess_ppm'], 0)
+
+    def test_guard_requires_two_windows(self):
+        # Heavy nonresident traffic funds a trial, but a one-window spike
+        # in a different expert cannot cause a replacement on its own.
+        t = trace([[2,3]]*8+[[0,1]]*8)
+        sizes = [[1,1,1,10000]]
+        a = r.replay(t, sizes, [{0}], 'byte', 8, 1, guarded=True)
+        self.assertEqual(a['promotions'], 0)
+
+    def test_guard_random_phase_and_budget(self):
+        rng = random.Random(20261225)
+        for trial in range(60):
+            sizes = [[rng.randrange(1,10000) for _ in range(16)]]
+            fixed = [{0,1,2,3}]
+            rows = []
+            for i in range(600):
+                pool = (range(8,16) if i < 250 else range(4,8) if i < 350 else range(4))
+                rows.append(rng.sample(pool,4))
+            t = trace(rows, experts=16)
+            for mode in ('count','byte'):
+                a = r.replay(t,sizes,fixed,mode,(8,32,128)[trial%3],1+trial%2,guarded=True)
+                base = a['baseline_cold_bytes']; x = a['layers'][0]
+                self.assertLessEqual(a['total_payload_proxy']-base,base//100)
+                self.assertLessEqual(a['promotion_bytes']+x['reserved_restore_bytes'],base//10)
+                self.assertLessEqual(x['worst_prefix_excess_ppm'],10000)
+                self.assertLessEqual(a['restoration_bytes'],a['promotion_bytes'])
+
+    def test_guarded_demo_cli(self):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            out = Path(d)/'guarded.json'
+            self.assertEqual(r.main(['--demo','--guarded','--out',str(out)]),0)
+            report = json.loads(out.read_bytes())
+            self.assertTrue(report['guarded'])
+            self.assertEqual(report['protocol'],r.GUARDED_VERSION)
+            self.assertFalse(report['hardware_validated'])
+            self.assertFalse(report['proxy_gate_pass'])
+            self.assertTrue(all(x['reduction'] >= -.01 for x in report['holdouts']))
+            self.assertEqual(report['holdouts'][-1]['promotion_bytes'],0)
+
     def test_gate_boundary(self):
         self.assertTrue(r.gate(dict(baseline_cold_bytes=100,total_payload_proxy=95,promotion_bytes=10)))
         self.assertFalse(r.gate(dict(baseline_cold_bytes=100,total_payload_proxy=96,promotion_bytes=0)))
