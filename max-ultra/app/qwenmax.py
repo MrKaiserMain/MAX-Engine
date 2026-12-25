@@ -177,11 +177,14 @@ class Handler(BaseHTTPRequestHandler):
         lengths=self.headers.get_all('Content-Length',[]); types=self.headers.get_all('Content-Type',[])
         if self.headers.get_all('Transfer-Encoding',[]) or len(lengths)!=1 or len(types)>1:
             return self.error(400,'Ambiguous request framing')
-        if not re.fullmatch(r'[0-9]+',lengths[0]):return self.error(400,'Invalid Content-Length')
+        length=lengths[0].strip(' \t')
+        if not re.fullmatch(r'[0-9]+',length):return self.error(400,'Invalid Content-Length')
+        length=length.lstrip('0') or '0'
+        if len(length)>len(str(MAX_BODY)):return self.error(413,'Request too large or empty')
         if not types or types[0].split(';')[0].strip().lower()!='application/json':return self.error(415,'application/json required')
         try:
             self.connection.settimeout(30)
-            n=int(lengths[0])
+            n=int(length)
             if not 0<n<=MAX_BODY:return self.error(413,'Request too large or empty')
             if path=='/ultra/local/run' and n>256*1024: return self.error(413,'Tool request exceeds 256 KiB')
             raw=self.rfile.read(n)
@@ -213,7 +216,6 @@ class Handler(BaseHTTPRequestHandler):
                 except (OSError, sqlite3.Error): return self.error(503,'Knowledge database unavailable')
             if self.s.local_only:return self.error(503,'Local laboratory only; start a model through START_MAX.bat for inference')
             req,effort=prepare(body,self.s.upstream_model,self.s.context)
-            encoded=dump(req)
             if path=='/v1/ultra/chat' and body.get('model')=='qwen-base': raise ValueError('Raw baseline is intentionally tool-free on this endpoint')
         except (ValueError,TypeError,UnicodeError,TimeoutError,RecursionError) as e: return self.error(400,str(e))
         self.connection.settimeout(600)
@@ -223,11 +225,15 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self.s.generating.set()
             metrics=RequestMetrics(n)
+            try:encoded=dump(req)  # Validate Unicode before contacting the backend.
+            except (ValueError,TypeError,RecursionError):
+                sent=True; return self.error(400,'Invalid request JSON encoding')
             headers=self.s.headers()
             for k in ('x-opencode-session-id','x-session-id','x-session-affinity','x-llm-flow-id','x-claude-code-session-id'):
                 values=self.headers.get_all(k,[])
                 if len(values)==1 and len(values[0])<=256 and re.fullmatch(r'[A-Za-z0-9._:-]+',values[0]):headers[k]=values[0]
             if path=='/v1/ultra/chat':
+                del encoded  # The tool loop serializes its own successive requests.
                 from ultra_agent import complete
                 def invoke(payload):
                     c=self.s.connect()

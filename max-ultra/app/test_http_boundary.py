@@ -7,7 +7,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from qwenmax import State, server
+from qwenmax import State, dump, server
 
 
 BODY = b'{"model":"qwen-base","messages":[{"role":"user","content":"hello"}]}'
@@ -111,6 +111,22 @@ class HTTPBoundaryTests(unittest.TestCase):
                                    extra=[(b'Origin', b'http://' + self.host)])
         self.assertEqual((status, raw), (200, COMPLETION))
         self.available()
+
+    def test_content_length_whitespace_and_large_decimal(self):
+        n = str(len(BODY)).encode()
+        for value in (b'\t' + n + b' \t', b'0' * 5000 + n):
+            with self.subTest(length=len(value)):
+                self.assertEqual(self.request(lengths=[value]), (200, COMPLETION))
+        self.rejected(413, lengths=[b'9' * 5000])
+
+    def test_busy_request_not_serialized(self):
+        self.assertTrue(self.state.gate.acquire(timeout=1))
+        try:
+            with patch('qwenmax.dump', wraps=dump) as encode:
+                self.assertEqual(self.request()[0], 429)
+                self.assertEqual(encode.call_count, 1)  # Only the error response is encoded.
+        finally:
+            self.state.gate.release()
 
     def test_required_headers_and_limits(self):
         self.rejected(403, host=[])
