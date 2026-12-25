@@ -1,0 +1,99 @@
+name: MAX Windows ABBA artifacts
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [max/native-rank-rust]
+    paths: ['.github/workflows/max-windows-abba.yml', 'max-native/trial_manifest.py', 'max-native/test_trial_manifest.py']
+permissions:
+  contents: read
+concurrency:
+  group: max-windows-abba-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  package:
+    if: github.repository == 'MrKaiserMain/MAX-Engine' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'max/windows-abba-artifacts'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arm: stock
+            revision: bd92f13d7d58a0decad2239be552ac69d7df56bd
+          - arm: candidate
+            revision: 3f658eb7b8bb12d6435152b9a24cc363a18d24b4
+    env:
+      ARM: ${{ matrix.arm }}
+      SOURCE_SHA: ${{ matrix.revision }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: engine
+    steps:
+      - name: Checkout experiment tooling
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: MrKaiserMain/MAX-Engine
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: automation
+          persist-credentials: false
+      - name: Checkout immutable engine revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: MrKaiserMain/MAX-Engine
+          ref: ${{ matrix.revision }}
+          path: engine
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Test archive validation
+        working-directory: automation/max-native
+        run: python -m unittest -v test_trial_manifest
+      - name: Verify source
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'MrKaiserMain/MAX-Engine'
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git diff --exit-code HEAD
+      - uses: ./engine/.github/actions/toolchain
+        with:
+          cuda-version: "13.0.2"
+          cache-key: windows-2022
+          save: "false"
+      - name: Configure Qwen-only release
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=OFF
+          -DBASALT_MODELS=qwen4exp
+          -DBASALT_PYTHON_ENV=OFF
+          -DBASALT_CUDA_RUNPATH=OFF
+          -DCMAKE_CUDA_ARCHITECTURES=120
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache
+      - name: Check model registration
+        run: |
+          set -euo pipefail
+          test "$(tr -d '\r' < build/generated/builtin_models.inc)" = 'BASALT_BUILT_MODEL(qwen4exp)'
+      - name: Build
+        run: cmake --build build -j "$(nproc)"
+      - name: Package and verify
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git diff --exit-code HEAD
+          tag="v0.11.0-$ARM.$(printf '%.12s' "$SOURCE_SHA")"
+          python tools/package_release.py --tag "$tag" --platform windows-x64 --out dist
+          archive="dist/basalt-$tag-windows-x64.zip"
+          python ../automation/max-native/trial_manifest.py --archive "$archive" --bin bin --arm "$ARM" --revision "$SOURCE_SHA" --toolkit "$(nvcc --version)" --run-id "$GITHUB_RUN_ID"
+      - name: Upload non-release trial package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: max-abba-${{ matrix.arm }}-windows-x64
+          path: |
+            engine/dist/*.zip
+            engine/dist/*.manifest.json
+          if-no-files-found: error
+          retention-days: 14
