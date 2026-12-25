@@ -53,6 +53,10 @@ jobs:
         run: python --version
       - name: Verify all package bytes and Git coverage
         run: python verify_package.py --tracked
+      - name: Verify package with Windows PowerShell
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\VerifyPackage.ps1
       - name: Full offline regression suite
         run: python -m unittest discover -v
       - name: Parse PowerShell scripts (Windows)
