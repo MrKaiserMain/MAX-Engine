@@ -26,6 +26,10 @@ Application documentation is in `docs/README_RU.md`. Experimental native code is
 
 The pre-install Windows verifier checks the generated manifest's literal-string schema, validates portable paths, rejects duplicate keys and reparse points, and checks file hashes without requiring Python. It does not authenticate the manifest itself. The Git-aware Python verifier additionally checks repository coverage.
 
+## Workspace verification
+
+The browser fixture runs in Chromium on Linux CI with a mocked local API. It covers session recovery, streaming, tools, review, persistence, offline CPU mode and narrow/short viewports. Screenshots are saved as CI artifacts. Interrupted, truncated or rejected first responses restore the submitted prompt; a failed review keeps a successfully completed first answer. These checks do not measure real model quality or latency.
+
 ## Gateway overload handling
 
 The loopback gateway admits at most 16 concurrent HTTP handlers, including connections waiting to send headers. Excess connections receive a best-effort HTTP 503 with `Retry-After: 1` and are closed without reading their bodies. A connection reset is also possible if the client has already sent data. The separate inference gate still permits one active generation and returns HTTP 429 when busy. Clients should limit concurrency and retry with backoff; neither status implies that the model has failed. The worker limit is not a request-wide deadline or a guarantee of availability against a local client holding all slots.
