@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 
@@ -23,12 +24,31 @@ def unique_pairs(pairs):
     return out
 
 
+WINDOWS_FORBIDDEN = re.compile(r'[<>:"\\|?*\x00-\x1f]')
+WINDOWS_DEVICE = re.compile(r'(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9¹²³]|LPT[1-9¹²³])', re.IGNORECASE)
+
+
 def check_path(name):
-    if (not isinstance(name, str) or not name or '\\' in name or ':' in name or '\x00' in name
-            or any(part in ('', '.', '..') for part in name.split('/'))
+    if (not isinstance(name, str) or not name
+            or any(not part or part.endswith((' ', '.')) or WINDOWS_FORBIDDEN.search(part)
+                   or WINDOWS_DEVICE.fullmatch(part.split('.')[0].rstrip(' ')) for part in name.split('/'))
             or name.split('/')[0].casefold() in LOCAL_DIRS or name.casefold() in {p.casefold() for p in GIT_ONLY}):
         raise ValueError(f'Invalid package entry: {name!r}')
     return name
+
+
+def package_file(root, name):
+    """Require ordinary files and directories, without following reparse points."""
+    path = root
+    parts = name.split('/')
+    for i, part in enumerate(parts):
+        path = path / part
+        info = path.lstat()
+        reparse = getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        expected = stat.S_ISREG if i == len(parts) - 1 else stat.S_ISDIR
+        if reparse or not expected(info.st_mode):
+            raise ValueError(f'Expected regular package file: {name}')
+    return path
 
 
 def sha256(path):
@@ -47,19 +67,24 @@ def tracked_paths(root):
 
 def verify(root=ROOT, tracked=False):
     root = Path(root).resolve(strict=True)
-    manifest_path = root / 'PACKAGE_MANIFEST.json'
+    manifest_path = package_file(root, 'PACKAGE_MANIFEST.json')
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'), object_pairs_hook=unique_pairs)
     if not isinstance(manifest, dict) or manifest.get('algorithm') != 'SHA256':
         raise ValueError('Expected SHA256 package manifest')
     entries = manifest.get('files')
     if not isinstance(entries, dict) or not entries:
         raise ValueError('Empty or invalid package file list')
-    folded = set()
+    folded = {}
     for name, digest in entries.items():
         check_path(name)
-        if name.casefold() in folded:
-            raise ValueError(f'Case-insensitive path collision: {name}')
-        folded.add(name.casefold())
+        parts = name.split('/')
+        for i in range(1, len(parts) + 1):
+            prefix = '/'.join(parts[:i])
+            key = prefix.casefold()
+            entry = (prefix, i == len(parts))
+            if key in folded and folded[key] != entry:
+                raise ValueError(f'Package path collision: {prefix}')
+            folded[key] = entry
         if not isinstance(digest, str) or re.fullmatch(r'[0-9a-f]{64}', digest) is None:
             raise ValueError(f'Invalid SHA256 for: {name}')
     if tracked:
@@ -69,10 +94,9 @@ def verify(root=ROOT, tracked=False):
     errors = []
     for name, digest in entries.items():
         try:
-            resolved = (root / name).resolve(strict=True)
-            if not resolved.is_relative_to(root) or not resolved.is_file() or sha256(resolved) != digest:
+            if sha256(package_file(root, name)) != digest:
                 errors.append(name)
-        except OSError:
+        except (OSError, ValueError):
             errors.append(name)
     if errors:
         raise ValueError(f'Package verification failed: {", ".join(errors)}')
