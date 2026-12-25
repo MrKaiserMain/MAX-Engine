@@ -34,6 +34,8 @@ def event_batches(reader, *, event_limit=MAX_EVENT_BYTES, total_limit=MAX_STREAM
     a proxy to coalesce socket writes without waiting for another token.
     CR-only SSE is not supported; model APIs use LF or CRLF.
     The caller sets HTTP idle timeout; wall time is checked at read boundaries.
+    Deliver complete in-budget frames before reporting a later framing error,
+    regardless of how the transport splits the bytes.
     """
     frame=bytearray(); pending=bytearray(); data=[]; total=0; at_start=True
     read=getattr(reader,'read1',None)
@@ -41,20 +43,22 @@ def event_batches(reader, *, event_limit=MAX_EVENT_BYTES, total_limit=MAX_STREAM
     while True:
         if deadline is not None and clock() >= deadline:raise StreamError('Stream wall-time limit exceeded')
         allowance=total_limit-total
-        if allowance<=0:raise StreamError('Stream byte limit exceeded')
+        if allowance<0:raise StreamError('Stream byte limit exceeded')
         chunk=read(min(65536,allowance+1))
         if deadline is not None and clock() >= deadline:raise StreamError('Stream wall-time limit exceeded')
         if not chunk:
             if frame or pending:raise StreamError('Unterminated SSE event')
             return
+        overflow=len(chunk)>allowance
+        if overflow:chunk=chunk[:allowance]
         total+=len(chunk)
-        if total>total_limit:raise StreamError('Stream byte limit exceeded')
-        lines=chunk.split(b'\n');tail=lines.pop();batch=[]
+        lines=chunk.split(b'\n');tail=lines.pop();batch=[];error=None
         for part in lines:
             if pending:
                 pending.extend(part);line=bytes(pending)+b'\n';pending.clear()
             else:line=part+b'\n'
-            if len(frame)+len(line)>event_limit:raise StreamError('SSE event byte limit exceeded')
+            if len(frame)+len(line)>event_limit:
+                error='SSE event byte limit exceeded';break
             frame.extend(line)
             field=line[:-1]
             if field.endswith(b'\r'):field=field[:-1]
@@ -68,9 +72,12 @@ def event_batches(reader, *, event_limit=MAX_EVENT_BYTES, total_limit=MAX_STREAM
                 if value.startswith(b' '):value=value[1:]
                 data.append(value)
             elif field==b'data':data.append(b'')
-        pending.extend(tail)
-        if len(frame)+len(pending)>event_limit:raise StreamError('SSE event byte limit exceeded')
+        if error is None:
+            pending.extend(tail)
+            if len(frame)+len(pending)>event_limit:error='SSE event byte limit exceeded'
         if batch:yield batch
+        if error is not None:raise StreamError(error)
+        if overflow:raise StreamError('Stream byte limit exceeded')
 
 def events(reader, **kwargs):
     for batch in event_batches(reader,**kwargs):yield from batch
