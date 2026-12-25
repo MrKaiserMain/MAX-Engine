@@ -27,7 +27,7 @@ class NativeTests(unittest.TestCase):
             with self.assertRaises(ValueError):p.transform(s)
     def test_source_hash_guard(self):
         with tempfile.TemporaryDirectory() as d:
-            f=Path(d)/p.SOURCE;f.parent.mkdir(parents=True);f.write_text((LAB/'upstream_q15_excerpt.txt').read_text())
+            f=Path(d)/p.SOURCE;f.parent.mkdir(parents=True);f.write_bytes((LAB/'upstream_q15_excerpt.txt').read_bytes())
             with self.assertRaisesRegex(ValueError,'Wrong source blob'):p.generate(d)
             before=f.read_bytes()
             with patch.object(p,'BLOB',p.blob_sha(before)):
@@ -37,7 +37,7 @@ class NativeTests(unittest.TestCase):
     def test_git_apply_fixture(self):
         # The exact fetched upstream function, padded to its actual source line.
         with tempfile.TemporaryDirectory() as d:
-            f=Path(d)/p.SOURCE;f.parent.mkdir(parents=True);orig='// fixture\n'*383+(LAB/'upstream_q15_excerpt.txt').read_text();f.write_text(orig,encoding='utf-8')
+            f=Path(d)/p.SOURCE;f.parent.mkdir(parents=True);orig='// fixture\n'*383+(LAB/'upstream_q15_excerpt.txt').read_text();f.write_text(orig,encoding='utf-8',newline='\n')
             subprocess.run(['git','apply','--check',str(LAB/'stq_q15_split.patch')],cwd=d,check=True,capture_output=True)
             subprocess.run(['git','apply',str(LAB/'stq_q15_split.patch')],cwd=d,check=True,capture_output=True)
             self.assertEqual(f.read_text(),p.transform(orig))

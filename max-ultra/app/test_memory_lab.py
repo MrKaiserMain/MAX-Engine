@@ -11,7 +11,7 @@ class Lab(unittest.TestCase):
   a=m.configuration('x','anchor')['models'][0];b=m.configuration('x','ram4')['models'][0];self.assertEqual({k for k in a if a[k]!=b[k]},{'resident-budget-gib'});self.assertNotIn('resident-budget-gib',m.configuration('x','auto')['models'][0])
  def test_learn(self):
   with tempfile.TemporaryDirectory() as d:
-   f=Path(d)/'profile';q=m.configuration('x','anchor',learn=f)['models'][0];self.assertNotIn('expert-profile',q);self.assertEqual(q['expert-profile-save'],str(f));f.touch();self.assertEqual(m.configuration('x','anchor',learn=f)['models'][0]['expert-profile'],str(f))
+   f=Path(d).resolve()/'profile';q=m.configuration('x','anchor',learn=f)['models'][0];self.assertNotIn('expert-profile',q);self.assertEqual(q['expert-profile-save'],str(f));f.touch();self.assertEqual(m.configuration('x','anchor',learn=f)['models'][0]['expert-profile'],str(f))
  def test_pressure(self):
   self.assertTrue(m.pressure({'ram_available_mib':1000}));self.assertTrue(m.pressure({'ram_available_mib':9000,'commit_limit_mib':15000,'commit_used_mib':14500}));self.assertFalse(m.pressure({'ram_available_mib':2500}));self.assertFalse(m.pressure({}))
  def test_preflight(self):
@@ -33,6 +33,14 @@ class Lab(unittest.TestCase):
   srv=ThreadingHTTPServer(('127.0.0.1',0),H);t=threading.Thread(target=srv.serve_forever,daemon=True);t.start()
   try:
    r=m.ask(srv.server_port,'test');self.assertEqual(r['answer'],'42');self.assertEqual(r['completion_tokens'],2);self.assertIsNotNone(r['ttft_seconds'])
+   with patch.object(m.time,'monotonic',return_value=100.),patch.object(m,'events',side_effect=lambda reader,**kw:__import__('stream_guard').events(reader,total_limit=kw['total_limit'])):
+    r=m.ask(srv.server_port,'test');self.assertEqual(r['answer'],'42');self.assertIsNone(r['effective_tps'])
+   # A nonzero interval below display precision must remain eligible.
+   with patch.object(m.time,'monotonic',side_effect=[100.,100.0001,100.0003]),patch.object(m,'events',side_effect=lambda reader,**kw:__import__('stream_guard').events(reader,total_limit=kw['total_limit'])):
+    r=m.ask(srv.server_port,'test');self.assertAlmostEqual(r['seconds'],.0003);self.assertAlmostEqual(r['ttft_seconds'],.0001);self.assertTrue(m.eligible(self.row('ram4',r['seconds'])))
+   import session_bench as sb
+   with patch.object(sb.time,'monotonic',side_effect=[100.,100.00001,100.00002,100.00003]),patch.object(sb,'events',side_effect=lambda reader,**kw:__import__('stream_guard').events(reader,total_limit=kw['total_limit'])):
+    r=sb.request(srv.server_port,'qwen4',[{'role':'user','content':'test'}],'test');self.assertAlmostEqual(r['wall_s'],.00003)
   finally:srv.shutdown();srv.server_close();t.join()
  def test_pack_mtime(self):
   with tempfile.TemporaryDirectory() as d:

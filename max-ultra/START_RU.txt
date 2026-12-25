@@ -126,3 +126,9 @@ ENGINEERING_LAB.bat → 12 (C++20 CPU-бенчмарк без модели), 15 
 ENGINEERING LAB 6.3 (НЕОБЯЗАТЕЛЬНО)
 17 — CPU global-rank microbenchmark; 18 — отдельный исходный патч; 19 — Native Duel с text parity.
 См. docs/ENGINEERING_6.3.md. Штатный бинарник сохраняется.
+
+
+MAX ENGINE — ЛОКАЛЬНАЯ СБОРКА
+В репозитории MAX-Engine доступен отдельный запуск START_NATIVE.bat.
+Сначала установите STQ и соберите движок по docs/NATIVE_ENGINE.md.
+Обычная установка и запуск не изменяются. CUDA Toolkit нужен только для сборки.

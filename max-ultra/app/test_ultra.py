@@ -57,7 +57,7 @@ class ToolsTests(unittest.TestCase):
         with self.assertRaises(ValueError):run_tool('read_skill',id='../private')
     def test_knowledge_import_and_search(self):
         with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/'db.sqlite';t.seed(path);self.assertTrue(t.search_knowledge('память квантизация',3,path));f=Path(d)/'manual.md';f.write_text('quux_unique_example evidence',encoding='utf-8');t.import_text(f,path);t.import_text(f,path);rs=t.search_knowledge('quux_unique_example',5,path);self.assertEqual(len(rs),1);self.assertEqual(rs[0]['kind'],'user');self.assertEqual(rs[0]['source'],str(f));t.seed(path);self.assertEqual(len(t.search_knowledge('quux_unique_example',5,path)),1)
+            path=Path(d)/'db.sqlite';t.seed(path);self.assertTrue(t.search_knowledge('память квантизация',3,path));f=Path(d)/'manual.md';f.write_text('quux_unique_example evidence',encoding='utf-8');t.import_text(f,path);t.import_text(f,path);rs=t.search_knowledge('quux_unique_example',5,path);self.assertEqual(len(rs),1);self.assertEqual(rs[0]['kind'],'user');self.assertEqual(rs[0]['source'],str(f.resolve()));t.seed(path);self.assertEqual(len(t.search_knowledge('quux_unique_example',5,path)),1)
     def test_knowledge_no_fts_injection(self):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'db.sqlite';t.seed(path);self.assertIsInstance(t.search_knowledge('" OR * NEAR(\")',5,path),list)

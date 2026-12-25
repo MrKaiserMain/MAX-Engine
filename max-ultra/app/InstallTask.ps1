@@ -1,4 +1,4 @@
-﻿param([ValidateSet('InstallBasalt','InstallBase','InstallSwift','StartSelected','Stop','InstallOpenCode','OpenCode','Connect','Diagnostics','SelfTest','Smoke','Bench','Calibrate','TuneHybrid','TuneHybridFull','StartHybrid','StartTuned','Verify','Import','Support')][string]$Action='StartSelected')
+﻿param([ValidateSet('InstallBasalt','InstallBase','InstallSwift','StartSelected','StartNative','Stop','InstallOpenCode','OpenCode','Connect','Diagnostics','SelfTest','Smoke','Bench','Calibrate','TuneHybrid','TuneHybridFull','StartHybrid','StartTuned','Verify','Import','Support')][string]$Action='StartSelected')
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Layout.ps1')
 Initialize-MaxLayout
@@ -24,6 +24,7 @@ try {
             elseif($engine -eq 'polystrata'){Run-Script 'Launch.ps1' @('-Action','Start')}
             else{throw 'Unknown engine selection.'}
         }
+        'StartNative' {Run-Script 'NativeEngine.ps1'}
         'Stop' {Run-Script 'Launch.ps1' @('-Action','StopManaged')}
         'InstallOpenCode' {Run-Script 'Launch.ps1' @('-Action','InstallOpenCode')}
         'OpenCode' {Run-Script 'Launch.ps1' @('-Action','OpenCodeLocal')}

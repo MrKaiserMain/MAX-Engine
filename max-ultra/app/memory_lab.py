@@ -112,7 +112,7 @@ def ask(port,prompt,cap=384):
                 if text:parts.append(text)
                 if ch.get('finish_reason'):finish=ch['finish_reason']
         if not done or finish not in ('stop','length') or not parts:raise RuntimeError('Incomplete or empty SSE response')
-        elapsed=time.monotonic()-start;n=usage.get('completion_tokens');return {'seconds':round(elapsed,3),'ttft_seconds':round(first-start,3) if first else None,'completion_tokens':n,'effective_tps':round(n/elapsed,3) if isinstance(n,int) and n>0 else None,'finish':finish,'answer':''.join(parts)[:20000]}
+        elapsed=time.monotonic()-start;n=usage.get('completion_tokens');return {'seconds':elapsed,'ttft_seconds':first-start if first is not None else None,'completion_tokens':n,'effective_tps':round(n/elapsed,3) if isinstance(n,int) and n>0 and elapsed>0 else None,'finish':finish,'answer':''.join(parts)[:20000]}
     finally:c.close()
 
 def tool_probe(port):
@@ -225,7 +225,7 @@ def run_candidate(exe,pack,variant,port,out,agent=False,config_override=None,ext
                 if agent:
                     from session_bench import run_session
                     session=run_session(port,'qwen4','reuse','',**({'nonce':fixture_nonce} if fixture_nonce is not None else {}))
-                    row['session']=session;row['session_passed']=sum(r['correct'] for r in session);row['session_seconds']=round(sum(r.get('wall_s') or 0 for r in session),3)
+                    row['session']=session;row['session_passed']=sum(r['correct'] for r in session);row['session_seconds']=sum(r.get('wall_s') or 0 for r in session)
                 if extra_workloads:
                     from deep_benchmark import tool_trial,stream
                     def request_without_thinking(port,body,session,token):
@@ -238,7 +238,7 @@ def run_candidate(exe,pack,variant,port,out,agent=False,config_override=None,ext
                         r=ask(port,prompt,256);r['case']=name;r['correct']=r['finish']=='stop' and grade(r['answer'],expected);row['hybrid_extra'].append(r)
                 capture_metrics(port,out/(variant+'-metrics.txt'))
                 if after_workload is not None:row['diagnostics']=after_workload(port,out)
-                row['workload_seconds']=round(sum(r['seconds'] for r in row['workloads']),3)
+                row['workload_seconds']=sum(r['seconds'] for r in row['workloads'])
                 speeds=[r['effective_tps'] for r in row['workloads'] if r['effective_tps'] is not None];row['median_effective_tps']=statistics.median(speeds) if speeds else None
     except Exception as e:row['error']=str(e)[:400]
     finally:

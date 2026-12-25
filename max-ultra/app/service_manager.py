@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse, contextlib, http.client, json, os, re, signal, socket, subprocess, sys, time, uuid
 from pathlib import Path
 from max_paths import APP, CONFIG, LOGS
+from ultra_engine import hash_file, model_stamp
 
 ACTIVE = {'starting','loading','ready','degraded','stopping'}
 TERMINAL = {'stopped','failed'}
@@ -63,6 +64,40 @@ def health(port, engine, expected_instance=None):
     except (OSError,ValueError,http.client.HTTPException):return None
     finally:conn.close()
 
+def runtime_identity(spec, verify=False):
+    identity = spec.get('runtime_identity')
+    if identity is None:
+        return {'kind': 'standard'}
+    if (not isinstance(identity, dict) or set(identity) != {'kind', 'engine_sha256', 'config_sha256', 'model_stamp'}
+            or identity.get('kind') != 'local-max-engine' or spec.get('engine') != 'basalt'
+            or any(not isinstance(identity.get(key), str) or not re.fullmatch(r'[0-9a-f]{64}', identity[key])
+                   for key in ('engine_sha256', 'config_sha256', 'model_stamp'))):
+        raise ValueError('Invalid native runtime identity')
+    cmd = spec['engine_command']
+    if len(cmd) != 4 or cmd[1:3] != ['serve', '--config'] or not Path(cmd[3]).is_absolute():
+        raise ValueError('Unexpected native engine command')
+    if verify:
+        if hash_file(cmd[0]) != identity['engine_sha256'] or hash_file(cmd[3]) != identity['config_sha256']:
+            raise ValueError('Native binary or config changed after preflight')
+        native_model_path(spec, identity)
+    return dict(identity)
+
+
+def native_model_path(spec, identity):
+    """Bind the actual configured model to the stat snapshot captured by preflight."""
+    try:
+        models=json.loads(Path(spec['engine_command'][3]).read_text(encoding='utf-8'))['models']
+        if not isinstance(models,list) or len(models)!=1:
+            raise ValueError('Expected exactly one native model')
+        path=Path(models[0]['model'])
+        if not path.is_absolute():raise ValueError('Expected absolute native model path')
+        if model_stamp(path)!=identity['model_stamp']:
+            raise ValueError('Native model pack changed after preflight')
+        return path
+    except (OSError, KeyError, TypeError, IndexError) as exc:
+        raise ValueError('Native model pack or configuration unavailable after preflight') from exc
+
+
 def validate_spec(spec):
     if not isinstance(spec,dict) or spec.get('engine') not in ('basalt','polystrata'):
         raise ValueError('Invalid engine')
@@ -78,6 +113,7 @@ def validate_spec(spec):
     a,b=spec.get('backend_port',8080),spec.get('gateway_port',8090)
     if type(a) is not int or type(b) is not int or not (1024<=a<=65535 and 1024<=b<=65535) or a==b:
         raise ValueError('Invalid ports')
+    runtime_identity(spec)
     return a,b
 
 def launch(cmd,cwd,log,env):
@@ -141,10 +177,11 @@ class WindowsJob:
 
 def run(spec,config=CONFIG,logs=LOGS,poll=1.,startup_timeout=1800.):
     backend_port,gateway_port=validate_spec(spec)
+    identity=runtime_identity(spec)
     config,logs=Path(config),Path(logs);rid=spec['id'];directory=logs/rid
     directory.mkdir(parents=True,exist_ok=False)
     status_file=directory/'status.json';stop_file=directory/'stop.json'
-    state={'id':rid,'engine':spec['engine'],'state':'starting','gateway_port':gateway_port,'backend_port':backend_port,'started_at':time.time(),'heartbeat':time.time(),'owned':True,'error':None}
+    state={'id':rid,'engine':spec['engine'],'state':'starting','gateway_port':gateway_port,'backend_port':backend_port,'started_at':time.time(),'heartbeat':time.time(),'owned':True,'error':None,'runtime_identity':identity}
     engine=gateway=None;job=None;error=None;final='stopped'
     def publish(phase=None,**extra):
         if phase:state['state']=phase
@@ -157,8 +194,14 @@ def run(spec,config=CONFIG,logs=LOGS,poll=1.,startup_timeout=1800.):
             try:
                 if port_open(backend_port) or port_open(gateway_port):raise RuntimeError('Port occupied; no external process will be stopped.')
                 env=os.environ.copy();env['PYTHONUNBUFFERED']='1';env['QWENMAX_INSTANCE_ID']=rid
+                env['QWENMAX_RUNTIME_KIND']=identity['kind']
+                env['QWENMAX_ENGINE_SHA256']=identity.get('engine_sha256','')
+                env['QWENMAX_CONFIG_SHA256']=identity.get('config_sha256','')
+                env['QWENMAX_MODEL_STAMP']=identity.get('model_stamp','')
                 job=WindowsJob()
                 with open(directory/'engine.log','ab',buffering=0) as elog,open(directory/'gateway.log','ab',buffering=0) as glog:
+                    runtime_identity(spec, verify=True)
+                    native_pack=native_model_path(spec,identity) if identity['kind']=='local-max-engine' else None
                     engine=launch(spec['engine_command'],spec['engine_cwd'],elog,env);ej=job.assign(engine)
                     gateway=launch(spec['gateway_command'],spec['gateway_cwd'],glog,env);gj=job.assign(gateway)
                     publish('loading',engine_pid=engine.pid,gateway_pid=gateway.pid,windows_job=bool(ej and gj))
@@ -169,6 +212,8 @@ def run(spec,config=CONFIG,logs=LOGS,poll=1.,startup_timeout=1800.):
                         if gateway.poll() is not None:raise RuntimeError(f'Gateway exited with code {gateway.returncode}. See gateway.log.')
                         now=time.monotonic()
                         if now-last>=max(8. if seen_ready else 2.,poll):
+                            if native_pack is not None and model_stamp(native_pack)!=identity['model_stamp']:
+                                raise RuntimeError('Native model pack changed during run')
                             h=health(gateway_port,spec['engine'],rid);last=now
                             if h is True:seen_ready=True;publish('ready')
                             elif seen_ready:publish('degraded')

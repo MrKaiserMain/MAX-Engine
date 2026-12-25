@@ -55,5 +55,10 @@ function Get-MaxPython {
     foreach ($p in @((Join-Path $BasaltHome '.venv\Scripts\python.exe'),(Join-Path $PolyHome 'terminal\.venv\Scripts\python.exe'),(Join-Path $RuntimeRoot 'max-python\Scripts\python.exe'))) {
         if (Test-Path -LiteralPath $p -PathType Leaf) { return $p }
     }
+    if ($MaxPortable -and (Split-Path -Leaf $HomeRoot) -eq 'max-ultra') {
+        $repo=Split-Path -Parent $HomeRoot
+        $p=Join-Path $repo '.venv\Scripts\python.exe'
+        if ((Test-Path -LiteralPath (Join-Path $repo 'CMakeLists.txt') -PathType Leaf) -and (Test-Path -LiteralPath $p -PathType Leaf)) { return $p }
+    }
     return $null
 }

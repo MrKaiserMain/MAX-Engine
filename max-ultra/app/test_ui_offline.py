@@ -3,7 +3,6 @@ This does not test browser-to-loopback HTTP or real inference.
 """
 import json,shutil,os
 from pathlib import Path
-from playwright.sync_api import sync_playwright
 from ultra_tools import TOOLS,listskills
 ROOT=Path(__file__).resolve().parent
 FIXTURE=r'''window.__stored={};Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>window.__stored[k]??null,setItem:(k,v)=>{window.__stored[k]=v},removeItem:k=>{delete window.__stored[k]}}});window.__requests=[];window.fetch=async (url,options={})=>{
@@ -22,6 +21,7 @@ FIXTURE=r'''window.__stored={};Object.defineProperty(window,'localStorage',{conf
  if(url==='/v1/chat/completions'){const answer=payload.messages.at(-1)?.content==='Кодовый тест'?'Пример:\n```html\n<img src=x onerror=alert(1)>\n```':'Привет';const data=['data: '+JSON.stringify({choices:[{delta:{content:answer},finish_reason:null}]}),'data: '+JSON.stringify({choices:[{delta:{},finish_reason:'stop'}]}),'data: [DONE]'].join('\n\n')+'\n\n';return new Response(data,{status:200,headers:{'Content-Type':'text/event-stream'}})}
  return new Response('not found',{status:404});};'''.replace('LOCALCATALOG',json.dumps({'tools':__import__('local_workbench').catalog()},ensure_ascii=False)).replace('CATALOG',json.dumps({'skills':listskills(),'tools':list(TOOLS)},ensure_ascii=False))
 def main():
+    from playwright.sync_api import sync_playwright
     html=(ROOT/'dashboard.html').read_text(encoding='utf-8').replace('<body>','<body><script>'+FIXTURE+'</script>',1)
     with sync_playwright() as p:
         exe=shutil.which('chromium') or shutil.which('google-chrome');browser=p.chromium.launch(executable_path=exe,headless=True,args=['--no-sandbox']);page=browser.new_page(viewport={'width':1360,'height':1000},device_scale_factor=1);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(html)

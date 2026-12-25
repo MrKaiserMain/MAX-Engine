@@ -38,13 +38,13 @@ class KnowledgeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'db';t.seed(path);f=Path(d)/'notes.txt';f.write_text('Абстракционирование в тестовом примере.',encoding='utf-8');t.import_text(f,path)
             result=t.search_knowledge('абстракционирования',5,path)
-            self.assertTrue(any(x['source']==str(f) for x in result))
+            self.assertTrue(any(x['source']==str(f.resolve()) for x in result))
     def test_unchanged_import_preserves_ids_and_edits_update(self):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'db';f=Path(d)/'notes.txt';f.write_text('unique_example_42',encoding='utf-8')
             self.assertTrue(t.import_text(f,path)['changed']);before=t.search_knowledge('unique_example_42',5,path)
             self.assertFalse(t.import_text(f,path)['changed']);self.assertEqual(t.search_knowledge('unique_example_42',5,path),before)
-            f.write_text('different_unique_73',encoding='utf-8');self.assertTrue(t.import_text(f,path)['changed']);self.assertTrue(t.search_knowledge('different_unique_73',5,path));self.assertFalse(t.search_knowledge('uniquedeletedmarker',5,path));c=t.connect_db(path);self.assertEqual(c.execute("SELECT body FROM knowledge WHERE source=? AND kind='user'",(str(f),)).fetchall(),[('different_unique_73',)]);c.close()
+            f.write_text('different_unique_73',encoding='utf-8');self.assertTrue(t.import_text(f,path)['changed']);self.assertTrue(t.search_knowledge('different_unique_73',5,path));self.assertFalse(t.search_knowledge('uniquedeletedmarker',5,path));c=t.connect_db(path);self.assertEqual(c.execute("SELECT body FROM knowledge WHERE source=? AND kind='user'",(str(f.resolve()),)).fetchall(),[('different_unique_73',)]);c.close()
     def test_seed_migration_and_count(self):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'db';c=t.connect_db(path)
@@ -64,7 +64,7 @@ class KnowledgeTests(unittest.TestCase):
     def test_exact_lookup_precedes_prefix_fallback(self):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'db';f=Path(d)/'exact.md';f.write_text('абстракционирования',encoding='utf-8');t.import_text(f,path)
-            self.assertEqual(t.search_knowledge('абстракционирования',1,path)[0]['source'],str(f))
+            self.assertEqual(t.search_knowledge('абстракционирования',1,path)[0]['source'],str(f.resolve()))
 
 class KnowledgeHTTP(unittest.TestCase):
     @classmethod

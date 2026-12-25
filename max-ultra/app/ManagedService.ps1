@@ -1,8 +1,10 @@
 ﻿# Dot-source after Layout.ps1. The supervisor owns only the two children it starts.
-function Start-MaxManagedPair([string]$Python,[string]$Engine,[string[]]$EngineCommand,[string]$EngineCwd,[string[]]$GatewayCommand) {
+function Start-MaxManagedPair([string]$Python,[string]$Engine,[string[]]$EngineCommand,[string]$EngineCwd,[string[]]$GatewayCommand,$RuntimeIdentity=$null) {
     $id=[Guid]::NewGuid().ToString('N')
     $spec=Join-Path $ConfigRoot ('launch-'+$id+'.json')
-    Write-MaxJson $spec @{id=$id;engine=$Engine;engine_command=@($EngineCommand);engine_cwd=$EngineCwd;gateway_command=@($GatewayCommand);gateway_cwd=$AppRoot;backend_port=8080;gateway_port=8090}
+    $descriptor=@{id=$id;engine=$Engine;engine_command=@($EngineCommand);engine_cwd=$EngineCwd;gateway_command=@($GatewayCommand);gateway_cwd=$AppRoot;backend_port=8080;gateway_port=8090}
+    if($null -ne $RuntimeIdentity){$descriptor.runtime_identity=$RuntimeIdentity}
+    Write-MaxJson $spec $descriptor
     $manager=Join-Path $AppRoot 'service_manager.py'
     $logdir=Join-Path $LogsRoot $id
     $argsLine='"{0}" run --spec "{1}"' -f $manager,$spec

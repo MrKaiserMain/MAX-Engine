@@ -46,7 +46,7 @@ def request(port,model,messages,session,token='',timeout=180):
                 if choice.get('finish_reason'):finish=choice['finish_reason']
         if not done or finish not in ('stop','length','tool_calls'):raise RuntimeError('Incomplete SSE stream')
         details=usage.get('prompt_tokens_details') or {}; cached=details.get('cached_tokens',usage.get('cached_tokens')) if isinstance(details,dict) else None
-        return {'answer':''.join(content).strip(),'wall_s':round(time.monotonic()-start,4),'first_event_s':first,'first_visible_s':visible,'finish':finish,'prompt_tokens':usage.get('prompt_tokens'),'completion_tokens':usage.get('completion_tokens'),'cached_tokens':cached}
+        return {'answer':''.join(content).strip(),'wall_s':time.monotonic()-start,'first_event_s':first,'first_visible_s':visible,'finish':finish,'prompt_tokens':usage.get('prompt_tokens'),'completion_tokens':usage.get('completion_tokens'),'cached_tokens':cached}
     finally:conn.close()
 
 def run_session(port,model,mode,token,requester=request,nonce=None):
