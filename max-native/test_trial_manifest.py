@@ -25,7 +25,10 @@ class TrialManifestTests(unittest.TestCase):
                 if name != skip:
                     z.write(self.bin / name, f'{self.top}/bin/{name}')
             if extra:
-                z.writestr(extra, b'extra')
+                # Bypass the platform-dependent normalization on construction.
+                info = zipfile.ZipInfo('placeholder')
+                info.filename = extra
+                z.writestr(info, b'extra')
 
     def get(self, arm='candidate', revision=None, run_id='123'):
         return manifest(self.archive, self.bin, arm, revision or self.revision, '13.0.2', run_id)
@@ -70,9 +73,11 @@ class TrialManifestTests(unittest.TestCase):
 
     def test_unsafe_members(self):
         for name in ('../escape', f'{self.top}/../escape', f'{self.top}/C:bad',
-                     f'{self.top}/bin\\evil', f'{self.top}//bad'):
+                     f'{self.top}/bin\\evil', f'{self.top}//bad', f'{self.top}/bad\0name'):
             with self.subTest(name=name):
                 self.pack(extra=name)
+                with zipfile.ZipFile(self.archive) as z:
+                    self.assertEqual(z.infolist()[-1].orig_filename, name)
                 with self.assertRaises(ValueError):
                     self.get()
 

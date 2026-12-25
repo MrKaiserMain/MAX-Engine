@@ -35,11 +35,12 @@ def manifest(archive, bin_dir, arm, revision, toolkit, run_id):
     if archive.name != expected_top + '.zip':
         raise ValueError('unexpected archive name')
     with zipfile.ZipFile(archive) as z:
-        members = z.namelist()
         keys = set()
-        for name in members:
+        for info in z.infolist():
+            # zipfile can normalize backslashes on Windows and truncate NULs.
+            name = info.orig_filename
             path = PurePosixPath(name)
-            if (not path.parts or path.parts[0] != expected_top or path.is_absolute()
+            if (name != info.filename or not path.parts or path.parts[0] != expected_top or path.is_absolute()
                     or '..' in path.parts or '\\' in name or ':' in name
                     or name.rstrip('/') != path.as_posix()):
                 raise ValueError('unsafe archive member')
