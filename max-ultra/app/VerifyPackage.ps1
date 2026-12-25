@@ -19,6 +19,16 @@ function Get-PackageFile([string]$Name) {
     return $path
 }
 
+# Use the .NET hash implementation; no PowerShell utility module is required.
+function Get-PackageHash([string]$Path) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [IO.File]::OpenRead($Path)
+        try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
+        finally { $stream.Dispose() }
+    } finally { $sha.Dispose() }
+}
+
 try {
     $raw = [IO.File]::ReadAllText((Get-PackageFile 'PACKAGE_MANIFEST.json'), [Text.UTF8Encoding]::new($false, $true))
     # The generated manifest uses literal strings, not JSON escape sequences.
@@ -60,7 +70,7 @@ try {
     foreach ($entry in $entries.GetEnumerator()) {
         try {
             $path = Get-PackageFile $entry.Key
-            $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            $actual = Get-PackageHash $path
             if ($actual -cne $entry.Value) { $bad += "$($entry.Key) (SHA256 mismatch: expected $($entry.Value), got $actual)" }
         } catch { $bad += "$($entry.Key) ($($_.Exception.Message))" }
     }
