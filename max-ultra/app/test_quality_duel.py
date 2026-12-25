@@ -88,6 +88,33 @@ class QualityDuelTests(unittest.TestCase):
             arms = self.four_runs(); change(arms)
             with self.assertRaises(ValueError): q.abba(*arms)
 
+    def test_abba_label_or_version_only_is_not_a_distinct_execution(self):
+        for rename_version in (False, True):
+            arms = self.four_runs()
+            for i in (1, 2):
+                arms[i].update(mode=arms[0]['mode'], label='Swift')
+                if rename_version:
+                    for k in ('health_before', 'health_after'):
+                        arms[i][k]['version'] = 'renamed'
+            with self.assertRaises(ValueError):
+                q.abba(*arms)
+        arms = self.four_runs()
+        for r in arms:
+            for k in ('health_before', 'health_after'):
+                r[k].pop('model_stamp')
+        for i in (1, 2):
+            arms[i].update(mode=arms[0]['mode'], label='Swift')
+        with self.assertRaises(ValueError):
+            q.abba(*arms)
+
+    def test_abba_same_mode_distinct_model_stamp(self):
+        arms = self.four_runs()
+        for i in (1, 2):
+            arms[i].update(mode=arms[0]['mode'], label='Swift')
+            for k in ('health_before', 'health_after'):
+                arms[i][k]['model_stamp'] = 'd'*64
+        self.assertTrue(q.abba(*arms)['speed_eligible'])
+
     def test_abba_unstable_or_incomplete_cannot_win(self):
         arms = self.four_runs(); arms[3]['rows'][0]['correct'] = False
         self.assertFalse(q.abba(*arms)['speed_eligible'])

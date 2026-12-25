@@ -185,13 +185,32 @@ def arm_key(report):
              'engine_sha256', 'config_sha256', 'model_stamp')])
 
 
+def has_runtime_fingerprints(report):
+    return all(isinstance(report['health_before'].get(k), str) and
+               len(report['health_before'][k]) == 64 and
+               all(c in '0123456789abcdef' for c in report['health_before'][k])
+               for k in ('engine_sha256', 'config_sha256', 'model_stamp'))
+
+
+def execution_key(report, fingerprinted):
+    # Labels, version names and runtime descriptions are not independent
+    # executions. When fingerprints exist, distinguish actual configuration
+    # or agent mode instead. Without them the result remains descriptive.
+    if fingerprinted:
+        return (report['mode'], *[report['health_before'][k] for k in
+                ('engine_sha256', 'config_sha256', 'model_stamp')])
+    return arm_key(report)[1:]
+
+
 def abba(a1, b1, b2, a2):
     """Four separate sequential runs. No pooling of repeated tasks as new trials."""
     reports = (a1, b1, b2, a2)
     rows = tuple(validate(r) for r in reports)
     if any(r['protocol'] != a1['protocol'] or hardware_key(r['hardware']) != hardware_key(a1['hardware']) for r in reports):
         raise ValueError('ABBA protocol or hardware mismatch')
-    if arm_key(a1) != arm_key(a2) or arm_key(b1) != arm_key(b2) or arm_key(a1) == arm_key(b1):
+    fingerprinted = all(has_runtime_fingerprints(r) for r in reports)
+    if (arm_key(a1) != arm_key(a2) or arm_key(b1) != arm_key(b2) or
+            execution_key(a1, fingerprinted) == execution_key(b1, fingerprinted)):
         raise ValueError('ABBA arm identity mismatch')
     ids = set()
     end = 0
@@ -211,11 +230,6 @@ def abba(a1, b1, b2, a2):
     usage_known = all(row['completion_tokens'] is not None for arm in rows for row in arm.values())
     # Labels and metadata alone do not prove bytes. Require runtime stamps for
     # any automatically eligible speed result; still show descriptive timings.
-    stamps = ('engine_sha256', 'config_sha256', 'model_stamp')
-    fingerprinted = all(isinstance(r['health_before'].get(k), str) and
-                        len(r['health_before'][k]) == 64 and
-                        all(c in '0123456789abcdef' for c in r['health_before'][k])
-                        for r in reports for k in stamps)
     totals = [sum(arm[k]['seconds'] for k in common) for arm in rows]
     speedups = [totals[1]/totals[0], totals[2]/totals[3]] if common and not any(errors) else None
     eligible = bool(common and stable and not any(errors) and usage_known and fingerprinted)
