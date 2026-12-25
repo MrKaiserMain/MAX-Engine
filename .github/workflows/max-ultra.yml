@@ -1,6 +1,12 @@
 name: MAX ULTRA offline checks
 
 on:
+  push:
+    branches:
+      - 'max/ultra-reliability-integration'
+    paths:
+      - 'max-ultra/**'
+      - '.github/workflows/max-ultra.yml'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
