@@ -1,6 +1,7 @@
 // src/models/qwen4exp/decode/expert_dispatch.cpp - the pool's side of a layer: which routed experts go where.
 #include "basalt/core/expert_source.hpp"
 #include "basalt/core/expert_tier.hpp"
+#include "route_advice.hpp"
 #include "basalt/models/qwen4exp/decode/expert_dispatch.hpp"
 #include "basalt/core/load_progress.hpp"
 #include "basalt/adapter/bank.hpp"
@@ -44,16 +45,10 @@ namespace basalt::core {
 // Read-ahead for what the CPU tier may read from the file: every routed id that no GPU holds.
 static void advise_routed(ExpertDispatch& d, const int32_t* ids, int64_t n) {
     int32_t want[128];
-    int64_t m = 0;
-    for (int64_t i = 0; i < n && m < 128; ++i) {
-        const int32_t e = ids[i];
-        if (e < 0 || e >= d.n_expert) continue;
-        if (d.host_res != nullptr && d.host_res[(size_t) d.layers * (size_t) d.n_expert + (size_t) e] >= 0) continue;
-        if (d.peer != nullptr && d.peer->has(d.layers, e)) continue;
-        bool seen = false;
-        for (int64_t j = 0; j < m && !seen; ++j) seen = want[j] == e;
-        if (!seen) want[m++] = e;
-    }
+    const int64_t m = dispatch_detail::collect_route_advice(ids, n, d.n_expert, want, [&](int32_t e) {
+        if (d.host_res != nullptr && d.host_res[(size_t) d.layers * (size_t) d.n_expert + (size_t) e] >= 0) return false;
+        return d.peer == nullptr || !d.peer->has(d.layers, e);
+    });
     if (m > 0) d.src->advise_cpu(d.layers, want, m);
 }
 
