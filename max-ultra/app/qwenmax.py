@@ -3,7 +3,6 @@
 import argparse, csv, http.client, json, os, re, secrets, sqlite3, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 VERSION = '6.3.0'
@@ -120,8 +119,17 @@ class Handler(BaseHTTPRequestHandler):
     def s(self): return self.server.state
     def safe_origin(self):
         port=self.server.server_port
-        return self.headers.get('Host','').lower() in (f'127.0.0.1:{port}',f'localhost:{port}') and self.headers.get('Origin') in (None,f'http://127.0.0.1:{port}',f'http://localhost:{port}')
-    def auth(self): return not self.s.token or secrets.compare_digest(self.headers.get('Authorization',''), 'Bearer '+self.s.token)
+        hosts=self.headers.get_all('Host',[]); origins=self.headers.get_all('Origin',[])
+        return (len(hosts)==1 and hosts[0].lower() in (f'127.0.0.1:{port}',f'localhost:{port}')
+                and (not origins or len(origins)==1 and origins[0] in (f'http://127.0.0.1:{port}',f'http://localhost:{port}')))
+    def auth(self):
+        if not self.s.token:return True
+        values=self.headers.get_all('Authorization',[]); expected='Bearer '+self.s.token
+        return len(values)==1 and values[0].isascii() and expected.isascii() and secrets.compare_digest(values[0],expected)
+    def request_path(self):
+        if not self.path.startswith('/') or '#' in self.path:
+            return None
+        return self.path.partition('?')[0]
     def respond(self,status,payload,content_type='application/json; charset=utf-8'):
         raw=payload if isinstance(payload,bytes) else dump(payload)
         self.send_response(status); self.send_header('Content-Type',content_type); self.send_header('Content-Length',str(len(raw)))
@@ -129,7 +137,8 @@ class Handler(BaseHTTPRequestHandler):
     def error(self, code, message): self.respond(code,{'error':{'message':message,'type':'qwen_max_error'}})
     def do_GET(self):
         if not self.safe_origin(): return self.error(403,'Local origin required')
-        path=urlsplit(self.path).path
+        path=self.request_path()
+        if path is None:return self.error(400,'Origin-form request target required')
         if path=='/': return self.respond(200,(ROOT/'dashboard.html').read_bytes(),'text/html; charset=utf-8')
         if path=='/health':
             ready,ctx=self.s.health()
@@ -162,20 +171,24 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.safe_origin(): return self.error(403,'Local origin required')
         if not self.auth(): return self.error(401,'Bearer token required')
-        path=urlsplit(self.path).path
+        path=self.request_path()
+        if path is None:return self.error(400,'Origin-form request target required')
         if path not in ('/v1/chat/completions','/v1/ultra/chat','/ultra/knowledge/search','/ultra/knowledge/context','/ultra/local/run'): return self.error(404,'Only Chat Completions and opt-in Ultra chat are supported')
-        if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json': return self.error(415,'application/json required')
+        lengths=self.headers.get_all('Content-Length',[]); types=self.headers.get_all('Content-Type',[])
+        if self.headers.get_all('Transfer-Encoding',[]) or len(lengths)!=1 or len(types)>1:
+            return self.error(400,'Ambiguous request framing')
+        if not re.fullmatch(r'[0-9]+',lengths[0]):return self.error(400,'Invalid Content-Length')
+        if not types or types[0].split(';')[0].strip().lower()!='application/json':return self.error(415,'application/json required')
         try:
             self.connection.settimeout(30)
-            n=int(self.headers.get('Content-Length','0'))
-            if not 0<n<=MAX_BODY: return self.error(413,'Request too large or empty')
-            if self.headers.get('Transfer-Encoding') or len(self.headers.get_all('Content-Length',[])) != 1:
-                return self.error(400,'Ambiguous request framing')
+            n=int(lengths[0])
+            if not 0<n<=MAX_BODY:return self.error(413,'Request too large or empty')
             if path=='/ultra/local/run' and n>256*1024: return self.error(413,'Tool request exceeds 256 KiB')
             raw=self.rfile.read(n)
             if len(raw)!=n: raise ValueError('Incomplete request body')
-            body=strict_json(raw)
+            body=strict_json(raw.decode('utf-8'))
             if not isinstance(body,dict): raise ValueError('JSON object required')
+            if path not in ('/v1/chat/completions','/v1/ultra/chat'):dump(body)  # Reject unpaired Unicode surrogates.
             if path=='/ultra/local/run':
                 from local_workbench import execute
                 if not self.s.local_gate.acquire(blocking=False): return self.error(429,'Local tool is busy')
@@ -200,19 +213,20 @@ class Handler(BaseHTTPRequestHandler):
                 except (OSError, sqlite3.Error): return self.error(503,'Knowledge database unavailable')
             if self.s.local_only:return self.error(503,'Local laboratory only; start a model through START_MAX.bat for inference')
             req,effort=prepare(body,self.s.upstream_model,self.s.context)
+            encoded=dump(req)
             if path=='/v1/ultra/chat' and body.get('model')=='qwen-base': raise ValueError('Raw baseline is intentionally tool-free on this endpoint')
         except (ValueError,TypeError,UnicodeError,TimeoutError,RecursionError) as e: return self.error(400,str(e))
         self.connection.settimeout(600)
         # Allow a bounded handoff after the preceding HTTP response becomes visible.
         if not self.s.gate.acquire(timeout=0.25): return self.error(429,'Local model is busy; retry after current request finishes')
-        self.s.generating.set()
-        conn=self.s.connect(); t=time.monotonic(); ok=False; sent=False
-        metrics=RequestMetrics(n)
-        headers=self.s.headers()
-        for k in ('x-opencode-session-id','x-session-id','x-session-affinity','x-llm-flow-id','x-claude-code-session-id'):
-            v=self.headers.get(k)
-            if v and len(v)<=256 and re.fullmatch(r'[A-Za-z0-9._:-]+',v): headers[k]=v
+        conn=None; metrics=None; t=time.monotonic(); ok=False; sent=False
         try:
+            self.s.generating.set()
+            metrics=RequestMetrics(n)
+            headers=self.s.headers()
+            for k in ('x-opencode-session-id','x-session-id','x-session-affinity','x-llm-flow-id','x-claude-code-session-id'):
+                values=self.headers.get_all(k,[])
+                if len(values)==1 and len(values[0])<=256 and re.fullmatch(r'[A-Za-z0-9._:-]+',values[0]):headers[k]=values[0]
             if path=='/v1/ultra/chat':
                 from ultra_agent import complete
                 def invoke(payload):
@@ -230,7 +244,8 @@ class Handler(BaseHTTPRequestHandler):
                 if metrics.stream_error or metrics.finish is None:
                     sent=True;return self.error(502,'Invalid final completion from local engine')
                 raw=dump(result); metrics.response_bytes=len(raw); sent=True; self.respond(200,raw);ok=True;return
-            conn.request('POST','/v1/chat/completions',body=dump(req),headers=headers); r=conn.getresponse()
+            conn=self.s.connect()
+            conn.request('POST','/v1/chat/completions',body=encoded,headers=headers); r=conn.getresponse()
             ct=r.getheader('Content-Type','application/json')
             if req.get('stream') and r.status==200 and 'text/event-stream' in ct:
                 self.send_response(200); self.send_header('Content-Type',ct); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Connection','close'); self.end_headers(); sent=True
@@ -263,7 +278,12 @@ class Handler(BaseHTTPRequestHandler):
                 try: self.error(502,'Local backend unavailable or timed out. Check the active engine window.')
                 except OSError: pass
         finally:
-            conn.close(); self.s.record(effort,time.monotonic()-t,ok,metrics); self.s.generating.clear(); self.s.gate.release()
+            try:
+                if conn is not None:conn.close()
+            finally:
+                try:self.s.record(effort,time.monotonic()-t,ok,metrics)
+                finally:
+                    self.s.generating.clear(); self.s.gate.release()
 
 
 def server(state,port=8090):
