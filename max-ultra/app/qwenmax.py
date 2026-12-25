@@ -254,8 +254,9 @@ class Handler(BaseHTTPRequestHandler):
             conn=self.s.connect()
             conn.request('POST','/v1/chat/completions',body=encoded,headers=headers); r=conn.getresponse()
             ct=r.getheader('Content-Type','application/json')
-            if req.get('stream') and r.status==200 and 'text/event-stream' in ct:
-                self.send_response(200); self.send_header('Content-Type',ct); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Connection','close'); self.end_headers(); sent=True
+            media_type=ct.split(';',1)[0].strip().lower()
+            if req.get('stream') and r.status==200 and media_type=='text/event-stream':
+                self.send_response(200); self.send_header('Content-Type','text/event-stream; charset=utf-8'); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Connection','close'); self.end_headers(); sent=True
                 completed=False;invalid=False
                 # Parse available bytes, and forward each batch immediately.
                 # No wait for a future token just to fill a buffer.
@@ -273,13 +274,27 @@ class Handler(BaseHTTPRequestHandler):
                     if completed or invalid:break
                 ok=completed and not metrics.stream_error and metrics.finish is not None
             else:
+                # Validate the entire non-stream response before sending client headers.
+                if media_type!='application/json' and not (media_type.startswith('application/') and media_type.endswith('+json')):
+                    sent=True; return self.error(502,'Unexpected backend response content type')
                 data=r.read(MAX_BODY+1)
-                if len(data)>MAX_BODY: sent=True; return self.error(502,'Backend response exceeds 8 MiB')
                 metrics.response_bytes=len(data)
-                if 'json' in ct:
-                    try:metrics.observe_json(strict_json(data))
-                    except (ValueError,TypeError,RecursionError):metrics.stream_error=True
-                sent=True; self.respond(r.status,data,ct); ok=200<=r.status<300 and not metrics.stream_error and metrics.finish is not None
+                if len(data)>MAX_BODY: sent=True; return self.error(502,'Backend response exceeds 8 MiB')
+                if r.length not in (0,None): sent=True; return self.error(502,'Incomplete backend response')
+                try:
+                    obj=strict_json(data.decode('utf-8'))
+                    if not isinstance(obj,dict):raise ValueError('JSON object required')
+                    if 200<=r.status<300:
+                        choices=obj.get('choices')
+                        if (obj.get('error') is not None or not isinstance(choices,list) or not choices
+                                or any(not isinstance(c,dict) or not isinstance(c.get('message'),dict)
+                                       or c.get('finish_reason') not in ('stop','length','tool_calls','content_filter','function_call') for c in choices)):
+                            raise ValueError('Incomplete completion')
+                    elif not 400<=r.status<600:raise ValueError('Unexpected HTTP status')
+                    metrics.observe_json(obj)
+                except (ValueError,TypeError,RecursionError):
+                    metrics.stream_error=True; sent=True; return self.error(502,'Invalid JSON completion or error from local engine')
+                sent=True; self.respond(r.status,data); ok=200<=r.status<300 and not metrics.stream_error and metrics.finish is not None
         except (OSError,http.client.HTTPException,StreamError):
             if not sent:
                 try: self.error(502,'Local backend unavailable or timed out. Check the active engine window.')
