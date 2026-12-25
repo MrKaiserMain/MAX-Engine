@@ -17,6 +17,7 @@ POLICY = ('Qwen MAX: solve the actual task with evidence. Inspect relevant files
 FAST_RE = re.compile(r'^(переведи|translate|исправь опечатк|что значит|what does|привет|hello|hi\b|сократи|summarize\b)', re.I)
 DEEP_RE = re.compile(r'архитектур|аудит|уязвим|deadlock|race condition|security audit|prove\b|докажи|оптимиз|refactor|migration|миграц|регресси|root cause|первопричин', re.I)
 MAX_BODY = 8 * 1024 * 1024
+MAX_HANDLERS = 16
 
 
 def dump(x): return json.dumps(x, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
@@ -292,8 +293,40 @@ class Handler(BaseHTTPRequestHandler):
                     self.s.generating.clear(); self.s.gate.release()
 
 
+class GatewayServer(ThreadingHTTPServer):
+    """Bound workers before parsing headers or allocating request bodies."""
+    def __init__(self, address, handler):
+        self.worker_slots = threading.BoundedSemaphore(MAX_HANDLERS)
+        super().__init__(address, handler)
+
+    def process_request(self, request, client_address):
+        if not self.worker_slots.acquire(blocking=False):
+            # Best-effort overload response; do not spawn another worker or read the body.
+            try:
+                request.settimeout(.1)
+                request.sendall(b'HTTP/1.0 503 Service Unavailable\r\n'
+                                b'Connection: close\r\nRetry-After: 1\r\n'
+                                b'Content-Length: 0\r\nCache-Control: no-store\r\n\r\n')
+            except OSError:
+                pass
+            finally:
+                self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self.worker_slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.worker_slots.release()
+
+
 def server(state,port=8090):
-    srv=ThreadingHTTPServer(('127.0.0.1',port),Handler); srv.state=state; return srv
+    srv=GatewayServer(('127.0.0.1',port),Handler); srv.state=state; return srv
 
 
 def config(version,port,context,token):
