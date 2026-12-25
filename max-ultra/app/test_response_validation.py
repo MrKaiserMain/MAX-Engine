@@ -127,7 +127,9 @@ class ResponseValidationTests(unittest.TestCase):
         self.reject(VALID.replace(b'ok', b'\\ud800'), ultra=True)
 
     def test_ultra_rejects_truncated_second_tool_round(self):
-        call = b'{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"x","type":"function","function":{"name":"calculate","arguments":"{\"expression\":\"6*7\"}"}}]},"finish_reason":"tool_calls"}]}'
+        call = dump({'choices': [{'message': {'role': 'assistant', 'content': None, 'tool_calls': [
+            {'id': 'x', 'type': 'function', 'function': {'name': 'calculate', 'arguments': '{"expression":"6*7"}'}}
+        ]}, 'finish_reason': 'tool_calls'}]})
         self.reject(VALID, ultra=True, prompt='calculate 6*7', preceding=(call,), length=len(VALID)+20)
         self.assertTrue(self.responses.empty())
 
