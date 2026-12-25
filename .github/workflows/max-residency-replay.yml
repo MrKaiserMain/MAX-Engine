@@ -1,0 +1,33 @@
+name: MAX residency replay offline
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'max-native/residency_replay.py'
+      - 'max-native/test_residency_replay.py'
+      - 'max-ultra/engine_lab/cache_planner.py'
+      - 'max-ultra/engine_lab/pack_layout.py'
+      - '.github/workflows/max-residency-replay.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.repository == 'MrKaiserMain/MAX-Engine' && github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Test replay
+        working-directory: max-native
+        run: python -m unittest -v test_residency_replay
+        env:
+          PYTHONPATH: ../max-ultra/engine_lab
