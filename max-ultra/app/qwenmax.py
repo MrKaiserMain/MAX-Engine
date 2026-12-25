@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 VERSION = '6.3.0'
 from max_paths import CONFIG
-from performance import RequestMetrics, History
+from performance import RequestMetrics, History, effort_label
 from stream_guard import event_batches, StreamError, strict_json
 PROFILES = {'qwen-base': ('base', 4096), 'qwen-max-fast': ('low', 2048), 'qwen-max': ('auto', 4096), 'qwen-max-deep': ('xhigh', 8192)}
 POLICY = ('Qwen MAX: solve the actual task with evidence. Inspect relevant files before edits; make compatible changes and run available tests. '
@@ -18,6 +18,7 @@ FAST_RE = re.compile(r'^(переведи|translate|исправь опечат�
 DEEP_RE = re.compile(r'архитектур|аудит|уязвим|deadlock|race condition|security audit|prove\b|докажи|оптимиз|refactor|migration|миграц|регресси|root cause|первопричин', re.I)
 MAX_BODY = 8 * 1024 * 1024
 MAX_HANDLERS = 16
+MAX_HEALTH_BYTES = 64 * 1024
 
 
 def dump(x): return json.dumps(x, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
@@ -30,14 +31,14 @@ def response_media_type(response):
     return response.getheader('Content-Type','application/json').split(';',1)[0].strip().lower()
 
 
-def read_backend_json(response, metrics=None):
+def read_backend_json(response, metrics=None, *, limit=MAX_BODY):
     """Single bounded transport/JSON boundary for complete model responses."""
     media_type=response_media_type(response)
     if media_type!='application/json' and not (media_type.startswith('application/') and media_type.endswith('+json')):
         raise BackendResponseError('Unexpected backend response content type')
-    raw=response.read(MAX_BODY+1)
+    raw=response.read(limit+1)
     if metrics is not None:metrics.response_bytes=len(raw)
-    if len(raw)>MAX_BODY:raise BackendResponseError('Backend response exceeds 8 MiB')
+    if len(raw)>limit:raise BackendResponseError(f'Backend response exceeds {limit} bytes')
     if response.length not in (0,None):raise BackendResponseError('Incomplete backend response')
     try:
         obj=strict_json(raw.decode('utf-8'))
@@ -78,7 +79,7 @@ def prepare(body, upstream_model, context=16384):
     if req.get('enable_thinking') is not False and 'reasoning_effort' not in req:
         req['reasoning_effort'] = effort
     if 'max_tokens' not in req and 'max_completion_tokens' not in req: req['max_tokens'] = min(budget,context//2)
-    effort = 'off' if req.get('enable_thinking') is False else str(req.get('reasoning_effort', effort))
+    effort = 'off' if req.get('enable_thinking') is False else effort_label(req.get('reasoning_effort', effort))
     # Preserve system/tool messages, their order, and structured payloads.
     # Add a short protocol only when it can be appended without changing message shape.
     for m in messages:
@@ -108,6 +109,7 @@ class State:
         if self.backend_key: h['Authorization'] = 'Bearer '+self.backend_key
         return h
     def record(self, effort, duration, ok, metrics=None):
+        effort=effort_label(effort)
         with self.lock:
             self.count += 1; self.failures += int(not ok); self.last = {'effort':effort,'seconds':round(duration,3),'ok':ok}
         if metrics is not None:self.history.add(metrics.result(effort,ok))
@@ -122,16 +124,21 @@ class State:
             self.health_cache=(time.monotonic(),ready,ctx)
             return ready,ctx
     def _probe_health(self):
-        conn = self.connect(); conn.timeout = 3
+        conn=None
         try:
-            conn.request('GET','/health',headers=self.headers()); r=conn.getresponse(); data=r.read(65536)
-            if r.status != 200: return False, None
-            obj=json.loads(data)
-            if not isinstance(obj,dict): return False,None
-            if self.engine=='basalt': return obj.get('loaded') is True, obj.get('max_context')
-            return obj.get('status')=='ok',obj.get('max_context')
-        except (OSError,ValueError,http.client.HTTPException): return False,None
-        finally: conn.close()
+            conn=self.connect(); conn.timeout=3
+            conn.request('GET','/health',headers=self.headers()); r=conn.getresponse()
+            if r.status!=200:return False,None
+            _,obj=read_backend_json(r,limit=MAX_HEALTH_BYTES)
+            ctx=obj.get('max_context')
+            if type(ctx) is not int or ctx<=0:ctx=None
+            ready=obj.get('loaded') is True if self.engine=='basalt' else obj.get('status')=='ok'
+            return ready,ctx
+        except (OSError,ValueError,http.client.HTTPException):return False,None
+        finally:
+            if conn is not None:
+                try:conn.close()
+                except OSError:pass
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -57,8 +57,11 @@ class Fake(BaseHTTPRequestHandler):
         if prompt=='stream_error':frames.append({'error':{'message':'fixture'}})
         frames.append({'choices':[],'usage':{'completion_tokens':3,'prompt_tokens':10},'timings':{'predicted_per_second':42}})
         self.send_response(200);self.send_header('Content-Type','text/event-stream');self.end_headers()
-        for frame in frames:self.wfile.write(('data: '+json.dumps(frame)+'\n\n').encode())
-        if prompt!='truncated':self.wfile.write(b'data: [DONE]\n\n')
+        try:
+            for frame in frames:self.wfile.write(('data: '+json.dumps(frame)+'\n\n').encode())
+            if prompt!='truncated':self.wfile.write(b'data: [DONE]\n\n')
+        except (ConnectionResetError,BrokenPipeError):
+            if prompt!='stream_error':raise  # The gateway intentionally closes an error stream early.
 
 class HTTPTests(unittest.TestCase):
     @classmethod

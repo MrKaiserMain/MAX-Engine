@@ -3,6 +3,14 @@ import collections, math, statistics, threading, time
 
 from stream_guard import strict_json
 
+# Telemetry labels are a closed vocabulary, not arbitrary client data.
+EFFORT_LABELS = frozenset(('base','off','auto','none','minimal','low','medium','high','xhigh','other'))
+
+
+def effort_label(value):
+    return value if isinstance(value,str) and value in EFFORT_LABELS else 'other'
+
+
 class RequestMetrics:
     def __init__(self, request_bytes=0, clock=time.monotonic):
         self.clock=clock; self.start=clock(); self.first_event=None; self.first_visible=None
@@ -53,7 +61,7 @@ class RequestMetrics:
                 if self.finish is not None and self.finish!=finish:self.stream_error=True
                 self.finish=finish
     def result(self,effort,ok):
-        return {'effort':effort,'ok':bool(ok),'seconds':round(self.clock()-self.start,4),'first_event_s':None if self.first_event is None else round(self.first_event,4),'first_generated_s':None if self.first_generated is None else round(self.first_generated,4),'first_visible_s':None if self.first_visible is None else round(self.first_visible,4),'request_bytes':self.request_bytes,'response_bytes':self.response_bytes,'finish':self.finish,'native':dict(self.native),**self.usage}
+        return {'effort':effort_label(effort),'ok':bool(ok),'seconds':round(self.clock()-self.start,4),'first_event_s':None if self.first_event is None else round(self.first_event,4),'first_generated_s':None if self.first_generated is None else round(self.first_generated,4),'first_visible_s':None if self.first_visible is None else round(self.first_visible,4),'request_bytes':self.request_bytes,'response_bytes':self.response_bytes,'finish':self.finish,'native':dict(self.native),**self.usage}
 
 def p95(values):
     return round(sorted(values)[math.ceil(.95*len(values))-1],4) if values else None
