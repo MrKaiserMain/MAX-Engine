@@ -36,6 +36,19 @@ def check_recovery(browser, html, preview):
         page.set_viewport_size({'width': width, 'height': height})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, height)
         assert page.locator('#send').is_visible()
+        assert page.evaluate("""() => {
+            const region=document.querySelector('#conversation').getBoundingClientRect();
+            const buttons=[...document.querySelectorAll('#empty .starters button')];
+            return buttons.length===4 && buttons.every(b=>{
+                const r=b.getBoundingClientRect();
+                return r.top>=region.top && r.bottom<=region.bottom+1 && r.left>=region.left && r.right<=region.right+1;
+            });
+        }"""), ('clipped welcome actions', width, height)
+        if width<=480:
+            assert page.evaluate("""() => {
+                const actions=[...document.querySelectorAll('.composer-bottom .actions button')];
+                return actions.length===3 && actions.every(b=>Math.abs(b.getBoundingClientRect().top-actions[0].getBoundingClientRect().top)<1);
+            }"""), ('wrapped composer actions', width)
         if width in (320, 1360):
             page.screenshot(path=str(preview.with_name(f'workspace-{width}.png')), full_page=True)
     page.evaluate("""() => {
@@ -129,6 +142,7 @@ def main():
         local.locator('#localrun').click();local.locator('#localstatus').get_by_text('0 вызовов модели',exact=False).wait_for(timeout=10000)
         assert not local_errors,local_errors;assert local.evaluate('document.documentElement.scrollWidth <= innerWidth');local.screenshot(path=str(preview),full_page=False)
         local.set_viewport_size({'width':390,'height':844});assert local.evaluate('document.documentElement.scrollWidth <= innerWidth');assert local.locator('#send').is_disabled()
+        local.set_viewport_size({'width':320,'height':640});assert local.evaluate('document.documentElement.scrollWidth <= innerWidth');local.screenshot(path=str(preview.with_name('workbench-320.png')),full_page=True)
         check_recovery(browser, html, preview)
         browser.close()
     print('Offline browser fixture: layout at 1360/390 px, Basalt status, streaming, tool trace, review, skill search, mode gating, performance panel, session identity, reset and explicit local lab and CPU-only startup PASS. No live HTTP or GPU.')
