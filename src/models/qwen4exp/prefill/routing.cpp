@@ -1,4 +1,5 @@
 #include "experts.hpp"
+#include "route_scatter.hpp"
 #include "basalt/models/qwen4exp/prefill/prefill.hpp"
 #include "basalt/models/qwen4exp/decode/mtp.hpp"
 #include "basalt/core/progress.hpp"
@@ -133,13 +134,8 @@ bool Prefill::Run::Chunk::Experts::Group::group() {
             if (on_cpu[(size_t) e]) { m.off[(size_t) e] = r; r += m.cnt[(size_t) e]; }
         m.off[(size_t) m.g->n_expert] = r;
     }
-    std::vector<int32_t> fill(m.off.begin(), m.off.end() - 1);
-    for (int64_t i = 0; i < T * K; ++i) {
-        const int32_t e = ids_h[(size_t) i];
-        const int32_t p = fill[(size_t) e]++;
-        slot_h[(size_t) i] = p;
-        src_h[(size_t) p] = (int32_t) (i / K);
-    }
+    detail::scatter_routes(ids_h, slot_h, src_h, m.off.data(), m.cnt.data(),
+                           static_cast<size_t>(m.g->n_expert), T, K);
     if (grp_mapped) {
         copy_i32(m.slot_dev, m.grp_dev + m.grp_tk, T * K, m.cs);
         copy_i32(m.src_dev, m.grp_dev + 2 * m.grp_tk, T * K, m.cs);
