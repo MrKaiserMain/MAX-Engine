@@ -206,6 +206,16 @@ class ChunkedBody(unittest.TestCase):
         status, got = self.send(head, chunked(b"{}"))
         self.assertIn(status, (200, 409), got)
 
+    def test_control_routes_reject_ambiguous_framing(self):
+        for path in (b"/load", b"/unload", b"/api/monitor/clear"):
+            for extra, raw in (
+                (b"Content-Length: 2\r\nContent-Length: 2\r\n", b"{}"),
+                (b"Transfer-Encoding: gzip, chunked\r\n", chunked(b"{}")),
+            ):
+                with self.subTest(path=path, extra=extra):
+                    status, got = self.chat(extra, raw, path)
+                    self.assertEqual(status, 400, got)
+
     def test_an_oversized_chunked_control_body_is_a_413(self):
         head = b"/load HTTP/1.1" + CRLF + b"Content-Type: application/json" + CRLF + b"Transfer-Encoding: chunked" + CRLF
         status, got = self.send(head, b"FFFFFF" + CRLF)
