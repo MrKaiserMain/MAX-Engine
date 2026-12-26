@@ -2,15 +2,19 @@
 a malformed or oversized body (chunked or by Content-Length) is a 400 / 413, not an empty body."""
 from __future__ import annotations
 
+import io
 import json
 import socket
 import unittest
+from email.message import Message
 from pathlib import Path
+from types import SimpleNamespace
 
 from serve import handler
 from serve.engine.mock import MockEngine
 from serve.frontend import ChatTemplate
 from serve.handler import serve
+from serve.handler_body import BadBody, body_reading
 from serve.service import Service
 from serve.util.text import ByteTokenizer
 
@@ -24,6 +28,51 @@ def chunked(data: bytes, size: int = 7, trailers: bytes = b"") -> bytes:
         piece = data[i:i + size]
         out += b"%x;ext=1" % len(piece) + CRLF + piece + CRLF
     return out + b"0" + CRLF + trailers + CRLF
+
+
+class FramingParity(unittest.TestCase):
+    def reader(self, headers, raw):
+        reader = body_reading(SimpleNamespace(max_payload=4096))()
+        reader.headers = Message()
+        for name, value in headers:
+            reader.headers[name] = value
+        reader.rfile = io.BytesIO(raw)
+        reader.close_connection = False
+        return reader
+
+    def test_valid_framing_has_identical_buffered_and_streamed_data(self):
+        raw = b"first\r\nsecond\nthird"
+        for headers, wire in (
+            ([("Content-Length", str(len(raw)))], raw),
+            ([("Transfer-Encoding", "Chunked")], chunked(raw, size=1, trailers=b"X-Test: yes\r\n")),
+            ([("Transfer-Encoding", "chunked"), ("Content-Length", "1")], chunked(raw)),
+        ):
+            with self.subTest(headers=headers):
+                self.assertEqual(self.reader(headers, wire)._body(), raw)
+                self.assertEqual(list(self.reader(headers, wire)._body_lines()), [b"first", b"second", b"third"])
+
+    def test_invalid_framing_is_rejected_by_both_readers(self):
+        cases = [
+            ([("Content-Length", "2"), ("content-length", "2")], b"{}"),
+            ([("Content-Length", "2"), ("content-length", "3")], b"{}"),
+            ([("Content-Length", "+2")], b"{}"),
+            ([("Content-Length", "0_2")], b"{}"),
+            ([("Content-Length", "２")], b"{}"),
+            ([("Content-Length", "2, 2")], b"{}"),
+            ([("Transfer-Encoding", "gzip")], b"{}"),
+            ([("Transfer-Encoding", "gzip, chunked")], chunked(b"{}")),
+            ([("Transfer-Encoding", "chunked"), ("transfer-encoding", "chunked")], chunked(b"{}")),
+            *[([("Transfer-Encoding", "chunked")], line + b"{}\r\n0\r\n\r\n")
+              for line in (b"+2\r\n", b"0x2\r\n", b"0_2\r\n", b" 2\r\n", b"2\n")],
+        ]
+        for headers, wire in cases:
+            for streaming in (False, True):
+                with self.subTest(headers=headers, wire=wire, streaming=streaming):
+                    reader = self.reader(headers, wire)
+                    with self.assertRaises(BadBody) as cm:
+                        list(reader._body_lines()) if streaming else reader._body()
+                    self.assertEqual(cm.exception.status, 400)
+                    self.assertTrue(reader.close_connection)
 
 
 class ChunkedBody(unittest.TestCase):
@@ -69,6 +118,16 @@ class ChunkedBody(unittest.TestCase):
         status, body = self.chat(b"Transfer-Encoding: chunked" + CRLF + b"Content-Length: 3" + CRLF,
                                  chunked(self.REQ, trailers=b"X-Trailer: 1" + CRLF))
         self.assertEqual(status, 200, body)
+
+    def test_ambiguous_or_unsupported_framing_is_rejected_over_http(self):
+        for extra, raw in (
+            (b"Content-Length: 2\r\nContent-Length: 2\r\n", b"{}"),
+            (b"Transfer-Encoding: gzip, chunked\r\n", chunked(self.REQ)),
+            (b"Transfer-Encoding: chunked\r\n", b"+2\r\n{}\r\n0\r\n\r\n"),
+        ):
+            with self.subTest(extra=extra):
+                status, got = self.chat(extra, raw)
+                self.assertEqual(status, 400, got)
 
     def test_a_content_length_request_is_unchanged(self):
         status, body = self.chat(b"Content-Length: %d" % len(self.REQ) + CRLF, self.REQ)
@@ -146,6 +205,16 @@ class ChunkedBody(unittest.TestCase):
         head = b"/unload HTTP/1.1" + CRLF + b"Content-Type: application/json" + CRLF + b"Transfer-Encoding: chunked" + CRLF
         status, got = self.send(head, chunked(b"{}"))
         self.assertIn(status, (200, 409), got)
+
+    def test_control_routes_reject_ambiguous_framing(self):
+        for path in (b"/load", b"/unload", b"/api/monitor/clear"):
+            for extra, raw in (
+                (b"Content-Length: 2\r\nContent-Length: 2\r\n", b"{}"),
+                (b"Transfer-Encoding: gzip, chunked\r\n", chunked(b"{}")),
+            ):
+                with self.subTest(path=path, extra=extra):
+                    status, got = self.chat(extra, raw, path)
+                    self.assertEqual(status, 400, got)
 
     def test_an_oversized_chunked_control_body_is_a_413(self):
         head = b"/load HTTP/1.1" + CRLF + b"Content-Type: application/json" + CRLF + b"Transfer-Encoding: chunked" + CRLF
