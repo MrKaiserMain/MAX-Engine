@@ -58,6 +58,19 @@ def key_matches(given: str, key: str) -> bool:
     return ok
 
 
+def request_key_matches(headers, key: str) -> bool:
+    """Reject duplicate credential headers. If both supported credentials are present, both must match.
+    Preserve the x-api-key fallback for non-Bearer Authorization schemes."""
+    auth = headers.get_all("Authorization", [])
+    api_keys = headers.get_all("x-api-key", [])
+    if len(auth) > 1 or len(api_keys) > 1:
+        return False
+    bearer = auth and auth[0].lower().startswith("bearer ")
+    if bearer:
+        return key_matches(auth[0][7:].strip(), key) and (not api_keys or key_matches(api_keys[0], key))
+    return bool(api_keys) and key_matches(api_keys[0], key)
+
+
 def lan_addresses() -> list[str]:
     """This PC's non-loopback, non-link-local IPv4 addresses."""
     import socket
