@@ -1,8 +1,8 @@
-import copy, http.client, json, queue, tempfile, threading, time, unittest
+import copy, http.client, json, queue, socket, tempfile, threading, time, unittest
 from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from qwenmax import prepare, POLICY, VERSION, config, install_config, State, GatewayServer, server, dump
+from qwenmax import prepare, POLICY, VERSION, config, install_config, State, GatewayServer, MAX_REJECT_WORKERS, server, dump
 from backend_config import make_config
 from benchmark import grade, CASES, run, TOOL
 
@@ -62,6 +62,21 @@ class ConnectionLimitTests(unittest.TestCase):
             release.set()
             for c in clients:c.close()
             srv.shutdown();srv.server_close();thread.join(timeout=10)
+    def test_rejection_budget_is_bounded(self):
+        with GatewayServer(('127.0.0.1',0),BaseHTTPRequestHandler,max_connections=1) as srv:
+            srv._connection_slots.acquire()
+            for _ in range(MAX_REJECT_WORKERS):srv._rejection_slots.acquire()
+            a,b=socket.socketpair()
+            try:
+                b.settimeout(5)
+                with patch.object(threading,'Thread') as start:
+                    srv.process_request(a,('127.0.0.1',1))
+                    start.assert_not_called()
+                self.assertEqual(b.recv(1),b'')
+            finally:
+                a.close();b.close()
+                for _ in range(MAX_REJECT_WORKERS):srv._rejection_slots.release()
+                srv._connection_slots.release()
     def test_exclusive_listener(self):
         with GatewayServer(('127.0.0.1',0),BaseHTTPRequestHandler) as srv:
             with self.assertRaises(OSError):
@@ -127,6 +142,10 @@ class GatewayTests(unittest.TestCase):
                     c.endheaders()
                     r=c.getresponse();self.assertEqual(r.status,401);r.read()
                 finally:c.close()
+        self.assertEqual(self.req('GET','/v1/models')[0],200)
+    def test_early_rejection_with_large_body(self):
+        body=self.body();body['messages'][-1]['content']='x'*270000
+        self.assertEqual(self.req('POST','/v1/chat/completions',body,{'Authorization':'Bearer wrong'})[0],401)
         self.assertEqual(self.req('GET','/v1/models')[0],200)
     def test_origin(self):self.assertEqual(self.req('POST','/v1/chat/completions',self.body(),{'Origin':'https://external.test'})[0],403)
     def test_host(self):self.assertEqual(self.req('GET','/health',headers={'Host':'external.test'})[0],403)
