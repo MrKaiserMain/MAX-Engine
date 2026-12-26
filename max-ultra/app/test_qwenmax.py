@@ -171,6 +171,64 @@ class GatewayTests(unittest.TestCase):
         finally:self.gw.state.gate.release()
     def test_benchmark_mock(self):
         self.assertTrue(run(self.port,'qwen-max',CASES[0],'secret')['correct']);self.assertTrue(run(self.port,'qwen-max',('tool','tool',''),'secret')['correct'])
+    def test_completed_response_validation_and_recovery(self):
+        bad={
+            'bad-json':b'{',
+            'duplicate':b'{"choices":[],"choices":[{"message":{},"finish_reason":"stop"}]}',
+            'nonfinite':b'{"choices":[{"message":{},"finish_reason":"stop"}],"usage":{"total_tokens":NaN}}',
+            'overflow':b'{"choices":[{"message":{},"finish_reason":"stop"}],"timings":{"prompt_ms":1e999}}',
+            'invalid-utf8':b'{"choices":[{"message":{"content":"\xff"},"finish_reason":"stop"}]}',
+            'array':b'[]',
+            'no-choices':b'{}',
+            'bad-choice':b'{"choices":[null]}',
+            'bad-message':b'{"choices":[{"message":null,"finish_reason":"stop"}]}',
+            'missing-finish':b'{"choices":[{"message":{}}]}',
+            'error-200':b'{"error":{"message":"private fixture"}}',
+        }
+        good=' {"choices":[{"message":{"content":"Привет"},"finish_reason":"stop"}]} \n'.encode()
+        mixed=b'{"choices":[{"message":{},"finish_reason":"stop"},{"message":{},"finish_reason":"length"}]}'
+        error=b'{"error":{"message":"fixture"}}'
+        class H(BaseHTTPRequestHandler):
+            def log_message(self,*a):pass
+            def do_POST(self):
+                req=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                name=req['messages'][-1]['content']
+                status=422 if name=='upstream-error' else 200
+                ct='text/plain' if name=='wrong-type' else 'application/json'
+                raw=bad.get(name,{'mixed':mixed,'upstream-error':error}.get(name,good))
+                self.send_response(status);self.send_header('Content-Type',ct)
+                self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
+        backend=serve(ThreadingHTTPServer(('127.0.0.1',0),H))
+        gw=serve(server(State(backend.server_port),0))
+        def ask(name):
+            c=http.client.HTTPConnection('127.0.0.1',gw.server_port,timeout=5)
+            try:
+                c.request('POST','/v1/chat/completions',dump({'model':'qwen-base','messages':[{'role':'user','content':name}]}),{'Content-Type':'application/json'})
+                r=c.getresponse();return r.status,r.read()
+            finally:c.close()
+        try:
+            for name in (*bad,'wrong-type'):
+                with self.subTest(name=name):
+                    status,raw=ask(name);self.assertEqual(status,502)
+                    self.assertEqual(json.loads(raw)['error']['message'],'Invalid final completion from local engine')
+            self.assertEqual(ask('upstream-error'),(422,error))
+            self.assertEqual(ask('valid'),(200,good))
+            self.assertEqual(ask('mixed'),(200,mixed))
+            self.assertTrue(gw.state.gate.acquire(timeout=5))
+            try:
+                summary=gw.state.history.summary()
+                self.assertEqual(summary['successes'],2)
+                self.assertEqual(summary['window'],len(bad)+4)
+                self.assertEqual(summary['last']['finish'],'mixed')
+            finally:gw.state.gate.release()
+            with patch.object(gw.state,'connect',side_effect=OSError('fixture')):
+                self.assertEqual(ask('valid')[0],502)
+                self.assertTrue(gw.state.gate.acquire(timeout=5))
+                gw.state.gate.release()
+            self.assertFalse(gw.state.generating.is_set())
+            self.assertEqual(ask('valid'),(200,good))
+        finally:
+            for s in (gw,backend):s.shutdown();s.server_close()
     def test_offline(self):
         s=serve(server(State(1),0));c=http.client.HTTPConnection('127.0.0.1',s.server_port,timeout=5)
         try:c.request('POST','/v1/chat/completions',dump(self.body()),{'Content-Type':'application/json'});r=c.getresponse();self.assertEqual(r.status,502);r.read()

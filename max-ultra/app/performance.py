@@ -3,6 +3,8 @@ import collections, math, statistics, threading, time
 
 from stream_guard import strict_json
 
+FINISH_REASONS=('stop','length','tool_calls','content_filter','function_call')
+
 class RequestMetrics:
     def __init__(self, request_bytes=0, clock=time.monotonic):
         self.clock=clock; self.start=clock(); self.first_event=None; self.first_visible=None
@@ -22,7 +24,17 @@ class RequestMetrics:
             self.stream_error=True
             return False
         return True
-    def observe_json(self,data):
+    def observe_completion(self,data):
+        """Validate completed JSON before forwarding it; telemetry is not a protocol validator."""
+        choices=data.get('choices') if isinstance(data,dict) and not data.get('error') else None
+        if not isinstance(choices,list) or not choices or any(
+                not isinstance(c,dict) or not isinstance(c.get('message'),dict)
+                or c.get('finish_reason') not in FINISH_REASONS for c in choices):
+            self.stream_error=True
+            return False
+        self.observe_json(data,allow_mixed_finish=True)
+        return not self.stream_error
+    def observe_json(self,data,*,allow_mixed_finish=False):
         if not isinstance(data,dict):self.stream_error=True;return
         if data.get('error'): self.stream_error=True
         u=data.get('usage')
@@ -46,9 +58,11 @@ class RequestMetrics:
                 if self.first_generated is None and (d.get('content') or d.get('reasoning_content') or d.get('tool_calls')):self.first_generated=self.clock()-self.start
                 if self.first_visible is None and (d.get('content') or d.get('tool_calls')):self.first_visible=self.clock()-self.start
             finish=c.get('finish_reason')
-            if finish in ('stop','length','tool_calls','content_filter','function_call'):
-                if self.finish is not None and self.finish!=finish:self.stream_error=True
-                self.finish=finish
+            if finish in FINISH_REASONS:
+                if self.finish is not None and self.finish!=finish:
+                    if allow_mixed_finish:self.finish='mixed'
+                    else:self.stream_error=True
+                else:self.finish=finish
     def result(self,effort,ok):
         return {'effort':effort,'ok':bool(ok),'seconds':round(self.clock()-self.start,4),'first_event_s':None if self.first_event is None else round(self.first_event,4),'first_generated_s':None if self.first_generated is None else round(self.first_generated,4),'first_visible_s':None if self.first_visible is None else round(self.first_visible,4),'request_bytes':self.request_bytes,'response_bytes':self.response_bytes,'finish':self.finish,'native':dict(self.native),**self.usage}
 

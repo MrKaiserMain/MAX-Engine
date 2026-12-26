@@ -236,13 +236,14 @@ class Handler(BaseHTTPRequestHandler):
         # Allow a bounded handoff after the preceding HTTP response becomes visible.
         if not self.s.gate.acquire(timeout=0.25): return self.error(429,'Local model is busy; retry after current request finishes')
         self.s.generating.set()
-        conn=self.s.connect(); t=time.monotonic(); ok=False; sent=False
-        metrics=RequestMetrics(n)
-        headers=self.s.headers()
-        for k in ('x-opencode-session-id','x-session-id','x-session-affinity','x-llm-flow-id','x-claude-code-session-id'):
-            v=self.headers.get(k)
-            if v and len(v)<=256 and re.fullmatch(r'[A-Za-z0-9._:-]+',v): headers[k]=v
+        conn=None; metrics=None; t=time.monotonic(); ok=False; sent=False
         try:
+            metrics=RequestMetrics(n)
+            conn=self.s.connect()
+            headers=self.s.headers()
+            for k in ('x-opencode-session-id','x-session-id','x-session-affinity','x-llm-flow-id','x-claude-code-session-id'):
+                v=self.headers.get(k)
+                if v and len(v)<=256 and re.fullmatch(r'[A-Za-z0-9._:-]+',v): headers[k]=v
             if path=='/v1/ultra/chat':
                 from ultra_agent import complete
                 def invoke(payload):
@@ -251,13 +252,12 @@ class Handler(BaseHTTPRequestHandler):
                         c.request('POST','/v1/chat/completions',body=dump(payload),headers=headers); r=c.getresponse(); raw=r.read(8*1024*1024+1)
                         if r.status!=200: raise ValueError('Backend returned HTTP '+str(r.status))
                         if len(raw)>8*1024*1024: raise ValueError('Backend response too large')
-                        return strict_json(raw)
+                        return strict_json(raw.decode('utf-8'))
                     finally:c.close()
                 try: result=complete(req,invoke)
                 except (ValueError,TypeError,KeyError,IndexError):
                     sent=True; return self.error(422,'Ultra tool loop failed; try the normal chat or narrow the request')
-                metrics.observe_json(result)
-                if metrics.stream_error or metrics.finish is None:
+                if not metrics.observe_completion(result):
                     sent=True;return self.error(502,'Invalid final completion from local engine')
                 raw=dump(result); metrics.response_bytes=len(raw); sent=True; self.respond(200,raw);ok=True;return
             conn.request('POST','/v1/chat/completions',body=dump(req),headers=headers); r=conn.getresponse()
@@ -285,16 +285,24 @@ class Handler(BaseHTTPRequestHandler):
                 data=r.read(MAX_BODY+1)
                 if len(data)>MAX_BODY: sent=True; return self.error(502,'Backend response exceeds 8 MiB')
                 metrics.response_bytes=len(data)
-                if 'json' in ct:
-                    try:metrics.observe_json(strict_json(data))
-                    except (ValueError,TypeError,RecursionError):metrics.stream_error=True
-                sent=True; self.respond(r.status,data,ct); ok=200<=r.status<300 and not metrics.stream_error and metrics.finish is not None
+                if 200<=r.status<300:
+                    valid=False
+                    if 'json' in ct.lower():
+                        try:valid=metrics.observe_completion(strict_json(data.decode('utf-8')))
+                        except (ValueError,TypeError,RecursionError):metrics.stream_error=True
+                    if not valid:
+                        sent=True;return self.error(502,'Invalid final completion from local engine')
+                sent=True; self.respond(r.status,data,ct); ok=200<=r.status<300
         except (OSError,http.client.HTTPException,StreamError):
             if not sent:
                 try: self.error(502,'Local backend unavailable or timed out. Check the active engine window.')
                 except OSError: pass
         finally:
-            conn.close(); self.s.record(effort,time.monotonic()-t,ok,metrics); self.s.generating.clear(); self.s.gate.release()
+            try:
+                if conn is not None:conn.close()
+                self.s.record(effort,time.monotonic()-t,ok,metrics)
+            finally:
+                self.s.generating.clear(); self.s.gate.release()
 
 
 MAX_HTTP_CONNECTIONS=64
