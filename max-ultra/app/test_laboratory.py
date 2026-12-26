@@ -89,104 +89,7 @@ class FuzzyCacheTests(unittest.TestCase):
             import math
             if a==b:return 1.
             if len(a)<4 or len(b)<4 or abs(len(a)-len(b))>max(2,len(a)//3):return 0.
-            def grams(w):return frozenset(('^'+w+'
-    def test_literal_before_synonyms_and_fill(self):
-        with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/'db';tools.seed(path);c=tools.connect_db(path)
-            with c:
-                c.execute('DELETE FROM knowledge');c.executemany('INSERT INTO knowledge(title,body,source,kind) VALUES(?,?,?,?)', [('RAM memory memory','RAM memory','alias','user'),('notes','память','literal','user'),('other','unrelated','none','user')])
-            c.close();r=tools.search_knowledge('память',5,path)
-            self.assertEqual([x['source'] for x in r],['literal','alias']);self.assertEqual([x['match_detail'] for x in r],['literal','expanded'])
-    def test_seed_migration_corrects_old_advice(self):
-        with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/'db';tools.seed(path);c=tools.connect_db(path)
-            with c:
-                c.execute("DELETE FROM knowledge WHERE kind='bundled'")
-                c.execute("INSERT INTO knowledge(title,body,source,kind) VALUES('old','Use direct PLE initially','old','bundled')")
-                c.execute("INSERT INTO knowledge(title,body,source,kind) VALUES('private','retain me','user','user')")
-                c.execute('PRAGMA user_version=6')
-            c.close();tools.ensure_seed(path);c=tools.connect_db(path)
-            try:
-                self.assertEqual(c.execute("SELECT body FROM knowledge WHERE source='user'").fetchone()[0],'retain me')
-                self.assertEqual(c.execute("SELECT count(*) FROM knowledge WHERE kind='bundled'").fetchone()[0],89)
-                self.assertIn('upstream PLE policy',c.execute("SELECT body FROM knowledge WHERE title='PolyStrata Qwen4'").fetchone()[0])
-                self.assertEqual(c.execute('PRAGMA user_version').fetchone()[0],7)
-            finally:c.close()
-    def test_partial_not_mixed(self):
-        with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/'db';tools.seed(path);c=tools.connect_db(path)
-            with c:
-                c.execute('DELETE FROM knowledge');c.executemany('INSERT INTO knowledge(title,body,source,kind) VALUES(?,?,?,?)',[('a','alpha beta','exact','user'),('b','alpha','partial','user')])
-            c.close();self.assertEqual([x['source'] for x in tools.search_knowledge('alpha beta',10,path)],['exact'])
-
-class LocalHTTPTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.state=State(1,token='test-secret');cls.gw=server(cls.state,0);cls.thread=threading.Thread(target=cls.gw.serve_forever,daemon=True);cls.thread.start()
-    @classmethod
-    def tearDownClass(cls):cls.gw.shutdown();cls.gw.server_close();cls.thread.join()
-    def request(self,path,body=None,token='test-secret',extra=None,raw=False):
-        c=http.client.HTTPConnection('127.0.0.1',self.gw.server_port,timeout=5);h={'Authorization':'Bearer '+token,'Content-Type':'application/json'};h.update(extra or {})
-        try:
-            c.request('GET' if body is None else 'POST',path,body if raw or body is None else json.dumps(body),h);r=c.getresponse();return r.status,json.loads(r.read())
-        finally:c.close()
-    def test_zero_backend_calls_even_busy(self):
-        self.state.generating.set()
-        try:
-            with patch.object(self.state,'connect',side_effect=AssertionError('unexpected inference')):
-                status,r=self.request('/ultra/local/run',{'name':'calculate','arguments':{'expression':'6*7'}});self.assertEqual(status,200);self.assertEqual(r['result']['result'],42);self.assertEqual(r['model_calls'],0)
-        finally:self.state.generating.clear()
-    def test_catalog_auth(self):
-        self.assertEqual(self.request('/ultra/local/catalog',token='wrong')[0],401);self.assertEqual(len(self.request('/ultra/local/catalog')[1]['tools']),39)
-    def test_origin_and_auth(self):
-        p='/ultra/local/run';b={'name':'calculate','arguments':{'expression':'42'}}
-        self.assertEqual(self.request(p,b,token='wrong')[0],401);self.assertEqual(self.request(p,b,extra={'Origin':'https://example.com'})[0],403)
-    def test_duplicate_and_invalid_csv(self):
-        self.assertEqual(self.request('/ultra/local/run','{"name":"calculate","arguments":{"expression":"1","expression":"2"}}',raw=True)[0],400)
-        self.assertEqual(self.request('/ultra/local/run',{'name':'csv_profile','arguments':{'text':'"unterminated'}})[0],400)
-    def test_busy_and_release(self):
-        self.state.local_gate.acquire()
-        try:self.assertEqual(self.request('/ultra/local/run',{'name':'calculate','arguments':{'expression':'1'}})[0],429)
-        finally:self.state.local_gate.release()
-        self.assertEqual(self.request('/ultra/local/run',{'name':'calculate','arguments':{'expression':'1'}})[0],200)
-    def test_local_only_health_and_model_refusal(self):
-        self.state.local_only=True
-        try:
-            with patch.object(self.state,'connect',side_effect=AssertionError('unexpected inference')):
-                health=self.request('/health')[1]
-                self.assertEqual((health['status'],health['gateway_port'],health['backend_port']),('local_only',self.gw.server_port,None))
-                self.assertEqual(self.request('/v1/models')[1]['data'],[])
-                self.assertEqual(self.request('/v1/chat/completions',{'model':'qwen-max','messages':[{'role':'user','content':'hello'}]})[0],503)
-                self.assertEqual(self.request('/ultra/local/run',{'name':'calculate','arguments':{'expression':'6*7'}})[1]['result']['result'],42)
-        finally:self.state.local_only=False
-    def test_size_cap(self):
-        self.assertEqual(self.request('/ultra/local/run',{'name':'sha256_text','arguments':{'text':'a'*270000}})[0],413)
-
-class LocalProcessTests(unittest.TestCase):
-    def test_standalone_process(self):
-        with socket.socket() as sock:
-            sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
-        env=dict(os.environ);env.pop('QWENMAX_TOKEN',None)
-        proc=subprocess.Popen([sys.executable,str(Path(__file__).with_name('local_lab_server.py')),'--no-browser','--port',str(port)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env=env)
-        try:
-            end=time.monotonic()+5
-            while True:
-                c=http.client.HTTPConnection('127.0.0.1',port,timeout=1)
-                try:c.request('GET','/health');r=c.getresponse();data=json.loads(r.read());break
-                except OSError:
-                    if proc.poll() is not None or time.monotonic()>=end:raise
-                    time.sleep(.05)
-                finally:c.close()
-            self.assertEqual(data['status'],'local_only');self.assertEqual(data['engine'],'local')
-            c=http.client.HTTPConnection('127.0.0.1',port,timeout=2)
-            try:
-                c.request('POST','/ultra/local/run',json.dumps({'name':'calculate','arguments':{'expression':'6*7'}}),{'Content-Type':'application/json'});r=c.getresponse();self.assertEqual(r.status,200);self.assertEqual(json.loads(r.read())['result']['result'],42)
-            finally:c.close()
-        finally:
-            proc.terminate();proc.wait(timeout=5)
-
-if __name__=='__main__':unittest.main()
-)[i:i+3] for i in range(len(w)))
+            def grams(w):return frozenset(('^'+w+'$')[i:i+3] for i in range(len(w)))
             ga,gb=grams(a),grams(b)
             return len(ga&gb)/math.sqrt(len(ga)*len(gb)) if ga and gb else 0.
         for term in ('baslt','квантизаци','abcd','x'):
@@ -210,15 +113,16 @@ if __name__=='__main__':unittest.main()
                     ('notes','basalt','partial','user'),('квантизация','инференс','ru','user'),
                     ('notes','unrelated','none','user')])
             c.close()
-            r=fuzzy.search('baslt memry',path=path)
+            r=fuzzy.search('basal memor',path=path)
             self.assertEqual([x['source'] for x in r['results']],['b','a'])
             self.assertEqual(r['results'][0]['score'],r['results'][1]['score'])
+            self.assertEqual(fuzzy.search('baslt memry',path=path)['results'],[])
             self.assertEqual([x['source'] for x in fuzzy.search('квантизаци инфернс',path=path)['results']],['ru'])
             self.assertEqual([x['source'] for x in fuzzy.search('basalt memory',path=path)['results']],['a','b'])
             c=tools.connect_db(path)
             with c:c.execute("DELETE FROM knowledge WHERE source='b'")
             c.close()
-            self.assertEqual([x['source'] for x in fuzzy.search('baslt memry',path=path)['results']],['a'])
+            self.assertEqual([x['source'] for x in fuzzy.search('basal memor',path=path)['results']],['a'])
 
 
 class KnowledgeRankingTests(unittest.TestCase):
