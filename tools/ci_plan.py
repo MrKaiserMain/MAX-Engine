@@ -54,6 +54,8 @@ EVERYTHING = ("cmake/models.cmake", ".github/workflows/ci.yml", ".github/actions
 NO_BUILD = ("serve/", "docs/", "assets/", ".github/", "pytest.ini", "pyproject.toml", "uv.lock", "conftest.py",
             "LICENSE", "THIRD_PARTY_LICENSES", ".gitignore", ".gitattributes")
 NO_BUILD_SUFFIXES = (".md",)
+# ULTRA's application has its own Linux/Windows offline workflow. Do not exempt its native experiments.
+ULTRA_APP_SUFFIXES = (".py", ".html", ".js", ".css", ".json", ".ps1", ".bat", ".txt", ".jinja")
 # tools/ holds scripts and, in tools/vision, code a build compiles: only its script and data files are exempt.
 NO_BUILD_TOOL_SUFFIXES = (".py", ".sh", ".allow", ".json", ".txt", ".toml")
 
@@ -76,7 +78,7 @@ ARM_SUFFIXES = (".cmake",)
 MODEL_DATA_ROOTS = ("tests/data/", "data/bench/")
 
 # Top-level folders whose paths CMake may name.
-TOP_DIRS = {"src", "include", "tests", "tools", "data", "serve", "cmake", "docs", "assets"}
+TOP_DIRS = {"src", "include", "tests", "tools", "data", "serve", "cmake", "docs", "assets", "max-ultra"}
 
 SHARED = None   # an owner meaning "every build compiles it"
 
@@ -383,6 +385,12 @@ class Plan:
             self.reasons.append((path, why))
 
 
+def ultra_app_file(path):
+    return (path == "max-ultra/PACKAGE_MANIFEST.json" or
+            (path.startswith("max-ultra/app/") and path.endswith(ULTRA_APP_SUFFIXES)
+             and path.rsplit("/", 1)[-1] != "CMakeLists.txt"))
+
+
 def classify(files, own):
     """The Plan for a list of changed paths (a rename or a deletion lists the old path and the new one)."""
     plan = Plan()
@@ -393,14 +401,15 @@ def classify(files, own):
             continue
         if path in TOOLS_RUN_BY_CPU_TESTS:
             shared, why = True, "a CPU test runs it"
-        elif path.startswith(CMAKE_NAMED_PREFIXES) and not path.endswith(".py") and path in own.refs:
+        elif ((path.startswith(CMAKE_NAMED_PREFIXES) and not path.endswith(".py") and path in own.refs)
+              or (path.startswith("max-ultra/") and own.owner(path) is not False)):
             owner = own.owner(path)
             if owner is SHARED:
                 shared, why = True, "a CMake test or target names it"
             else:
                 plan.models |= owner
                 continue
-        elif path.startswith(NO_BUILD) or path.endswith(NO_BUILD_SUFFIXES) or \
+        elif path.startswith(NO_BUILD) or path.endswith(NO_BUILD_SUFFIXES) or ultra_app_file(path) or \
                 (path.startswith("tools/") and path.endswith(NO_BUILD_TOOL_SUFFIXES) and not path.endswith("CMakeLists.txt")):
             continue
         else:
