@@ -83,6 +83,8 @@ class QualityDuelTests(unittest.TestCase):
     def test_abba_rejects_reuse_overlap_and_arm_change(self):
         for change in (lambda r: r[3].update(run_id=r[0]['run_id']),
                        lambda r: r[2].update(started_ns=r[1]['started_ns']),
+                       lambda r: r[0].update(ended_ns=r[0]['started_ns']),
+                       lambda r: r[0].update(ended_ns=r[0]['started_ns']-1),
                        lambda r: r[3].update(label='different'),
                        lambda r: [r[3][k].update(model_stamp='d'*64) for k in ('health_before', 'health_after')]):
             arms = self.four_runs(); change(arms)
@@ -140,11 +142,14 @@ class QualityDuelTests(unittest.TestCase):
             return {'correct': True, 'seconds': .001, 'completion_tokens': 3, 'error': '', 'answer': 'private answer', 'prompt': case[1]}
         with tempfile.TemporaryDirectory() as d:
             path = Path(d)/'result.json'
-            report = q.run(8090, 'test', 'adaptive', 9, 1, 128, path, request=lambda *a, **k: sample['health_before'], execute=execute, probe=lambda: sample['hardware'])
+            # This synthetic run can complete within one Windows wall-clock tick.
+            # Supply deterministic timestamps rather than assuming clock resolution.
+            with patch.object(q.time, 'time_ns', side_effect=(100, 200)):
+                report = q.run(8090, 'test', 'adaptive', 9, 1, 128, path, request=lambda *a, **k: sample['health_before'], execute=execute, probe=lambda: sample['hardware'])
             self.assertEqual(len(q.validate(report)), 8)
             self.assertNotIn('private answer', path.read_text())
             self.assertNotIn('prompt', json.dumps(report['rows']))
-            self.assertLess(report['started_ns'], report['ended_ns'])
+            self.assertEqual((report['started_ns'], report['ended_ns']), (100, 200))
             with self.assertRaises(FileExistsError):
                 q.run(8090, 'test', 'adaptive', 9, 1, 128, path, request=lambda *a, **k: sample['health_before'], execute=execute, probe=lambda: sample['hardware'])
 
