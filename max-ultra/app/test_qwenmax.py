@@ -1,7 +1,8 @@
-import copy, http.client, json, tempfile, threading, time, unittest
+import copy, http.client, json, queue, tempfile, threading, time, unittest
+from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from qwenmax import prepare, POLICY, VERSION, config, install_config, State, server, dump
+from qwenmax import prepare, POLICY, VERSION, config, install_config, State, GatewayServer, server, dump
 from backend_config import make_config
 from benchmark import grade, CASES, run, TOOL
 
@@ -26,6 +27,55 @@ class Mock(BaseHTTPRequestHandler):
 
 def serve(s):
     threading.Thread(target=s.serve_forever,daemon=True).start();return s
+
+class ConnectionLimitTests(unittest.TestCase):
+    def test_limit_and_recovery(self):
+        started=queue.Queue();release=threading.Event()
+        class H(BaseHTTPRequestHandler):
+            def log_message(self,*a):pass
+            def do_GET(self):
+                started.put(True)
+                if not release.wait(10):raise RuntimeError('fixture timed out')
+                self.send_response(200);self.send_header('Content-Length','0');self.end_headers()
+        srv=GatewayServer(('127.0.0.1',0),H,max_connections=2)
+        thread=threading.Thread(target=srv.serve_forever,daemon=True);thread.start()
+        def conn():return http.client.HTTPConnection('127.0.0.1',srv.server_port,timeout=10)
+        clients=[conn(),conn()]
+        try:
+            for c in clients:c.request('GET','/')
+            for _ in clients:started.get(timeout=10)
+            c=conn()
+            try:
+                c.request('GET','/');r=c.getresponse()
+                self.assertEqual(r.status,503);self.assertEqual(r.getheader('Retry-After'),'1')
+                self.assertEqual(json.loads(r.read())['error']['message'],'Gateway connection limit reached')
+                self.assertTrue(started.empty())
+            finally:c.close()
+            release.set()
+            for c in clients:
+                r=c.getresponse();self.assertEqual(r.status,200);r.read()
+            self.assertTrue(srv._connection_slots.acquire(timeout=10));srv._connection_slots.release()
+            c=conn()
+            try:c.request('GET','/');r=c.getresponse();self.assertEqual(r.status,200);r.read()
+            finally:c.close()
+        finally:
+            release.set()
+            for c in clients:c.close()
+            srv.shutdown();srv.server_close();thread.join(timeout=10)
+    def test_exclusive_listener(self):
+        with GatewayServer(('127.0.0.1',0),BaseHTTPRequestHandler) as srv:
+            with self.assertRaises(OSError):
+                with GatewayServer(('127.0.0.1',srv.server_port),BaseHTTPRequestHandler):pass
+    def test_invalid_limit(self):
+        for n in (0,-1,True,1.5):
+            with self.assertRaises(ValueError):GatewayServer(('127.0.0.1',0),BaseHTTPRequestHandler,max_connections=n)
+    def test_thread_start_failure_releases_slot(self):
+        with GatewayServer(('127.0.0.1',0),BaseHTTPRequestHandler,max_connections=1) as srv:
+            with patch.object(ThreadingHTTPServer,'process_request',side_effect=RuntimeError('fixture')):
+                with self.assertRaises(RuntimeError):srv.process_request(None,('127.0.0.1',1))
+            self.assertTrue(srv._connection_slots.acquire(blocking=False))
+            srv._connection_slots.release()
+
 
 class GatewayTests(unittest.TestCase):
     @classmethod

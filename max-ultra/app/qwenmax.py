@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Qwen MAX: local-only OpenAI Chat Completions gateway, Python 3.10+."""
-import argparse, csv, http.client, json, os, re, secrets, sqlite3, sys, threading, time
+import argparse, csv, http.client, json, os, re, secrets, socket, sqlite3, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -274,8 +274,44 @@ class Handler(BaseHTTPRequestHandler):
             conn.close(); self.s.record(effort,time.monotonic()-t,ok,metrics); self.s.generating.clear(); self.s.gate.release()
 
 
+MAX_HTTP_CONNECTIONS=64
+_BUSY_BODY=b'{"error":{"message":"Gateway connection limit reached","type":"qwen_max_error"}}'
+_BUSY_RESPONSE=(b'HTTP/1.0 503 Service Unavailable\r\nConnection: close\r\nRetry-After: 1\r\nCache-Control: no-store\r\nContent-Type: application/json\r\nContent-Length: '+str(len(_BUSY_BODY)).encode('ascii')+b'\r\n\r\n'+_BUSY_BODY)
+
+
+class GatewayServer(ThreadingHTTPServer):
+    """Bound accepted handler threads before reading headers, including idle clients."""
+    allow_reuse_address=os.name!='nt'
+    request_queue_size=MAX_HTTP_CONNECTIONS
+    def __init__(self,address,handler,*,max_connections=MAX_HTTP_CONNECTIONS):
+        if type(max_connections) is not int or max_connections<1:raise ValueError('Invalid connection limit')
+        self._connection_slots=threading.BoundedSemaphore(max_connections)
+        super().__init__(address,handler)
+    def server_bind(self):
+        # Windows SO_REUSEADDR can let a second process steal an existing listener.
+        if os.name=='nt' and hasattr(socket,'SO_EXCLUSIVEADDRUSE'):
+            self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+        super().server_bind()
+    def process_request(self,request,client_address):
+        if not self._connection_slots.acquire(blocking=False):
+            # A best-effort 503 must never block the accept loop or create a handler thread.
+            try:
+                request.setblocking(False)
+                request.sendall(_BUSY_RESPONSE)
+            except OSError:pass
+            finally:self.shutdown_request(request)
+            return
+        try:super().process_request(request,client_address)
+        except BaseException:
+            self._connection_slots.release()
+            raise
+    def process_request_thread(self,request,client_address):
+        try:super().process_request_thread(request,client_address)
+        finally:self._connection_slots.release()
+
+
 def server(state,port=8090):
-    srv=ThreadingHTTPServer(('127.0.0.1',port),Handler); srv.state=state; return srv
+    srv=GatewayServer(('127.0.0.1',port),Handler); srv.state=state; return srv
 
 
 def config(version,port,context,token):
