@@ -110,10 +110,28 @@ def body_reading(shared):
     class BodyReading:
         """The Handler methods that read the request body and notice the client leaving."""
 
-        def _chunked(self) -> bool:
-            """The body is sent as Transfer-Encoding: chunked (it wins over a Content-Length, RFC 9112)."""
-            te = self.headers.get("Transfer-Encoding", "") or ""
-            return te.split(",")[-1].strip().lower() == "chunked"
+        def _framing(self) -> int | None:
+            """Content-Length, or None for chunked. Refuse ambiguous or unsupported framing."""
+            transfer = self.headers.get_all("Transfer-Encoding", [])
+            lengths = self.headers.get_all("Content-Length", [])
+            if len(transfer) > 1 or len(lengths) > 1:
+                self.close_connection = True
+                raise BadBody(400, "ambiguous request body framing")
+            if transfer:
+                if transfer[0].strip().lower() != "chunked":
+                    self.close_connection = True
+                    raise BadBody(400, "unsupported Transfer-Encoding")
+                # Preserve the existing RFC 9112 precedence of chunked over one Content-Length.
+                return None
+            value = lengths[0].strip(" \t") if lengths else "0"
+            if not value.isascii() or not value.isdigit():
+                self.close_connection = True
+                raise BadBody(400, "invalid Content-Length")
+            try:
+                return int(value)
+            except ValueError:
+                self.close_connection = True
+                raise BadBody(400, "invalid Content-Length") from None
 
         def setup(self):
             """The request's reads carry the head's deadline until its headers are in (parse_request)."""
@@ -143,56 +161,50 @@ def body_reading(shared):
                 self.close_connection = True
                 raise BadBody(408, "the request body stopped arriving") from e
 
-        def _read_chunked(self, limit: int, keep: bool = True) -> bytes:
-            """Decode a chunked body: at most `limit` bytes (413 beyond it; the size is checked before a chunk is
-            read, so a huge announced chunk is never allocated), 400 for a malformed one. keep=False drops it."""
-            parts, total = [], 0
-            while True:
-                line = self._readline(1025)
-                if not line.endswith(b"\n"):
-                    raise BadBody(400, "malformed chunked request body")
-                try:
-                    size = int(line.split(b";", 1)[0].strip(), 16)
-                except ValueError:
-                    raise BadBody(400, "malformed chunk size in the request body") from None
-                if size < 0:
-                    raise BadBody(400, "malformed chunk size in the request body")
-                if size == 0:
-                    for i in range(65):                      # at most 64 trailer fields and the terminator
-                        trailer = self._readline(8193)
-                        if trailer == b"\r\n":
-                            return b"".join(parts)
-                        if i == 64 or len(trailer) > 8192 or not trailer.endswith(b"\r\n"):
-                            break
-                    raise BadBody(400, "incomplete or oversized chunk trailers")
-                total += size
-                if total > limit:
-                    self.close_connection = True
-                    raise BadBody(413, f"the request body is larger than {_size_text(limit)}")
-                left = size
-                while left > 0:
-                    piece = self._read(min(left, 1 << 20))
-                    if not piece:
-                        raise BadBody(400, "the chunked request body ended early")
-                    left -= len(piece)
-                    if keep:
-                        parts.append(piece)
-                if self._read(2) != b"\r\n":
-                    raise BadBody(400, "malformed chunked request body")
+        def _chunk_pieces(self, limit: int):
+            """One chunk parser for buffered and streaming bodies; never allocate an announced oversized chunk."""
+            total = 0
+            try:
+                while True:
+                    line = self._readline(1025)
+                    if not line.endswith(b"\r\n"):
+                        raise BadBody(400, "malformed chunked request body")
+                    size_text = line[:-2].split(b";", 1)[0].rstrip(b" \t")
+                    if not re.fullmatch(rb"[0-9a-fA-F]+", size_text):
+                        raise BadBody(400, "malformed chunk size in the request body")
+                    size = int(size_text, 16)
+                    if size == 0:
+                        for i in range(65):
+                            trailer = self._readline(8193)
+                            if trailer == b"\r\n":
+                                return
+                            if i == 64 or len(trailer) > 8192 or not trailer.endswith(b"\r\n"):
+                                break
+                        raise BadBody(400, "incomplete or oversized chunk trailers")
+                    total += size
+                    if total > limit:
+                        raise BadBody(413, f"the request body is larger than {_size_text(limit)}")
+                    left = size
+                    while left > 0:
+                        piece = self._read(min(left, 1 << 20))
+                        if not piece:
+                            raise BadBody(400, "the chunked request body ended early")
+                        left -= len(piece)
+                        yield piece
+                    if self._read(2) != b"\r\n":
+                        raise BadBody(400, "malformed chunked request body")
+            except BadBody:
+                self.close_connection = True
+                raise
 
         def _body(self, limit: int | None = None) -> bytes:
             """The request body, chunked or by Content-Length, at most `limit` (default shared.max_payload) bytes."""
             self._body_read = True                     # from here the body is not read again: a drain after this
                                                        # point has nothing left to read
             limit = shared.max_payload if limit is None else min(limit, shared.max_payload)
-            if self._chunked():
-                return self._read_chunked(limit)
-            try:
-                length = int(self.headers.get("Content-Length", 0))
-            except ValueError:
-                raise BadBody(400, "invalid Content-Length") from None
-            if length < 0:
-                raise BadBody(400, "invalid Content-Length")
+            length = self._framing()
+            if length is None:
+                return b"".join(self._chunk_pieces(limit))
             if length > limit:
                 self.close_connection = True
                 raise BadBody(413, f"the request body is larger than {_size_text(limit)}")
@@ -211,60 +223,22 @@ def body_reading(shared):
             dropped. The first line read marks the body: a drain after this point has nothing left to read."""
             self._body_read = True
             limit = shared.max_payload if limit is None else min(limit, shared.max_payload)
-            seen = 0                                   # bytes read so far, the framing's size checks count on it
+            length = self._framing()
 
             def pieces():
-                nonlocal seen
-                if self._chunked():
-                    while True:
-                        line = self._readline(1025)
-                        if not line.endswith(b"\n"):
-                            raise BadBody(400, "malformed chunked request body")
-                        try:
-                            size = int(line.split(b";", 1)[0].strip(), 16)
-                        except ValueError:
-                            raise BadBody(400, "malformed chunk size in the request body") from None
-                        if size < 0:
-                            raise BadBody(400, "malformed chunk size in the request body")
-                        if size == 0:
-                            for i in range(65):          # at most 64 trailer fields and the terminator
-                                trailer = self._readline(8193)
-                                if trailer == b"\r\n":
-                                    return
-                                if i == 64 or len(trailer) > 8192 or not trailer.endswith(b"\r\n"):
-                                    break
-                            raise BadBody(400, "incomplete or oversized chunk trailers")
-                        if seen + size > limit:
-                            self.close_connection = True
-                            raise BadBody(413, f"the request body is larger than {_size_text(limit)}")
-                        left = size
-                        while left > 0:
-                            piece = self._read(min(left, 1 << 20))
-                            if not piece:
-                                raise BadBody(400, "the chunked request body ended early")
-                            left -= len(piece)
-                            seen += len(piece)
-                            yield piece
-                        if self._read(2) != b"\r\n":
-                            raise BadBody(400, "malformed chunked request body")
-                else:
-                    try:
-                        length = int(self.headers.get("Content-Length", 0))
-                    except ValueError:
-                        raise BadBody(400, "invalid Content-Length") from None
-                    if length < 0:
-                        raise BadBody(400, "invalid Content-Length")
-                    if length > limit:
-                        self.close_connection = True
-                        raise BadBody(413, f"the request body is larger than {_size_text(limit)}")
-                    left = length
-                    while left > 0:
-                        piece = self._read(min(left, 1 << 20))
-                        if not piece:
-                            raise BadBody(400, "the request body ended before Content-Length bytes arrived")
-                        left -= len(piece)
-                        seen += len(piece)
-                        yield piece
+                if length is None:
+                    yield from self._chunk_pieces(limit)
+                    return
+                if length > limit:
+                    self.close_connection = True
+                    raise BadBody(413, f"the request body is larger than {_size_text(limit)}")
+                left = length
+                while left > 0:
+                    piece = self._read(min(left, 1 << 20))
+                    if not piece:
+                        raise BadBody(400, "the request body ended before Content-Length bytes arrived")
+                    left -= len(piece)
+                    yield piece
 
             buf = b""
             for piece in pieces():
