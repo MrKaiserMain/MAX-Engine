@@ -58,6 +58,24 @@ class GatewayTests(unittest.TestCase):
     def test_models(self):self.assertEqual(len(json.loads(self.req('GET','/v1/models')[1])['data']),4)
     def test_dashboard(self):self.assertIn(b'Qwen MAX',self.req('GET','/')[1])
     def test_auth(self):self.assertEqual(self.req('POST','/v1/chat/completions',self.body(),{'Authorization':'Bearer wrong'})[0],401)
+    def test_non_ascii_auth(self):
+        for method,path,body in [('GET','/v1/models',None),('POST','/v1/chat/completions',self.body())]:
+            with self.subTest(method=method):
+                status,raw,_=self.req(method,path,body,{'Authorization':'Bearer caf\xe9'})
+                self.assertEqual(status,401)
+                self.assertEqual(json.loads(raw)['error']['message'],'Bearer token required')
+        self.assertEqual(self.req('GET','/v1/models')[0],200)
+    def test_duplicate_auth(self):
+        for values in [('Bearer secret','Bearer wrong'),('Bearer wrong','Bearer secret'),('Bearer secret','Bearer secret')]:
+            with self.subTest(values=values):
+                c=http.client.HTTPConnection('127.0.0.1',self.port,timeout=5)
+                try:
+                    c.putrequest('GET','/v1/models')
+                    for value in values:c.putheader('Authorization',value)
+                    c.endheaders()
+                    r=c.getresponse();self.assertEqual(r.status,401);r.read()
+                finally:c.close()
+        self.assertEqual(self.req('GET','/v1/models')[0],200)
     def test_origin(self):self.assertEqual(self.req('POST','/v1/chat/completions',self.body(),{'Origin':'https://external.test'})[0],403)
     def test_host(self):self.assertEqual(self.req('GET','/health',headers={'Host':'external.test'})[0],403)
     def test_bad_path(self):self.assertEqual(self.req('GET','/admin')[0],404)
