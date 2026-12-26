@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parent
 FIXTURE=r'''window.__stored={};Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>window.__stored[k]??null,setItem:(k,v)=>{window.__stored[k]=v},removeItem:k=>{delete window.__stored[k]}}});window.__requests=[];window.fetch=async (url,options={})=>{
  const payload=options.body?JSON.parse(options.body):null;window.__requests.push({url,payload,headers:options.headers});
  const j=x=>new Response(JSON.stringify(x),{status:200,headers:{'Content-Type':'application/json'}});
- if(url==='/health')return j({status:'ok',engine:'basalt',context:8192,requests:3,last:{seconds:1.23}});
+ if(url==='/health')return j({status:'ok',engine:'basalt',version:'9.8.7',gateway_port:18090,backend_port:18080,context:8192,requests:3,last:{seconds:1.23}});
  if(url==='/ultra/hybrid')return j({available:true,median_reduction_percent:12.5,paired_reduction_percent:[10,15],options:{'resident-budget-gib':4,'prefill-cpu-share':0.3},historical:true});
  if(url==='/ultra/memory')return j({winner:'ram4',results:[{variant:'ram4',passed:4,seconds:10,memory:{min_available_ram_mib:3000}}]});
  if(url==='/ultra/performance')return j({window:3,successes:3,median_wall_s:1.23,median_visible_s:0.25,last:{request_bytes:3133,prompt_tokens:4096,cached_tokens:3500,completion_tokens:45,native:{predicted_per_second:70,prompt_per_second:200,draft_n:25,draft_n_accepted:20}}});
@@ -24,8 +24,11 @@ def main():
     from playwright.sync_api import sync_playwright
     html=(ROOT/'dashboard.html').read_text(encoding='utf-8').replace('<body>','<body><script>'+FIXTURE+'</script>',1)
     with sync_playwright() as p:
-        exe=shutil.which('chromium') or shutil.which('google-chrome');browser=p.chromium.launch(executable_path=exe,headless=True,args=['--no-sandbox']);page=browser.new_page(viewport={'width':1360,'height':1000},device_scale_factor=1);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(html)
+        exe=None if Path(p.chromium.executable_path).is_file() else (shutil.which('chromium') or shutil.which('google-chrome'));browser=p.chromium.launch(executable_path=exe,headless=True,args=['--no-sandbox']);page=browser.new_page(viewport={'width':1360,'height':1000},device_scale_factor=1);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(html)
         page.locator('#status').get_by_text('READY',exact=False).wait_for(timeout=10000);assert page.locator('#engine').inner_text()=='Basalt · Blackwell';assert page.locator('#send').is_enabled()
+        assert page.locator('#workspace-version').inner_text()=='ULTRA 9.8.7 · Workspace'
+        assert page.locator('#engine-monitor').get_attribute('href')=='http://127.0.0.1:18080/'
+        assert page.locator('#api-endpoint').text_content()=='http://127.0.0.1:18090/v1'
         page.locator('#question').fill('Привет!');page.locator('#send').click();page.locator('#notice').get_by_text('Готово за',exact=False).wait_for(timeout=10000);assert page.locator('.message .content').last.inner_text()=='Привет'
         page.locator('#localtools').check();page.locator('#question').fill('вычисли 6*7');page.locator('#send').click();page.get_by_text('Инструменты: calculate',exact=False).wait_for(timeout=10000);assert page.locator('.message .content').last.inner_text()=='42'
         page.locator('#mode').select_option('qwen-base');assert page.locator('#localtools').is_disabled();assert page.locator('#review').is_disabled();page.locator('#mode').select_option('qwen-max');page.locator('#localtools').uncheck();page.locator('#review').check();page.locator('#question').fill('Проверь ответ');page.locator('#send').click();page.get_by_text('Qwen MAX · проверка',exact=True).wait_for(timeout=10000);page.locator('#notice').get_by_text('Готово за',exact=False).wait_for(timeout=10000)
@@ -58,10 +61,13 @@ def main():
         page.locator('#localpanel').evaluate('(e)=>e.scrollIntoView({block:"center"})');assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');page.screenshot(path=str(preview),full_page=False)
         page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');assert not errors,errors
         # A separate CPU-only fixture must open the lab automatically and disable chat.
-        local_html=html.replace("status:'ok',engine:'basalt'", "status:'local_only',engine:'local'")
+        local_html=html.replace("status:'ok',engine:'basalt'", "status:'local_only',engine:'local'").replace("gateway_port:18090,backend_port:18080","gateway_port:18091,backend_port:null")
         local=browser.new_page(viewport={'width':1360,'height':920},device_scale_factor=1);local_errors=[];local.on('pageerror',lambda e:local_errors.append(str(e)));local.set_content(local_html)
         local.locator('#status').get_by_text('CPU · БЕЗ МОДЕЛИ',exact=True).wait_for(timeout=10000);local.wait_for_function("document.querySelector('#localname').options.length===39")
         assert local.locator('#send').is_disabled();assert local.locator('#localpanel').evaluate('(e)=>e.open');assert not local.locator('#modelsettings').is_visible()
+        assert local.locator('#engine-monitor').get_attribute('href') is None
+        assert local.locator('#api-endpoint').text_content()=='API диалога недоступен в CPU-режиме'
+        assert local.locator('#provider-id').get_attribute('hidden') is not None
         local.locator('#localrun').click();local.locator('#localstatus').get_by_text('0 вызовов модели',exact=False).wait_for(timeout=10000)
         assert not local_errors,local_errors;assert local.evaluate('document.documentElement.scrollWidth <= innerWidth');local.screenshot(path=str(preview),full_page=False)
         local.set_viewport_size({'width':390,'height':844});assert local.evaluate('document.documentElement.scrollWidth <= innerWidth');assert local.locator('#send').is_disabled()

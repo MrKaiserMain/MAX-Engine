@@ -1,7 +1,7 @@
 import copy, http.client, json, tempfile, threading, time, unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from qwenmax import prepare, POLICY, config, install_config, State, server, dump
+from qwenmax import prepare, POLICY, VERSION, config, install_config, State, server, dump
 from backend_config import make_config
 from benchmark import grade, CASES, run, TOOL
 
@@ -54,7 +54,9 @@ class GatewayTests(unittest.TestCase):
     def test_system_append_once_and_tool_history(self):
         messages=[{'role':'system','content':'existing'},{'role':'user','content':'test'},{'role':'assistant','content':None,'tool_calls':[{'id':'1'}]},{'role':'tool','tool_call_id':'1','content':'42'}];r,_=prepare({'model':'qwen-max','messages':messages},'strata');self.assertEqual(r['messages'][1:],messages[1:]);self.assertEqual(r['messages'][0]['content'],'existing\n\n'+POLICY)
         r['model']='qwen-max';r2,_=prepare(r,'strata');self.assertEqual(r2['messages'][0]['content'].count(POLICY),1)
-    def test_health(self):self.assertEqual(json.loads(self.req('GET','/health')[1])['status'],'ok')
+    def test_health(self):
+        d=json.loads(self.req('GET','/health')[1])
+        self.assertEqual((d['status'],d['version'],d['gateway_port'],d['backend_port']),('ok',VERSION,self.port,self.backend.server_port))
     def test_models(self):self.assertEqual(len(json.loads(self.req('GET','/v1/models')[1])['data']),4)
     def test_dashboard(self):self.assertIn(b'Qwen MAX',self.req('GET','/')[1])
     def test_auth(self):self.assertEqual(self.req('POST','/v1/chat/completions',self.body(),{'Authorization':'Bearer wrong'})[0],401)
