@@ -121,7 +121,14 @@ class Handler(BaseHTTPRequestHandler):
     def safe_origin(self):
         port=self.server.server_port
         return self.headers.get('Host','').lower() in (f'127.0.0.1:{port}',f'localhost:{port}') and self.headers.get('Origin') in (None,f'http://127.0.0.1:{port}',f'http://localhost:{port}')
-    def auth(self): return not self.s.token or secrets.compare_digest(self.headers.get('Authorization',''), 'Bearer '+self.s.token)
+    def auth(self):
+        if not self.s.token: return True
+        values=self.headers.get_all('Authorization',[])
+        if len(values)!=1: return False
+        # Bearer credentials are ASCII. Reject malformed or ambiguous headers
+        # before comparing, rather than aborting the HTTP request with TypeError.
+        try: return secrets.compare_digest(values[0].encode('ascii'), ('Bearer '+self.s.token).encode('ascii'))
+        except UnicodeEncodeError: return False
     def respond(self,status,payload,content_type='application/json; charset=utf-8'):
         raw=payload if isinstance(payload,bytes) else dump(payload)
         self.send_response(status); self.send_header('Content-Type',content_type); self.send_header('Content-Length',str(len(raw)))
