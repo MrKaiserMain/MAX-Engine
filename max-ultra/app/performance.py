@@ -1,5 +1,7 @@
 """Bounded, content-free request telemetry. No invented token counts or cache hits."""
-import collections, json, math, statistics, threading, time
+import collections, math, statistics, threading, time
+
+from stream_guard import strict_json
 
 class RequestMetrics:
     def __init__(self, request_bytes=0, clock=time.monotonic):
@@ -12,8 +14,14 @@ class RequestMetrics:
         self.observe_payload(line[5:].strip())
     def observe_payload(self,payload):
         if self.first_event is None:self.first_event=self.clock()-self.start
-        try:self.observe_json(json.loads(payload))
-        except (ValueError,TypeError,UnicodeError,RecursionError):self.stream_error=True
+        try:
+            data=strict_json(payload.decode('utf-8'))
+            if not isinstance(data,dict):raise ValueError('SSE data must be a JSON object')
+            self.observe_json(data)
+        except (ValueError,TypeError,UnicodeError,RecursionError):
+            self.stream_error=True
+            return False
+        return True
     def observe_json(self,data):
         if not isinstance(data,dict):self.stream_error=True;return
         if data.get('error'): self.stream_error=True

@@ -16,6 +16,62 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual((r['first_event_s'],r['first_visible_s'],r['seconds'],r['cached_tokens']),(1,2,3,80));self.assertEqual(r['native']['predicted_per_second'],45);self.assertEqual(r['finish'],'stop');self.assertNotIn('private',json.dumps(r))
     def test_missing_counts_not_invented(self):
         x=p.RequestMetrics();x.observe(b'data: bad json\n');x.observe_json({'choices':[None],'usage':{'prompt_tokens':True,'completion_tokens':-1}});self.assertNotIn('prompt_tokens',x.result('base',False));self.assertNotIn('completion_tokens',x.result('base',False))
+    def test_strict_stream_json(self):
+        invalid=(b'{"choices":[],"choices":[{"finish_reason":"stop"}]}',
+                 b'{"usage":{"completion_tokens":NaN}}',b'{"timings":{"prompt_ms":1e999}}',
+                 b'{"text":"\xff"}',b'[]',b'null',b'bad json','{"choices":[]}'.encode('utf-16'))
+        for payload in invalid:
+            with self.subTest(payload=payload):
+                x=p.RequestMetrics()
+                self.assertFalse(x.observe_payload(payload))
+                self.assertTrue(x.stream_error)
+                self.assertIsNone(x.finish)
+        x=p.RequestMetrics()
+        self.assertTrue(x.observe_payload('{"choices":[{"delta":{"content":"Привет"},"finish_reason":"stop"}]}'.encode()))
+        self.assertEqual(x.finish,'stop')
+        self.assertFalse(x.stream_error)
+        x=p.RequestMetrics()
+        self.assertTrue(x.observe_payload(b'{"error":{"message":"fixture"}}'))
+        self.assertTrue(x.stream_error)
+    def test_gateway_does_not_relay_malformed_sse(self):
+        prefix=b'data: {"choices":[{"delta":{"content":"ok"},"finish_reason":null}]}\n\n'
+        finish=b'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'
+        payloads={'duplicate':b'{"choices":[],"choices":[{"finish_reason":"stop"}]}',
+                  'nan':b'{"usage":{"completion_tokens":NaN}}',
+                  'overflow':b'{"timings":{"prompt_ms":1e999}}',
+                  'encoding':b'{"text":"\xff"}','array':b'[]','syntax':b'bad json',
+                  'upstream-error':b'{"error":{"message":"fixture"}}'}
+        class H(BaseHTTPRequestHandler):
+            def log_message(self,*a):pass
+            def do_POST(self):
+                req=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                payload=payloads.get(req['messages'][-1]['content'])
+                self.send_response(200);self.send_header('Content-Type','text/event-stream');self.end_headers()
+                self.wfile.write(prefix+(b'data: '+payload+b'\n\n' if payload is not None else b'')+finish)
+        backend=ThreadingHTTPServer(('127.0.0.1',0),H);gw=server(State(backend.server_port),0)
+        threads=[threading.Thread(target=s.serve_forever,daemon=True) for s in (backend,gw)]
+        for t in threads:t.start()
+        def request(name):
+            c=http.client.HTTPConnection('127.0.0.1',gw.server_port,timeout=5)
+            try:
+                c.request('POST','/v1/chat/completions',dump({'model':'qwen-base','stream':True,'messages':[{'role':'user','content':name}]}),headers={'Content-Type':'application/json'})
+                r=c.getresponse();self.assertEqual(r.status,200);return r.read()
+            finally:c.close()
+        try:
+            for name,payload in payloads.items():
+                with self.subTest(name=name):
+                    raw=request(name)
+                    expected=prefix+(b'data: '+payload+b'\n\n' if name=='upstream-error' else b'')
+                    self.assertEqual(raw,expected)
+            self.assertEqual(request('valid'),prefix+finish)
+            self.assertTrue(gw.state.gate.acquire(timeout=5))
+            try:
+                self.assertEqual(gw.state.history.summary()['successes'],1)
+                self.assertEqual(gw.state.history.summary()['window'],len(payloads)+1)
+            finally:gw.state.gate.release()
+        finally:
+            for s in (gw,backend):s.shutdown();s.server_close()
+            for t in threads:t.join(timeout=5)
     def test_history_bounded(self):
         h=p.History();self.assertIsNone(h.summary()['median_wall_s'])
         for i in range(140):h.add({'ok':i%2==0,'seconds':i,'first_visible_s':None})
