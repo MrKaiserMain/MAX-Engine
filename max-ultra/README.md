@@ -1,30 +1,44 @@
 # Qwen MAX ULTRA / MAX Engine
 
-This directory contains the complete ULTRA 6.3 application, imported without modifying its original files. The root of MAX Engine remains the Basalt inference-engine source tree. Runtime, models, personal data and logs are local to this directory and are excluded from Git.
+MAX ULTRA 6.3 is the local application, gateway, tools, skills and engineering lab in this directory. The repository root contains the Basalt inference-engine source tree. Runtime, models, personal data and logs are local and excluded from Git.
 
-## Start on Windows
+## Start and verify on Windows
 
-1. Check out the integration branch in a folder on an NVMe drive.
-2. Open `max-ultra/START_RU.txt` for the Russian quick start.
-3. Run `max-ultra/VERIFY_PACKAGE.bat` to verify the original release files.
-4. Run `max-ultra/START_MAX.bat` to open the existing installer and launcher.
+1. Use a separate checkout on a local NTFS/NVMe drive; stop the old MAX processes before starting another instance.
+2. Read `START_RU.txt` and `docs/README_RU.md`.
+3. Run `VERIFY_PACKAGE.bat`. The current manifest covers 320 tracked package files; the manifest itself, `.gitignore`, `.gitattributes` and this README are deliberately excluded.
+4. To test the CPU-only workbench without weights, use the local laboratory entry described in the launcher/documentation. For real inference, use `START_MAX.bat` and the existing pinned stock runtime. Do not copy or overwrite a working installation just to test a candidate.
 
-The installer still uses the original pinned runtime and model manifests. The fork's native executable is **not** automatically built or selected by this import. No model weights or installed executables are committed. A future, separately tested adapter can select a local build from MAX Engine without replacing the stock runtime.
+The installer uses pinned runtime/model manifests and does not include model weights or installed executables. The optional sibling-source adapter in `app/native_runtime.py` validates the local executable, Python environment, model and configuration and prepares a separate one-run launch; it does not install or automatically select a new engine. Test native builds independently of application changes.
 
 ## Development and verification
 
-Run from the `max-ultra/app` directory with Python 3.11 or later:
+From `max-ultra/app`, using Python 3.11 or later:
 
 ```sh
+python verify_package.py --tracked
 python -m unittest discover -v
 ```
 
-The original package manifest covers the 310 release files other than the manifest itself. The Git-only files `.gitignore`, `.gitattributes` and this README are intentionally outside that historical manifest. The local attributes disable line-ending conversion to preserve the manifest hashes, including UTF-8 BOMs.
+Optional browser regression tests use Playwright 1.57.0 and its Chromium:
 
-Application documentation is in `docs/README_RU.md`. Experimental native code is isolated in `engine_lab/`; none of its patches has been applied to the root engine by this import. Do not treat historical CPU or synthetic experiments as measured GPU inference performance.
+```sh
+python -m pip install playwright==1.57.0
+python -m playwright install chromium
+python test_ui_offline.py
+python test_browser.py
+```
+
+The browser tests use fixtures and a loopback mock backend. They are not real-model or GPU tests. Package line endings are preserved by local Git attributes. Do not regenerate the manifest simply to accept unexpected modifications.
+
+## PC validation snapshot
+
+This branch combines the Basalt HTTP authentication/body-parser candidates and the MAX ULTRA gateway, workspace, browser and fuzzy retrieval candidates in a separate test snapshot. It deliberately excludes native C++/CUDA candidates and the unverified CI planner change. Do not merge this integration-only snapshot into main instead of reviewing its individual PRs.
+
+For a real Windows SM120 native comparison, use the **separate** matched stock/candidate build artifacts from [run 51737057213](https://github.com/MrKaiserMain/MAX-Engine/actions/runs/51737057213) and the [pinned trial-pair instructions](https://github.com/MrKaiserMain/MAX-Engine/blob/876b10e0cf27aef107b43d052b0df6dfd1dcbccc/max-native/TRIAL_PAIR_RU.md). The trial runner belongs to the PR #13 checkout, not this snapshot. Verify both archives, use the same model, observed fixed expert placement and GPU power settings, stop other model servers, and retain ABBA reports. Never install a candidate as the default solely because its offline tests or builds passed.
 
 ## Integration boundary
 
-- Root `src/`, `include/`, `serve/`, CMake and existing upstream workflows remain unchanged.
-- `max-ultra/` contains the launcher, API gateway, tools, skills, tests and engineering experiments.
-- Engine changes should be developed separately, compared with the stock build using fixed placement, and kept opt-in until correctness and real hardware performance are demonstrated.
+- Keep runtime, models, configuration and personal data separate from source revisions.
+- Keep experimental native changes opt-in until real hardware performance and correctness are demonstrated.
+- Synthetic CPU timings and mock responses are not GPU throughput, model quality or KLD measurements.

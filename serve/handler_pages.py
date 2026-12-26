@@ -123,37 +123,30 @@ def page_routes(router, shared):
 
         def _control_body(self) -> bool:
             """Read the unused body before replying so the client sees no TCP reset."""
-            chunked = self._chunked()
-            length = 0
-            if not chunked:
-                try:
-                    length = int(self.headers.get("Content-Length", "0"))
-                except ValueError:
-                    self._json(400, {"error": {"message": "invalid Content-Length"}})
-                    return False
-                if not 0 <= length <= CONTROL_BODY_MAX:
-                    self._json(413, {"error": {"message": "control request body is limited to 64 KiB"}})
-                    return False
             timeout = self.connection.gettimeout()
             try:
                 self.connection.settimeout(2.0)
-                if chunked:
-                    self._read_chunked(CONTROL_BODY_MAX, keep=False)
-                    complete = True
+                length = self._framing()
+                self._body_read = True
+                if length is None:
+                    for _ in self._chunk_pieces(CONTROL_BODY_MAX):
+                        pass
                 else:
-                    complete = len(self.rfile.read(length)) == length
+                    if length > CONTROL_BODY_MAX:
+                        raise BadBody(413, "control request body is limited to 64 KiB")
+                    if len(self._read(length)) != length:
+                        raise BadBody(400, "incomplete control request body")
+                return True
             except BadBody as e:
                 self.close_connection = True
                 self._json(e.status, {"error": {"message": f"control request: {e}"}})
                 return False
             except OSError:
-                complete = False
-            finally:
-                self.connection.settimeout(timeout)
-            if not complete:
                 self.close_connection = True
                 self._json(400, {"error": {"message": "incomplete control request body"}})
-            return complete
+                return False
+            finally:
+                self.connection.settimeout(timeout)
 
         def _own_page(self, what) -> bool:
             """Require a JSON body and no foreign Origin, so another site's page cannot control the model."""
