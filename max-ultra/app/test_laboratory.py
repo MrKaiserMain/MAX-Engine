@@ -10,6 +10,7 @@ from qwenmax import State,server
 import ultra_agent as agent
 import ultra_tools as tools
 import benchmark_ultra as benchmark
+import fuzzy_knowledge as fuzzy
 
 class LocalTests(unittest.TestCase):
     def test_catalog_matches_registry(self):
@@ -81,6 +82,48 @@ class AgentBudgetTests(unittest.TestCase):
         r=self.req();r['max_completion_tokens']=r.pop('max_tokens');seen=[]
         def invoke(req):seen.append(req['max_completion_tokens']);return self.step() if len(seen)==1 else self.final()
         agent.complete(r,invoke);self.assertEqual(seen,[10,6])
+
+class FuzzyCacheTests(unittest.TestCase):
+    def test_exact_threshold_parity_and_cache_turnover(self):
+        def old(a,b):
+            import math
+            if a==b:return 1.
+            if len(a)<4 or len(b)<4 or abs(len(a)-len(b))>max(2,len(a)//3):return 0.
+            def grams(w):return frozenset(('^'+w+'$')[i:i+3] for i in range(len(w)))
+            ga,gb=grams(a),grams(b)
+            return len(ga&gb)/math.sqrt(len(ga)*len(gb)) if ga and gb else 0.
+        for term in ('baslt','квантизаци','abcd','x'):
+            scorer=fuzzy._TermMatches(term,fuzzy.grams)
+            with patch.object(fuzzy,'MATCH_CACHE_WORDS',4):
+                for words in ({'basalt','baslt','memory'}, {'basalt','quntization','cache'},
+                              {'квантизация','квантизаци','abcd','abcde','x'},
+                              {'abcd','abce','aaaa','none'},set(),{'x','basalt'}):
+                    expected=max((old(term,w) for w in words),default=0.)
+                    got=scorer.score(words)
+                    self.assertEqual(got>=.55,expected>=.55)
+                    if expected>=.55:self.assertEqual(got,expected)
+                    self.assertLessEqual(len(scorer.seen),4)
+    def test_fuzzy_search_parity_and_fresh_database(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'db';tools.seed(path);c=tools.connect_db(path)
+            with c:
+                c.execute('DELETE FROM knowledge')
+                c.executemany('INSERT INTO knowledge(title,body,source,kind) VALUES(?,?,?,?)',[
+                    ('basalt memory','prefill','a','user'),('notes','basalt memory','b','user'),
+                    ('notes','basalt','partial','user'),('квантизация','инференс','ru','user'),
+                    ('notes','unrelated','none','user')])
+            c.close()
+            r=fuzzy.search('basal memor',path=path)
+            self.assertEqual([x['source'] for x in r['results']],['b','a'])
+            self.assertEqual(r['results'][0]['score'],r['results'][1]['score'])
+            self.assertEqual(fuzzy.search('baslt memry',path=path)['results'],[])
+            self.assertEqual([x['source'] for x in fuzzy.search('квантизаци инфернс',path=path)['results']],['ru'])
+            self.assertEqual([x['source'] for x in fuzzy.search('basalt memory',path=path)['results']],['a','b'])
+            c=tools.connect_db(path)
+            with c:c.execute("DELETE FROM knowledge WHERE source='b'")
+            c.close()
+            self.assertEqual([x['source'] for x in fuzzy.search('basal memor',path=path)['results']],['a'])
+
 
 class KnowledgeRankingTests(unittest.TestCase):
     def test_literal_before_synonyms_and_fill(self):
