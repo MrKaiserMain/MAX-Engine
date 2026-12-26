@@ -236,6 +236,40 @@ class OverHttp(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertNotIn("refused", log)
 
+    def test_ambiguous_credentials_are_refused(self):
+        self.start(api_key="s3cret")
+        bearer = ("Authorization", "Bearer s3cret")
+        wrong_bearer = ("authorization", "Bearer wrong")
+        key = ("x-api-key", "s3cret")
+        wrong_key = ("X-API-Key", "wrong")
+        cases = [
+            ((), 401), ((bearer,), 200), ((key,), 200), ((bearer, key), 200),
+            ((("Authorization", "Basic ignored"), key), 200),
+            ((bearer, wrong_bearer), 401), ((wrong_bearer, bearer), 401), ((bearer, bearer), 401),
+            ((key, wrong_key), 401), ((wrong_key, key), 401), ((key, key), 401),
+            ((bearer, wrong_key), 401), ((wrong_bearer, key), 401),
+            ((bearer, key, key), 401),
+        ]
+        for method, path in (("GET", "/v1/models"), ("POST", "/v1/chat/completions")):
+            for headers, status in cases:
+                with self.subTest(method=method, headers=headers):
+                    conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+                    try:
+                        body = json.dumps(self.chat_body()).encode() if method == "POST" else b""
+                        conn.putrequest(method, path)
+                        for name, value in headers:
+                            conn.putheader(name, value)
+                        if body:
+                            conn.putheader("Content-Type", "application/json")
+                            conn.putheader("Content-Length", str(len(body)))
+                        conn.endheaders(body)
+                        response = conn.getresponse()
+                        self.assertEqual(response.status, status)
+                        response.read()
+                    finally:
+                        conn.close()
+
+
     def test_a_trusted_origin_s_host_is_allowed(self):
         self.start(trusted_origins=["https://host.example.com"])
         self.assertEqual(self.req("GET", "/status", host="host.example.com")[0], 200)

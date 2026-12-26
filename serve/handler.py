@@ -16,8 +16,8 @@ from serve import ROOT
 from serve.api.documents import sources as document_sources
 from serve.engine.errors import (ClientGone, EngineDied, EngineError, EngineStarting, EngineStuck, GpuBusy, ModelBusy,
                                  ModelUnavailable, QueueFull, QueueTimeout, ServerPaused, ServerStarting)
-from serve.security import (frame_ancestors, host_allowed, key_matches, may_edit, origin_allowed, page_origin,
-                            peer_of, remote_reason)
+from serve.security import (frame_ancestors, host_allowed, may_edit, origin_allowed, page_origin,
+                            peer_of, remote_reason, request_key_matches)
 from serve.live import AnswerNowRefused
 from serve.monitor import clear as clear_monitor, gather
 from serve.prompt import ContextOverflow
@@ -389,9 +389,7 @@ def make_handler(target: Service | Router, surface=None, web_port=None, api_scri
         def _authorized(self) -> bool:
             if not shared.api_key:
                 return True
-            auth = self.headers.get("Authorization", "")
-            given = auth[7:].strip() if auth.lower().startswith("bearer ") else self.headers.get("x-api-key", "")
-            if key_matches(given, shared.api_key):
+            if request_key_matches(self.headers, shared.api_key):
                 return True
             self._drain_body()
             self._json(401, {"error": {"type": "authentication_error", "message": "missing or wrong API key"}})
