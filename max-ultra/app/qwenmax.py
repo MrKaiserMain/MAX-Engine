@@ -244,7 +244,8 @@ class Handler(BaseHTTPRequestHandler):
                         if payload==b'[DONE]':
                             if metrics.stream_error or metrics.finish is None:invalid=True;break
                             out.append(frame);completed=True;break
-                        if payload is not None:metrics.observe_payload(payload)
+                        # Do not forward malformed JSON; still relay a valid upstream error event.
+                        if payload is not None and not metrics.observe_payload(payload):invalid=True;break
                         out.append(frame)
                         if metrics.stream_error:invalid=True;break
                     if out:self.wfile.write(b''.join(out))
