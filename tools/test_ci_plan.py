@@ -527,3 +527,43 @@ def test_repo_python_under_tools_stays_exempt_though_cmake_names_it(repo_own):
 def test_repo_docs_and_server_files_tests_read_stay_no_build(repo_own, path):
     plan = cp.classify([path], repo_own)
     assert not (plan.shared or plan.models or plan.everything)
+
+
+@pytest.mark.parametrize("path", [
+    "max-ultra/app/qwenmax.py", "max-ultra/app/dashboard.html", "max-ultra/app/test_qwenmax.py",
+    "max-ultra/app/start.ps1", "max-ultra/app/setup.bat", "max-ultra/PACKAGE_MANIFEST.json",
+])
+def test_ultra_application_paths_do_not_hold_native_builds(own, path):
+    for draft in (False, True):
+        plan, builds = plan_of([path], own, draft=draft)
+        assert not builds and not plan.held
+        assert not (plan.shared or plan.models or plan.everything)
+
+
+@pytest.mark.parametrize("path", [
+    "max-ultra/app/new.cu", "max-ultra/app/CMakeLists.txt", "max-ultra/engine_lab/engine.cpp",
+    "max-ultra/engine_lab/change.patch", "max-ultra/app/unknown.bin", "max-ultra/new.py",
+    "max-ultra-other/app/test.py",
+])
+def test_ultra_unknown_or_native_paths_still_build(own, path):
+    plan, builds = plan_of([path], own)
+    assert plan.shared and builds
+
+
+def test_ultra_cmake_reference_wins(tmp_path):
+    (tmp_path / "CMakeLists.txt").write_text(
+        "add_test(NAME ultra COMMAND python max-ultra/app/check.py)\n"
+        "if(BASALT_MODEL_ALPHA)\n  add_test(NAME another COMMAND python max-ultra/app/model.py)\nendif()\n",
+        encoding="utf-8")
+    own = cp.Ownership(tmp_path, MODELS)
+    assert "max-ultra/app/check.py" in own.refs
+    assert cp.classify(["max-ultra/app/check.py"], own).shared
+    assert cp.classify(["max-ultra/app/model.py"], own).models == {"alpha"}
+
+
+def test_repo_ultra_gateway_and_manifest_use_offline_workflow(repo_own):
+    paths = ["max-ultra/app/qwenmax.py", "max-ultra/app/dashboard.html",
+             "max-ultra/app/test_quality_duel.py", "max-ultra/PACKAGE_MANIFEST.json"]
+    plan = cp.classify(paths, repo_own)
+    assert not (plan.shared or plan.models or plan.everything)
+    assert cp.classify(paths + ["src/core/a.cpp"], repo_own).shared
