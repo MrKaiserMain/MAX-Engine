@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Qwen MAX: local-only OpenAI Chat Completions gateway, Python 3.10+."""
-import argparse, csv, http.client, json, os, re, secrets, sqlite3, sys, threading, time
+import argparse, csv, http.client, json, os, re, secrets, socket, sqlite3, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -109,6 +109,21 @@ class State:
         finally: conn.close()
 
 
+def drain_after_response(sock,limit):
+    """Half-close the response and drain bounded unread TCP data to avoid resets."""
+    deadline=time.monotonic()+.25
+    try:
+        sock.shutdown(socket.SHUT_WR)
+        while limit>0:
+            remaining=deadline-time.monotonic()
+            if remaining<=0:break
+            sock.settimeout(remaining)
+            chunk=sock.recv(min(65536,limit))
+            if not chunk:break
+            limit-=len(chunk)
+    except OSError:pass
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.0'
     server_version = 'QwenMAX/'+VERSION
@@ -133,7 +148,13 @@ class Handler(BaseHTTPRequestHandler):
         raw=payload if isinstance(payload,bytes) else dump(payload)
         self.send_response(status); self.send_header('Content-Type',content_type); self.send_header('Content-Length',str(len(raw)))
         self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('X-Frame-Options','DENY'); self.send_header('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"); self.end_headers(); self.wfile.write(raw)
-    def error(self, code, message): self.respond(code,{'error':{'message':message,'type':'qwen_max_error'}})
+    def error(self, code, message):
+        try:self.respond(code,{'error':{'message':message,'type':'qwen_max_error'}})
+        finally:
+            # Early POST rejection can otherwise discard the response on Windows
+            # when the client has already sent a body. Never drain without a cap.
+            if self.command=='POST' and not getattr(self,'_body_consumed',False):
+                drain_after_response(self.connection,512*1024)
     def do_GET(self):
         if not self.safe_origin(): return self.error(403,'Local origin required')
         path=urlsplit(self.path).path
@@ -167,6 +188,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,{'tools':[x[0]['name'] for x in TOOLS.values()],'skills':listskills()})
         return self.error(404,'Not found')
     def do_POST(self):
+        self._body_consumed=False
         if not self.safe_origin(): return self.error(403,'Local origin required')
         if not self.auth(): return self.error(401,'Bearer token required')
         path=urlsplit(self.path).path
@@ -181,6 +203,7 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/ultra/local/run' and n>256*1024: return self.error(413,'Tool request exceeds 256 KiB')
             raw=self.rfile.read(n)
             if len(raw)!=n: raise ValueError('Incomplete request body')
+            self._body_consumed=True
             body=strict_json(raw)
             if not isinstance(body,dict): raise ValueError('JSON object required')
             if path=='/ultra/local/run':
@@ -274,8 +297,58 @@ class Handler(BaseHTTPRequestHandler):
             conn.close(); self.s.record(effort,time.monotonic()-t,ok,metrics); self.s.generating.clear(); self.s.gate.release()
 
 
+MAX_HTTP_CONNECTIONS=64
+MAX_REJECT_WORKERS=4
+_BUSY_BODY=b'{"error":{"message":"Gateway connection limit reached","type":"qwen_max_error"}}'
+_BUSY_RESPONSE=(b'HTTP/1.0 503 Service Unavailable\r\nConnection: close\r\nRetry-After: 1\r\nCache-Control: no-store\r\nContent-Type: application/json\r\nContent-Length: '+str(len(_BUSY_BODY)).encode('ascii')+b'\r\n\r\n'+_BUSY_BODY)
+
+
+class GatewayServer(ThreadingHTTPServer):
+    """Bound accepted handler threads before reading headers, including idle clients."""
+    allow_reuse_address=os.name!='nt'
+    request_queue_size=MAX_HTTP_CONNECTIONS
+    def __init__(self,address,handler,*,max_connections=MAX_HTTP_CONNECTIONS):
+        if type(max_connections) is not int or max_connections<1:raise ValueError('Invalid connection limit')
+        self._connection_slots=threading.BoundedSemaphore(max_connections)
+        self._rejection_slots=threading.BoundedSemaphore(MAX_REJECT_WORKERS)
+        super().__init__(address,handler)
+    def server_bind(self):
+        # Windows SO_REUSEADDR can let a second process steal an existing listener.
+        if os.name=='nt' and hasattr(socket,'SO_EXCLUSIVEADDRUSE'):
+            self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+        super().server_bind()
+    def _reject_connection(self,request):
+        try:
+            request.settimeout(.1)
+            request.sendall(_BUSY_RESPONSE)
+            drain_after_response(request,64*1024)
+        except OSError:pass
+        finally:
+            try:self.shutdown_request(request)
+            finally:self._rejection_slots.release()
+    def process_request(self,request,client_address):
+        if not self._connection_slots.acquire(blocking=False):
+            # A small independent rejection budget allows graceful 503 delivery
+            # without blocking the accept loop or starting unbounded workers.
+            if not self._rejection_slots.acquire(blocking=False):
+                self.shutdown_request(request)
+                return
+            try:threading.Thread(target=self._reject_connection,args=(request,),daemon=True).start()
+            except BaseException:
+                self._rejection_slots.release()
+                raise
+            return
+        try:super().process_request(request,client_address)
+        except BaseException:
+            self._connection_slots.release()
+            raise
+    def process_request_thread(self,request,client_address):
+        try:super().process_request_thread(request,client_address)
+        finally:self._connection_slots.release()
+
+
 def server(state,port=8090):
-    srv=ThreadingHTTPServer(('127.0.0.1',port),Handler); srv.state=state; return srv
+    srv=GatewayServer(('127.0.0.1',port),Handler); srv.state=state; return srv
 
 
 def config(version,port,context,token):
