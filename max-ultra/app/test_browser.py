@@ -10,7 +10,7 @@ def main():
     backend=serve(ThreadingHTTPServer(('127.0.0.1',0),Mock));gw=serve(server(State(backend.server_port),0));url=f'http://127.0.0.1:{gw.server_port}/'
     try:
         with sync_playwright() as p:
-            exe=shutil.which('chromium') or shutil.which('google-chrome')
+            exe=None if Path(p.chromium.executable_path).is_file() else (shutil.which('chromium') or shutil.which('google-chrome'))
             b=p.chromium.launch(executable_path=exe,headless=True,args=['--no-sandbox'])
             page=b.new_page(viewport={'width':1360,'height':920},device_scale_factor=1);errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
             page.goto(url);page.locator('#status').get_by_text('READY',exact=False).wait_for(timeout=10000)

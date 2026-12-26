@@ -146,7 +146,8 @@ class LocalHTTPTests(unittest.TestCase):
         self.state.local_only=True
         try:
             with patch.object(self.state,'connect',side_effect=AssertionError('unexpected inference')):
-                self.assertEqual(self.request('/health')[1]['status'],'local_only')
+                health=self.request('/health')[1]
+                self.assertEqual((health['status'],health['gateway_port'],health['backend_port']),('local_only',self.gw.server_port,None))
                 self.assertEqual(self.request('/v1/models')[1]['data'],[])
                 self.assertEqual(self.request('/v1/chat/completions',{'model':'qwen-max','messages':[{'role':'user','content':'hello'}]})[0],503)
                 self.assertEqual(self.request('/ultra/local/run',{'name':'calculate','arguments':{'expression':'6*7'}})[1]['result']['result'],42)
